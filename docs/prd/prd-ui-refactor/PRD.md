@@ -207,15 +207,21 @@ Overview、Audience、Coupons、Message & Delivery、Analytics。不得讓 Tabs 
 
 這是活動與會員互動入口，不是完整電商。MVP 不做商品目錄、購物車、結帳、金流、訂單、物流或庫存商品頁。
 
-### 8.2 首頁 `/`
+**核心功能優先：** 本次首頁電商視覺 refinement 不取代或刪減 `prd-mvp` 與本 PRD 定義的任何功能。Admin 的 Audience、Campaign、Coupon、Message、Lifecycle、Delivery、Analytics，以及 Member 的 Login/Profile/Inbox/Coupon Wallet/Public Campaign Claim 與既有追蹤/security contract，均是產品主體並必須保留、可操作且列入 regression 驗收。
 
-- 一般電商常見的輕量 Header：品牌區、活動/優惠入口、會員登入或會員選單。
-- Hero 區介紹「會員專屬活動與優惠」，主 CTA 為瀏覽活動（活動資料需有 API 支援才顯示動態活動清單）。
-- 已登入會員顯示歡迎區與「我的訊息」「我的優惠券」快捷入口。
-- 訪客顯示登入 CTA；不顯示管理員登入入口於主導覽，可在頁尾提供低調的「管理員入口」連結至 `/admin/login`。
-- ZIP 中目前只有指定 campaignId 的公開活動查詢，未見公開 Campaign discovery/list API。未新增 API
-  前，首頁不得假裝能列出全部活動；可以顯示品牌/功能介紹、會員登入入口與「由訊息/活動連結進入活動」提示，或使用產品提供的靜態精選活動連結（需明確由
-  owner 提供）。
+### 8.2 首頁 `/` — Ecommerce-inspired Storefront
+
+首頁視覺需從單純會員功能入口提升為一般電商網站熟悉的購物首頁；參考台灣電商（例如 momo）的資訊層級與促銷氛圍，但不得複製品牌識別、專有素材或宣稱關聯。完整規格與分階段計劃見 [`HOMEPAGE_ECOMMERCE_REFINEMENT_PLAN.md`](HOMEPAGE_ECOMMERCE_REFINEMENT_PLAN.md)。
+
+- Header：品牌/Logo placeholder、明顯搜尋框（視覺示意，未支援搜尋）、會員登入/帳戶、訊息、優惠券及購物車視覺入口（購物車不具功能）、分類導覽。
+- Hero/促銷：大型主 Banner、可選次要促銷卡；示意文案/素材不得偽裝成實際活動或可領優惠。
+- Category shortcuts：商品分類圖示入口為展示用途，除非已有核准真實目的地，否則不建立假路由。
+- Campaign/member offers：明顯連結既有 Member Messages、Coupon Wallet 及 owner 提供的已知 campaign URL。現有文件未定義 public campaign discovery/list API；不得偽造即時活動清單或 campaign ID。
+- Product showcase：允許使用明確標示的靜態 mock 商品卡、示意圖片及示意價格，僅建立電商視覺氛圍；不代表真實商品、價格、評價、庫存或購買能力，卡片不得提供購買、加入購物車、結帳等功能。
+- Member quick access：保留訪客登入 CTA；登入會員可到 Profile、Messages、Coupons。這些既有功能不可被商品展示區取代或隱藏。
+- Admin entry：不放在主導覽，保留頁尾低調入口 `/admin/login`。
+- Responsive：Desktop 商品貨架與促銷區完整呈現；Tablet 調整欄位；Mobile 375px 目標採精簡 Header、易用搜尋、分類橫向入口、兩欄 mock 商品卡，避免全頁水平溢出。
+- No commerce capability：不新增 Product API/catalog/search/detail、Cart、Order、Checkout、Payment、Inventory、Delivery、Return、Coupon redemption。
 
 ### 8.3 Member Login
 
@@ -383,4 +389,5 @@ API。
 - **Phase 1 — Portal Foundation / Routing / Auth / Shell: APPROVED.** User-tested and explicitly accepted.
 - **Phase 2 — Admin feature-level UX refactor: APPROVED (2026-11-29).** The user approved the baseline ZIP `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase2-approved.zip`. See `PHASE2_PLAN.md`, `PHASE2_TEST_CHECKLIST.md`, and `implementation/IMPLEMENTATION_REPORT.md` for approval and verification caveats.
 - **Phase 3 — Member Storefront UX refinement: IMPLEMENTATION COMPLETE (candidate; manual QA/user acceptance pending).** See `PHASE3_PLAN.md`, `PHASE3_TEST_CHECKLIST.md`, and `PHASE3_IMPLEMENTATION_REPORT.md`. The user authorized implementation on 2026-11-29; this status is not user acceptance of the implementation.
+- **Homepage Ecommerce Experience Refinement — PLANNING (owner approval pending).** The current Member homepage will be refined into an ecommerce-inspired storefront with clearly marked mock merchandising. This is visual-only and must preserve all PRD-MVP / PRD-UI-Refactor core features. See `HOMEPAGE_ECOMMERCE_REFINEMENT_PLAN.md`.
 - Phase 2 approval does not add backend APIs, schema changes, fake metrics, public campaign discovery, profile mutation, message read/unread, coupon redemption, product catalog, cart, checkout, payment, or order functionality.

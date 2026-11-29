@@ -47,3 +47,11 @@ For each phase, record separately:
 - acceptance: pass/fail/not tested and exceptions.
 
 Do not mark a check verified unless test output or manual evidence is recorded.
+
+## Phase 3R — Homepage Ecommerce Experience Refinement (PLANNING)
+
+Owner feedback: the Member homepage currently feels too much like a demo/feature page. Plan to give `/` a recognizable ecommerce storefront hierarchy inspired by momo-like Taiwanese ecommerce conventions (brand/search header, categories, promotion hero, campaign/member-benefit area, mock product shelves, and footer). Product cards, prices, search, and cart are presentation-only and must be clearly disclosed as mock/not functional. No product catalog, campaign discovery API, checkout, cart, order, payment, or inventory capabilities are added.
+
+**Critical rule:** PRD-MVP and PRD-UI-Refactor core capabilities remain the main product and cannot be omitted, hidden, or regressed by homepage styling. The complete scope, stage sequence, preservation matrix, and DoD are in [`HOMEPAGE_ECOMMERCE_REFINEMENT_PLAN.md`](HOMEPAGE_ECOMMERCE_REFINEMENT_PLAN.md). Implementation is pending explicit owner approval.
+
+Suggested stages: H1 information architecture/shell review → H2 storefront composition → H3 existing campaign/member route bridge → H4 labelled mock merchandising → H5 responsive/accessibility and full core regression.

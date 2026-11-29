@@ -118,3 +118,19 @@ auth/cookie/CSRF/refresh/idempotency/event contracts.
 ## Phase 3 — Member Storefront UX Refinement (Implementation Candidate)
 
 User authorized implementation of the planned scope on 2026-11-29. The implementation candidate is delivered, but manual QA and user acceptance remain pending. See `PHASE3_PLAN.md`, `PHASE3_TEST_CHECKLIST.md`, and `PHASE3_IMPLEMENTATION_REPORT.md`. Automated source regression tests pass 43/43; Typecheck is blocked by unavailable dependencies, Build not run, and live API/browser checks remain NOT TESTED.
+
+## Phase 3R — Homepage Ecommerce Experience Refinement (planning / not yet implemented)
+
+- [ ] Homepage first viewport is recognizable as an ecommerce storefront, not only a member demo/dashboard.
+- [ ] Header provides brand treatment, prominent visual search, member utility links, and category navigation; unsupported search/cart controls are disclosed or non-interactive.
+- [ ] Hero/promotional composition and category shortcuts create a coherent shopping experience.
+- [ ] Campaign/member benefit area links to existing Messages, Coupon Wallet, and only known/approved campaign URLs; no fabricated public campaign discovery.
+- [ ] Mock product shelves/cards are clearly labelled as UI showcase (not real products/prices/inventory) and are non-purchasable.
+- [ ] Guest, MEMBER, and ADMIN state/role boundaries remain correct; Admin entry stays low prominence.
+- [ ] All Admin, Member, campaign claim, API, auth/session/CSRF, idempotency, and event-tracking capabilities in the preservation matrix of `HOMEPAGE_ECOMMERCE_REFINEMENT_PLAN.md` regress without change.
+- [ ] Desktop 1440px, tablet 768px, mobile 375px; narrow mobile smoke test; no page-level overflow.
+- [ ] Accessibility and keyboard checks recorded.
+- [ ] Typecheck/build/test, browser console/network, and live API evidence recorded.
+- [ ] Owner explicitly approves after reviewing the updated storefront.
+
+**Status:** Planning only. Do not check items until implementation and evidence are available.
