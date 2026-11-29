@@ -1,6 +1,6 @@
 # Homepage Ecommerce Experience Refinement Plan
 
-**Status:** PLANNING — awaiting owner approval before implementation  
+**Status:** APPROVED — implementation complete; manual QA and owner acceptance pending  
 **Date:** 2026-11-29  
 **Baseline:** `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase3-implementation-candidate.zip`  
 **Initiative:** PRD-UI-Refactor; refinement of Member Storefront homepage `/`  
@@ -203,4 +203,6 @@ The homepage refinement must not reduce coverage of any feature in the baseline 
 ## 11. Approval and change record
 
 - 2026-11-29: Owner agreed to ecommerce-inspired storefront direction and clarified that checkout is not required, while all features defined by `prd-mvp` and `prd-ui-refactor` remain the core and must be included.
-- This document is a plan only. Implementation authorization and acceptance are separate; do not begin or mark complete until explicit owner approval is recorded.
+- 2026-11-29: Owner explicitly approved the plan based on `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase3-refinement-plan-approved.zip` and authorized implementation strictly following this document.
+- Implementation delivered as a candidate ZIP. H1–H4 source implementation is complete; H5 automated/source checks are complete, while dependency-backed typecheck/build and browser/manual regression QA are not verified in this environment.
+- Approval of the plan is **not** final acceptance of implementation. Owner acceptance remains pending.

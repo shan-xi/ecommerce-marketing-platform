@@ -48,10 +48,29 @@ For each phase, record separately:
 
 Do not mark a check verified unless test output or manual evidence is recorded.
 
-## Phase 3R — Homepage Ecommerce Experience Refinement (PLANNING)
+## Phase 3R — Homepage Ecommerce Experience Refinement (IMPLEMENTATION COMPLETE; QA pending)
 
 Owner feedback: the Member homepage currently feels too much like a demo/feature page. Plan to give `/` a recognizable ecommerce storefront hierarchy inspired by momo-like Taiwanese ecommerce conventions (brand/search header, categories, promotion hero, campaign/member-benefit area, mock product shelves, and footer). Product cards, prices, search, and cart are presentation-only and must be clearly disclosed as mock/not functional. No product catalog, campaign discovery API, checkout, cart, order, payment, or inventory capabilities are added.
 
-**Critical rule:** PRD-MVP and PRD-UI-Refactor core capabilities remain the main product and cannot be omitted, hidden, or regressed by homepage styling. The complete scope, stage sequence, preservation matrix, and DoD are in [`HOMEPAGE_ECOMMERCE_REFINEMENT_PLAN.md`](HOMEPAGE_ECOMMERCE_REFINEMENT_PLAN.md). Implementation is pending explicit owner approval.
+**Critical rule:** PRD-MVP and PRD-UI-Refactor core capabilities remain the main product and cannot be omitted, hidden, or regressed by homepage styling. The complete scope, stage sequence, preservation matrix, and DoD are in [`HOMEPAGE_ECOMMERCE_REFINEMENT_PLAN.md`](HOMEPAGE_ECOMMERCE_REFINEMENT_PLAN.md). **Approval record:** User approved the plan and authorized implementation on 2026-11-29 using the approved-plan baseline ZIP. Plan approval is recorded in `HOMEPAGE_ECOMMERCE_REFINEMENT_PLAN.md`.
 
-Suggested stages: H1 information architecture/shell review → H2 storefront composition → H3 existing campaign/member route bridge → H4 labelled mock merchandising → H5 responsive/accessibility and full core regression.
+**Implementation status:**
+- H1 — Shell/route review: complete; `/` remains Storefront for guests and MEMBER; ADMIN root redirects to `/admin`. Post-login default for MEMBER is `/`, with safe `returnTo` honored.
+- H2 — Storefront composition: complete; shopping header, display-only search, category navigation, hero/promotional tiles and footer implemented.
+- H3 — Campaign/member bridge: complete; links point only to existing Member login/messages/coupons/profile routes. No public campaign discovery list or fabricated campaign IDs.
+- H4 — Mock merchandising: complete; static showcase products use local CSS/emoji visuals, with clear disclosure and no purchase/cart action.
+- H5 — Responsive/accessibility/regression QA: source checks and automated tests added; manual viewport/browser/API regression remains pending.
+
+Candidate delivery is **IMPLEMENTATION COMPLETE — QA/UAT pending**, not Approved. `npm test` passed 52/52 after the Member login destination correction; Typecheck is blocked by missing dependency declarations and Build was not run. See `PHASE3R_IMPLEMENTATION_REPORT.md` and `PHASE3R_TEST_CHECKLIST.md`.
+
+## Member post-login destination refinement (2026-11-29)
+
+Owner feedback clarified that authenticated MEMBER users must remain able to browse the public Storefront. Implementation changed the MEMBER login default from `/member` to `/`, and removed the authenticated MEMBER root redirect. The `/member` overview remains accessible through explicit member navigation. Acceptance criteria and regression tests were updated.
+\n## Coupon Wallet UI Refinement (follow-up)\n\nStatus: **Implementation complete; manual QA pending**. Compact ticket-style coupon cards, responsive layouts, and preserved coupon data/status display. See `COUPON_WALLET_REFINEMENT_IMPLEMENTATION_REPORT.md` and its checklist. No commerce/redemption scope added.\n
+
+### Logout Destination Refinement — Implementation Complete
+
+- Admin successful logout now routes to `/admin/login`.
+- Member successful logout remains routed to storefront `/`.
+- Logout failures are surfaced in the respective layout and do not navigate.
+- Automated regression test added; browser QA remains pending.

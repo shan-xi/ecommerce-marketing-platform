@@ -9,7 +9,7 @@
 | Q-03 | Admin user menu 要顯示什麼？                  | 目前 API 只有 userId/role，顯示 role + userId                                  | Topbar identity                   |
 | Q-04 | Member 首頁是否提供精選活動？                 | 若無公開活動列表 API，由 owner 提供固定 campaign UUID；否則不顯示假活動        | Home content                      |
 | Q-05 | Member coupon card 顯示欄位？                 | 依 `GET /member/coupons` 實際 response DTO 定義                                | Coupon wallet                     |
-| Q-06 | Member 首頁登入後預設落點？                   | `/member` overview；活動登入 returnTo 優先                                     | routing                           |
+| Q-06 | Member 首頁登入後預設落點？                   | Storefront `/`；活動/受保護會員頁的安全 returnTo 優先；會員中心為可選入口 | resolved 2026-11-29 |
 | Q-07 | 是否引入 React Router？                       | **已核准：保留輕量 Router，集中 route table、navigation、history、guards。**   | dependency、route guard           |
 | Q-08 | Admin Campaign workspace 使用 Tabs 或分段頁？ | Tabs：Overview / Audience / Coupons / Message & Delivery；Analytics 獨立 route | Campaign information architecture |
 | Q-09 | 是否需要登入頁 demo credentials / 預填帳號？  | 正式 UI 不預填 admin email/password；僅在 local dev 明確開發模式允許           | credential safety                 |

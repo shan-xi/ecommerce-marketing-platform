@@ -1,8 +1,7 @@
 # PRD — 前端 UI 重構（Admin Portal + Member Storefront）
 
-**文件狀態：** Phase 1 基礎架構與 Portal 分流已由使用者測試並核准；Phase 2 Admin feature-level UX refactor
-已實作候選版，待使用者驗收  
-**版本：** 0.3.0  
+**文件狀態：** Phase 1、Phase 2 已核准；Phase 3 Member UX implementation candidate 待 QA/UAT；Phase 3R Homepage refinement 已依核准計劃實作，待 QA/UAT  
+**版本：** 0.4.0  
 **建立日期：** 2026-11-28  
 **依據基線：** `ecommerce-marketing-platform-v0.1.0-ui.zip`（React 19 + TypeScript + Vite；Backend v1.5.0 / Phase 9）  
 **文件語言：** 繁體中文；API、程式識別字與狀態值保留英文
@@ -90,16 +89,17 @@ API 整合、活動領券流程、登入續期與安全機制。
 | 角色      | 入口                             | 可使用範圍                                          |
 |-----------|----------------------------------|-----------------------------------------------------|
 | ADMIN     | `/admin/login`                   | `/admin/*` 管理後台                                 |
-| MEMBER    | `/`、`/member/login`             | `/member/*` 會員中心與公開 `/campaigns/:campaignId` |
+| MEMBER    | `/`、`/member/login`             | Storefront `/`、`/member/*` 會員中心與公開 `/campaigns/:campaignId` |
 | Anonymous | `/`、`/member/login`、公開活動頁 | 瀏覽公開活動；領券前必須以 MEMBER 登入              |
 
 ### 5.1 登入入口分流規則
 
 - `/admin/login` 是管理員專用入口。成功登入後必須確認 `role === ADMIN`，導向 `/admin`。
-- `/member/login` 是會員專用入口。成功登入後必須確認 `role === MEMBER`，導向 `/` 或安全白名單內的會員 `returnTo`。
+- `/member/login` 是會員專用入口。成功登入後必須確認 `role === MEMBER`；沒有 `returnTo` 時預設留在公開 Storefront `/`，若由受保護會員頁或活動流程進入，則返回安全白名單內的 `returnTo`。
+- 已登入 MEMBER 開啟 `/` 必須停留在 Storefront；會員中心是可選的功能入口，不得強制導向 `/member`，且會員可隨時透過品牌 Logo / 首頁入口返回 `/`。ADMIN 開啟 `/` 仍導向 `/admin`。
 - `/login` 舊路徑應保留相容導向：依安全的 returnTo 或既有登入 Session 導向正確入口；不得繼續作為兩種角色共用的主要入口。
 - 角色不符時顯示明確錯誤與正確入口連結；不可只隱藏頁面而讓使用者誤以為登入成功。
-- 登出成功後清除前端 user state，回到該 Portal 的公開入口；登出 API 失敗時不得假裝登出成功。
+- MEMBER 登出成功後回到 Storefront `/`；ADMIN 登出成功後回到 Admin 登入入口 `/admin/login`。登出 API 失敗時保留登入狀態、顯示錯誤且不得導頁。
 
 ### 5.2 安全要求
 

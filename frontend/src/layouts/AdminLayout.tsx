@@ -5,6 +5,7 @@ import {navigate} from '../app/router';
 export function AdminLayout({children, title}: { children: ReactNode; title: string }) {
     const {user, signOut} = useAuth();
     const [drawer, setDrawer] = useState(false);
+    const [logoutError, setLogoutError] = useState('');
     const links = [['/admin', 'Overview'], ['/admin/audience', 'Audience'], ['/admin/campaigns', 'Campaigns']];
     return <div className="admin-portal">
         <aside className={`admin-sidebar ${drawer ? 'is-open' : ''}`}>
@@ -27,11 +28,16 @@ export function AdminLayout({children, title}: { children: ReactNode; title: str
                 <div className="user-menu"><span className="avatar">A</span>
                     <div><b>{user?.role}</b><small>{user?.userId}</small></div>
                     <button className="text-button"
-                            onClick={() => void signOut().then(() => navigate('/')).catch(() => {
-                            })}>登出
+                            onClick={() => {
+                                setLogoutError('');
+                                void signOut().then(() => navigate('/admin/login')).catch(cause => {
+                                    setLogoutError(cause instanceof Error ? cause.message : '登出失敗，請重試。');
+                                });
+                            }}>登出
                     </button>
                 </div>
             </header>
+            {logoutError && <div className="store-global-alert" role="alert">{logoutError}</div>}
             <main className="admin-content">{children}</main>
         </div>
         {drawer && <button className="drawer-backdrop" aria-label="關閉導覽" onClick={() => setDrawer(false)}/>}</div>

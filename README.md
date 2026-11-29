@@ -313,3 +313,8 @@ zsh scripts/dev/verify-backend.zsh
 
 This executes `./mvnw -f backend/pom.xml clean verify` to ensure tests compile against the current main sources,
 rather than stale Maven output from a previous checkout.
+
+
+## UI Refactor Homepage Refinement (2026-11-29)
+
+Phase 3R storefront homepage refinement was approved for implementation and delivered as a candidate. It is visual-only merchandising; all PRD-MVP and PRD-UI-Refactor core features remain unchanged. Manual QA/UAT pending. Details: `docs/prd/prd-ui-refactor/PHASE3R_IMPLEMENTATION_REPORT.md` and checklist.

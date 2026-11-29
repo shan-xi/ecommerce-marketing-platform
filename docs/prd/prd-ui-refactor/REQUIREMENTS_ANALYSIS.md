@@ -70,7 +70,7 @@
 
 ### Member
 
-`/` → `/member/login` → MEMBER 驗證 → `/member` → Profile/Messages/Coupons；從 Message 或活動連結進入 `/campaigns/:id` →
+`/` → `/member/login` → MEMBER 驗證 → 回 Storefront `/`（若有安全 returnTo 則回原頁）→ 可自行進入 Profile/Messages/Coupons；從 Message 或活動連結進入 `/campaigns/:id` →
 領券。未登入點領券 → `/member/login?returnTo=...` → 登入返回活動頁 → 使用者再次按領取。
 
 ## 7. 需求優先級

@@ -22,7 +22,7 @@ export function LoginForm({expectedRole = 'MEMBER'}: { expectedRole?: 'ADMIN' | 
                 return;
             }
             const returnTo = safeReturnTo(new URLSearchParams(window.location.search).get('returnTo'), expectedRole);
-            navigate(returnTo ?? (expectedRole === 'ADMIN' ? '/admin' : '/member'), true);
+            navigate(returnTo ?? (expectedRole === 'ADMIN' ? '/admin' : '/'), true);
         } catch (cause) {
             setFormError(cause instanceof Error ? cause.message : '登入失敗');
         } finally {

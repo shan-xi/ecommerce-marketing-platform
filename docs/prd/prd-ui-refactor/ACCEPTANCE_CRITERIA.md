@@ -8,7 +8,9 @@
 | AUTH-02 | ADMIN 由 `/admin/login` 登入                | 進入 `/admin`                           |
 | AUTH-03 | MEMBER 在 `/admin/login` 輸入正確帳密       | 顯示角色不符，不進入 Admin              |
 | AUTH-04 | 未登入開啟 `/member/messages`               | 導向 `/member/login?returnTo=...`       |
-| AUTH-05 | MEMBER 由 `/member/login` 登入              | 返回合法 returnTo 或 `/member`          |
+| AUTH-05 | MEMBER 由 `/member/login` 登入              | 返回合法 returnTo；無 returnTo 時停留在 Storefront `/` |
+| AUTH-05A | 已登入 MEMBER 開啟 `/`                    | 停留在 Storefront，不強制導向 `/member` |
+| AUTH-05B | Storefront 會員可返回首頁                    | 品牌 Logo / 首頁連結可回到 `/`，不因登入狀態被攔截 |
 | AUTH-06 | ADMIN 由 `/member/login` 登入               | 顯示角色不符，不進入 Member             |
 | AUTH-07 | 登入狀態重新整理                            | `/auth/me` 還原正確角色與 session       |
 | AUTH-08 | Access token 過期                           | 沿用 refresh 流程，成功後原請求重試一次 |
@@ -41,7 +43,8 @@
 | ID     | Scenario               | Expected                          |
 |--------|------------------------|-----------------------------------|
 | MEM-01 | 訪客開啟 `/`           | 顯示 Member Storefront 與登入入口 |
-| MEM-02 | 會員登入後首頁         | 顯示會員快捷入口                  |
+| MEM-02 | 會員登入後預設落點     | 停留在 Storefront `/`；會員中心 `/member` 可由導覽主動進入 |
+| MEM-02A | 開啟 `/member` 會員中心 | 顯示會員快捷入口                  |
 | MEM-03 | Member profile         | 只顯示 profile API 實際欄位       |
 | MEM-04 | Member inbox           | 顯示已送達訊息與空/錯誤狀態       |
 | MEM-05 | 訊息卡片進入 viewport  | 保留 IMPRESSION event             |
@@ -119,18 +122,32 @@ auth/cookie/CSRF/refresh/idempotency/event contracts.
 
 User authorized implementation of the planned scope on 2026-11-29. The implementation candidate is delivered, but manual QA and user acceptance remain pending. See `PHASE3_PLAN.md`, `PHASE3_TEST_CHECKLIST.md`, and `PHASE3_IMPLEMENTATION_REPORT.md`. Automated source regression tests pass 43/43; Typecheck is blocked by unavailable dependencies, Build not run, and live API/browser checks remain NOT TESTED.
 
-## Phase 3R — Homepage Ecommerce Experience Refinement (planning / not yet implemented)
+## Phase 3R — Homepage Ecommerce Experience Refinement (implementation candidate; QA/UAT pending)
 
-- [ ] Homepage first viewport is recognizable as an ecommerce storefront, not only a member demo/dashboard.
-- [ ] Header provides brand treatment, prominent visual search, member utility links, and category navigation; unsupported search/cart controls are disclosed or non-interactive.
-- [ ] Hero/promotional composition and category shortcuts create a coherent shopping experience.
-- [ ] Campaign/member benefit area links to existing Messages, Coupon Wallet, and only known/approved campaign URLs; no fabricated public campaign discovery.
-- [ ] Mock product shelves/cards are clearly labelled as UI showcase (not real products/prices/inventory) and are non-purchasable.
-- [ ] Guest, MEMBER, and ADMIN state/role boundaries remain correct; Admin entry stays low prominence.
-- [ ] All Admin, Member, campaign claim, API, auth/session/CSRF, idempotency, and event-tracking capabilities in the preservation matrix of `HOMEPAGE_ECOMMERCE_REFINEMENT_PLAN.md` regress without change.
-- [ ] Desktop 1440px, tablet 768px, mobile 375px; narrow mobile smoke test; no page-level overflow.
-- [ ] Accessibility and keyboard checks recorded.
-- [ ] Typecheck/build/test, browser console/network, and live API evidence recorded.
+- [x] Homepage first viewport storefront hierarchy implemented (source reviewed; visual QA pending).
+- [x] Header has brand treatment, visual-only search, member utility links, and category navigation; search/cart are non-functional and disclosed.
+- [x] Hero/promotional composition and category shortcuts implemented.
+- [x] Member benefit links route only to existing Messages, Coupon Wallet/Profile/Login routes; no fabricated campaign discovery.
+- [x] Mock product shelves/cards are clearly labelled as UI showcase (not real products/prices/inventory) and non-purchasable.
+- [x] Guest/member utility links are role-aware; Admin entry remains discreet in footer (source review; manual role QA pending).
+- [ ] All Admin, Member, campaign claim, API, auth/session/CSRF, idempotency, and event-tracking capabilities in the preservation matrix of `HOMEPAGE_ECOMMERCE_REFINEMENT_PLAN.md` regress without change (manual regression pending).
+- [ ] Desktop 1440px, tablet 768px, mobile 375px; narrow mobile smoke test; no page-level overflow (responsive CSS implemented, visual QA pending).
+- [ ] Accessibility and keyboard checks recorded (focus styles/source semantics implemented; manual QA pending).
+- [x] Homepage source-regression tests added; `npm test` result recorded below. Typecheck/build, browser console/network and live API evidence pending.
 - [ ] Owner explicitly approves after reviewing the updated storefront.
 
 **Status:** Planning only. Do not check items until implementation and evidence are available.
+
+
+### Phase 3R implementation evidence (2026-11-29)
+
+- Implementation candidate completed according to approved plan. H1–H4 implemented; H5 source/automated checks recorded.
+- `npm test`: result recorded in `PHASE3R_IMPLEMENTATION_REPORT.md`.
+- Typecheck/build/browser/manual/core-feature regression: pending or blocked; do not mark acceptance until owner testing.
+\n## Coupon Wallet UI Refinement\n- Coupon cards use a compact ticket-style layout and present discount value prominently.\n- Campaign/coupon title, description, minimum spend, validity, and claimed date remain visible.\n- Active, pending, and expired states are distinguishable.\n- Responsive layout works without horizontal overflow.\n- Existing loading/error/empty states and coupon API behavior are preserved.\n- No redeem, cart, or checkout functionality is introduced.\n
+
+### AUTH-06 — Role-specific logout destination
+
+- Admin 登出成功後回到 `/admin/login`（後台登入入口），不回到電商首頁。
+- Member 登出成功後回到 `/`（電商會員首頁）。
+- 登出失敗時保留目前登入狀態並顯示錯誤訊息，不進行導頁。
