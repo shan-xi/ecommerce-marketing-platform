@@ -3078,3 +3078,259 @@ td small {
         gap: 8px;
     }
 }
+
+/* Modern button system — consistent hierarchy, interaction states and accessibility */
+:root {
+    --button-primary: #4f46e5;
+    --button-primary-hover: #4338ca;
+    --button-primary-active: #3730a3;
+    --button-secondary-bg: #ffffff;
+    --button-secondary-border: #d8deea;
+    --button-secondary-text: #344054;
+    --button-focus: #a5b4fc;
+}
+
+button,
+.button-link,
+.primary-link,
+.secondary-link {
+    -webkit-tap-highlight-color: transparent;
+    transition: color .16s ease, background-color .16s ease, border-color .16s ease,
+        box-shadow .16s ease, transform .16s ease, opacity .16s ease;
+}
+
+button:not(.text-button):not(.icon-button):not(.mobile-menu):not(.drawer-backdrop):not(.segment-item):not(.workspace-tab-list button),
+.button-link,
+.primary-link,
+.secondary-link {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #5b55e8 0%, var(--button-primary) 100%);
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 680;
+    line-height: 1.25;
+    letter-spacing: .005em;
+    text-decoration: none;
+    white-space: normal;
+    box-shadow: 0 1px 2px rgb(16 24 40 / 8%), 0 3px 7px rgb(79 70 229 / 13%);
+    cursor: pointer;
+}
+
+button:not(.text-button):not(.icon-button):not(.mobile-menu):not(.drawer-backdrop):not(.segment-item):not(.workspace-tab-list button):hover:not(:disabled),
+.button-link:hover,
+.primary-link:hover {
+    background: linear-gradient(180deg, #5149dc 0%, var(--button-primary-hover) 100%);
+    color: #fff;
+    border-color: #4338ca;
+    box-shadow: 0 3px 8px rgb(16 24 40 / 10%), 0 6px 14px rgb(79 70 229 / 19%);
+    transform: translateY(-1px);
+}
+
+button:not(.text-button):not(.icon-button):not(.mobile-menu):not(.drawer-backdrop):not(.segment-item):not(.workspace-tab-list button):active:not(:disabled),
+.button-link:active,
+.primary-link:active,
+.secondary-link:active {
+    transform: translateY(0);
+    box-shadow: 0 1px 2px rgb(16 24 40 / 10%);
+}
+
+button.secondary,
+button.secondary-button,
+.audience-shell button.secondary,
+.secondary-link,
+.campaign-workspace .secondary-link,
+.analytics-heading .secondary-link {
+    color: var(--button-secondary-text);
+    background: var(--button-secondary-bg);
+    border: 1px solid var(--button-secondary-border);
+    box-shadow: 0 1px 2px rgb(16 24 40 / 5%);
+}
+
+button.secondary:hover:not(:disabled),
+button.secondary-button:hover:not(:disabled),
+.audience-shell button.secondary:hover:not(:disabled),
+.secondary-link:hover,
+.campaign-workspace .secondary-link:hover,
+.analytics-heading .secondary-link:hover {
+    color: #3730a3;
+    background: #f5f6ff;
+    border-color: #c7c9fa;
+    box-shadow: 0 2px 6px rgb(16 24 40 / 7%);
+    transform: translateY(-1px);
+}
+
+button:focus-visible,
+.button-link:focus-visible,
+.primary-link:focus-visible,
+.secondary-link:focus-visible {
+    outline: 3px solid var(--button-focus);
+    outline-offset: 3px;
+}
+
+button:disabled,
+button:disabled:hover {
+    opacity: .52;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+button.text-button,
+.store-account button {
+    min-height: 34px;
+    padding: 6px 9px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: #596579;
+    font-size: 12px;
+    font-weight: 650;
+    box-shadow: none;
+}
+
+button.text-button:hover:not(:disabled),
+.store-account button:hover:not(:disabled) {
+    color: #3730a3;
+    background: #eef2ff;
+    border-color: #e0e7ff;
+    box-shadow: none;
+    transform: none;
+}
+
+button.icon-button {
+    min-width: 38px;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 10px;
+    border: 1px solid #e4e7ec;
+    border-radius: 9px;
+    background: #f8fafc;
+    color: #667085;
+    font-size: 12px;
+    font-weight: 650;
+    box-shadow: none;
+}
+
+button.icon-button:hover:not(:disabled) {
+    color: #b42318;
+    background: #fff5f4;
+    border-color: #fecdca;
+    box-shadow: none;
+    transform: none;
+}
+
+button.segment-item {
+    border: 1px solid #e5e9f2;
+    border-radius: 11px;
+    box-shadow: none;
+    transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease;
+}
+
+button.segment-item:hover:not(:disabled) {
+    border-color: #c7d2fe;
+    background: #f5f7ff !important;
+    box-shadow: 0 3px 10px rgb(30 41 59 / 5%);
+    transform: none;
+}
+
+button.segment-item.selected {
+    border-color: #818cf8;
+    background: #eef2ff !important;
+    box-shadow: inset 3px 0 #4f46e5;
+    outline: none;
+}
+
+.workspace-tab-list button {
+    min-height: 44px;
+    padding: 11px 15px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 9px 9px 0 0;
+    background: transparent;
+    color: #667085;
+    box-shadow: none;
+}
+
+.workspace-tab-list button:hover:not(:disabled) {
+    background: #f4f5ff;
+    color: #4338ca;
+    box-shadow: none;
+    transform: none;
+}
+
+.workspace-tab-list button.active {
+    background: #eef2ff;
+    color: #4338ca;
+    border-bottom-color: #4f46e5;
+    box-shadow: none;
+}
+
+.mobile-menu {
+    min-width: 40px;
+    min-height: 40px;
+    border: 1px solid #e4e7ec;
+    border-radius: 10px;
+    background: #fff;
+    color: #344054;
+    box-shadow: 0 1px 2px rgb(16 24 40 / 5%);
+}
+
+.mobile-menu:hover {
+    background: #f5f6ff;
+    border-color: #c7c9fa;
+}
+
+.store-hero .primary-link {
+    background: #fff;
+    color: #27358f;
+    border-color: rgb(255 255 255 / 35%);
+}
+
+.store-hero .primary-link:hover {
+    background: #e9edff;
+    color: #27358f;
+}
+
+.store-hero .secondary-link {
+    background: rgb(255 255 255 / 9%);
+    color: #fff;
+    border-color: rgb(255 255 255 / 42%);
+    box-shadow: none;
+}
+
+.store-hero .secondary-link:hover {
+    background: rgb(255 255 255 / 19%);
+    color: #fff;
+    border-color: rgb(255 255 255 / 65%);
+}
+
+@media (max-width: 640px) {
+    button:not(.text-button):not(.icon-button):not(.mobile-menu):not(.drawer-backdrop):not(.segment-item):not(.workspace-tab-list button) {
+        min-height: 42px;
+        padding: 10px 14px;
+    }
+
+    .editor-actions,
+    .member-pagination > div {
+        flex-wrap: wrap;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button,
+    .button-link,
+    .primary-link,
+    .secondary-link {
+        transition: none;
+    }
+}
