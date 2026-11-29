@@ -21,7 +21,7 @@ class DatabaseSchemaIntegrationTest extends AbstractPostgresIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    void flywayCreatesAllThirteenApprovedTables() {
+    void flywayCreatesAllApprovedTablesIncludingCampaignEmailPush() {
         List<String> tables = jdbc.queryForList("""
                 SELECT table_name
                 FROM information_schema.tables
@@ -34,11 +34,14 @@ class DatabaseSchemaIntegrationTest extends AbstractPostgresIntegrationTest {
         assertThat(tables).containsExactlyInAnyOrder(
                 "users", "members", "refresh_token_sessions", "password_reset_tokens", "audience_segments",
                 "campaigns", "campaign_audience_members", "campaign_coupons", "coupon_claims",
-                "campaign_messages", "campaign_delivery_jobs", "member_messages", "campaign_events");
+                "campaign_messages", "campaign_delivery_jobs", "member_messages", "campaign_events",
+                "campaign_email_settings", "member_marketing_email_preferences", "member_marketing_email_consent_events",
+                "campaign_email_jobs", "campaign_email_deliveries", "member_marketing_unsubscribe_tokens",
+                "campaign_email_admin_actions");
 
         Integer appliedMigrations = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM flyway_schema_history WHERE success = TRUE", Integer.class);
-        assertThat(appliedMigrations).isEqualTo(4);
+        assertThat(appliedMigrations).isEqualTo(5);
     }
 
     @Test

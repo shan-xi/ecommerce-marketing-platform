@@ -8,6 +8,7 @@ import com.example.marketingplatform.campaign.application.CampaignService;
 import com.example.marketingplatform.coupon.application.CouponService;
 import com.example.marketingplatform.engagement.application.CampaignExperienceService;
 import com.example.marketingplatform.identity.application.AuthenticationException;
+import com.example.marketingplatform.email.application.CampaignEmailService;
 import com.example.marketingplatform.identity.application.RefreshRejectedException;
 import com.example.marketingplatform.member.application.MemberProfileService;
 import com.example.marketingplatform.message.application.Phase7Service;
@@ -76,6 +77,17 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(Phase7Service.NotFound.class)
     public ProblemDetail phase7NotFound(Phase7Service.NotFound ex) {
+        return problem(HttpStatus.NOT_FOUND, "Resource not found", "RESOURCE_NOT_FOUND", "The requested resource does not exist or is not visible.");
+    }
+
+
+    @ExceptionHandler(CampaignEmailService.Conflict.class)
+    public ProblemDetail campaignEmailConflict(CampaignEmailService.Conflict ex) {
+        return problem(HttpStatus.CONFLICT, "Campaign email conflict", ex.code, ex.getMessage());
+    }
+
+    @ExceptionHandler(CampaignEmailService.NotFound.class)
+    public ProblemDetail campaignEmailNotFound(CampaignEmailService.NotFound ex) {
         return problem(HttpStatus.NOT_FOUND, "Resource not found", "RESOURCE_NOT_FOUND", "The requested resource does not exist or is not visible.");
     }
 

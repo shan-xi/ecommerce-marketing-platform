@@ -1,6 +1,6 @@
 # Acceptance Criteria — Campaign Email Push
 
-**Status:** Approved acceptance baseline for future implementation. Not yet executed; feature is not implemented.
+**Status:** Approved acceptance baseline. Checkboxes remain unchecked until the corresponding automated and end-to-end evidence has been executed; see IMPLEMENTATION_REPORT.md for the verified scope and remaining release gates.
 
 ## A. Campaign authoring
 

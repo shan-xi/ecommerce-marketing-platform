@@ -11,6 +11,7 @@ import type {AudiencePreview, AudienceRules, AudienceSegment} from '../../shared
 import type {Campaign, CampaignStatus, CampaignSummary, CampaignWrite} from '../../shared/types/campaign';
 import {CampaignCoupons} from './CampaignCoupons';
 import {CampaignLifecycle} from './CampaignLifecycle';
+import {CampaignEmail} from './CampaignEmail';
 import {
     Alert,
     EmptyState,
@@ -28,7 +29,7 @@ const emptyRules = (): AudienceRules => ({
 });
 const dateValue = (value?: string) => value ? new Date(value).toISOString().slice(0, 16) : '';
 const errorText = (e: unknown) => e instanceof Error ? e.message : 'An unexpected error occurred.';
-type WorkspaceTab = 'overview' | 'audience' | 'coupons' | 'message';
+type WorkspaceTab = 'overview' | 'audience' | 'coupons' | 'message' | 'email';
 const tabs: { id: WorkspaceTab; label: string; description: string }[] = [{
     id: 'overview',
     label: 'Details',
@@ -37,7 +38,7 @@ const tabs: { id: WorkspaceTab; label: string; description: string }[] = [{
     id: 'coupons',
     label: 'Coupons',
     description: 'Coupon configuration'
-}, {id: 'message', label: 'Message & Delivery', description: 'Edit messages, publish, and manage delivery'}];
+}, {id: 'message', label: 'Inbox Message', description: 'Edit the in-app message and manage publication'}, {id: 'email', label: 'Email Push', description: 'Configure optional marketing email and view its independent delivery status'}];
 
 export function CampaignAdmin() {
     const [rows, setRows] = useState<CampaignSummary[]>([]), [segments, setSegments] = useState<AudienceSegment[]>([]), [page, setPage] = useState(0), [pageInfo, setPageInfo] = useState({
@@ -353,6 +354,7 @@ export function CampaignAdmin() {
                                                                  await openCampaign(selected.id);
                                                                  await refresh(page, status)
                                                              }}/>}
+                    {selected && tab === 'email' && <CampaignEmail campaignId={selected.id} editable={selected.status === 'DRAFT'}/>}
                 </>}
             </Panel>
         </section>

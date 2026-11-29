@@ -9,7 +9,7 @@
 
 Add an optional campaign marketing-email channel alongside the existing in-app campaign inbox delivery. When enabled for a campaign, eligible and explicitly opted-in members receive a campaign-specific marketing email containing a link to the public campaign landing page.
 
-PRD-4 is approved as a design baseline. The application behavior, API, database schema, workers, UI, and deployment configuration have **not** been changed. The feature remains unimplemented until a separate implementation task is approved and completed.
+PRD-4 is approved as a design baseline. The product design and implementation plan remain the approved baseline. Code implementation is tracked separately in [Implementation Report](IMPLEMENTATION_REPORT.md); production sending remains blocked by the release gates below.
 
 ## Approved product decisions
 
@@ -34,6 +34,8 @@ See [Approved Decisions](APPROVED_DECISIONS.md) for the complete decision regist
 - [Requirements Analysis](REQUIREMENTS_ANALYSIS.md)
 - [Acceptance Criteria](ACCEPTANCE_CRITERIA.md)
 - [Implementation Plan](IMPLEMENTATION_PLAN.md)
+- [Implementation Report](IMPLEMENTATION_REPORT.md)
+- [Local Operations](OPERATIONS.md)
 - [Technical Design](TECHNICAL_DESIGN.md)
 - [Approved Decisions](APPROVED_DECISIONS.md)
 - [Remaining Release Gates](OPEN_DESIGN_QUESTIONS.md)
@@ -65,4 +67,4 @@ The existing Gmail SMTP configuration was introduced for password-reset emails. 
 
 ## Approval and implementation boundary
 
-The owner has approved the proposed product and architecture decisions. The following remain mandatory before production marketing sends: jurisdiction-specific legal/compliance review; approved sender identity/contact details; retention schedule; production email provider and sending limits; and operational capacity/load validation. Those release gates do not reverse the design approval, but they must be satisfied before production enablement.
+The owner has approved the proposed product and architecture decisions. The implementation report records code changes and verification limits. The following remain mandatory before production marketing sends: jurisdiction-specific legal/compliance review; approved sender identity/contact details; retention schedule; production email provider and sending limits; and operational capacity/load validation. Those release gates do not reverse the design approval, but they must be satisfied before production enablement.

@@ -1,6 +1,6 @@
 # Requirements Analysis — Campaign Email Push
 
-**Status:** Owner-approved design baseline; feature not implemented.
+**Status:** Historical gap analysis captured before implementation; its “Not implemented” entries describe the ready-to-dev baseline, not the current code. See IMPLEMENTATION_REPORT.md for delivery status.
 
 ## 1. Existing Baseline
 

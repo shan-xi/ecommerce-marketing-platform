@@ -2,6 +2,7 @@ package com.example.marketingplatform.message.application;
 
 import com.example.marketingplatform.audience.application.AudienceUseCase;
 import com.example.marketingplatform.campaign.application.CampaignRepository;
+import com.example.marketingplatform.email.application.CampaignEmailService;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -24,14 +25,16 @@ public class Phase7Service {
     private final AudienceUseCase audience;
     private final JsonMapper mapper;
     private final Clock clock;
+    private final CampaignEmailService campaignEmail;
 
     public Phase7Service(NamedParameterJdbcTemplate jdbc, CampaignRepository campaigns, AudienceUseCase audience,
-                         JsonMapper mapper, Clock clock) {
+                         JsonMapper mapper, Clock clock, CampaignEmailService campaignEmail) {
         this.jdbc = jdbc;
         this.campaigns = campaigns;
         this.audience = audience;
         this.mapper = mapper;
         this.clock = clock;
+        this.campaignEmail = campaignEmail;
     }
 
     @Transactional
@@ -93,6 +96,9 @@ public class Phase7Service {
         String jobStatus = members.isEmpty() ? "COMPLETED" : "PENDING";
         jdbc.update("INSERT INTO campaign_delivery_jobs(id,campaign_id,status,cursor_member_id,attempt_count,last_error,created_at,updated_at) VALUES(:id,:campaign,:status,NULL,0,NULL,:now,:now)",
                 Map.of("id", UUID.randomUUID(), "campaign", campaignId, "status", jobStatus, "now", Timestamp.from(now)));
+        // Email job and recipient rows are committed atomically with the immutable snapshot and Inbox job.
+        // Provider submission is performed later by the independent Email worker.
+        campaignEmail.queueForPublication(campaignId, members.size(), now);
         return new PublishResult(campaignId, "ACTIVE", members.size(), jobStatus, members.isEmpty() ? "NO_AUDIENCE_MEMBERS" : null, now);
     }
 

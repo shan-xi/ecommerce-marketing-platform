@@ -60,7 +60,7 @@ public class SecurityConfiguration {
         AccessCookieAuthenticationFilter accessFilter = new AccessCookieAuthenticationFilter(tokens, identity);
         http
                 .cors(Customizer.withDefaults())
-                .csrf(c -> c.csrfTokenRepository(csrf)
+                .csrf(c -> c.ignoringRequestMatchers("/marketing-email/unsubscribe").csrfTokenRepository(csrf)
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .formLogin(AbstractHttpConfigurer::disable)
@@ -68,7 +68,10 @@ public class SecurityConfiguration {
                 .logout(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/livez", "/readyz").permitAll()
+                        .requestMatchers("/marketing-email/unsubscribe").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf", "/api/v1/campaigns/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/marketing-email/unsubscribe").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/marketing-email/unsubscribe").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/campaigns/*/coupons/*/claims",
                                 "/api/v1/campaigns/*/events").hasRole("MEMBER")
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/logout",

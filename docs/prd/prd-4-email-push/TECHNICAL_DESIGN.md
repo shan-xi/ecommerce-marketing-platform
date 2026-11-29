@@ -1,6 +1,6 @@
 # Technical Design — Campaign Email Push
 
-**Status:** Owner-approved architecture baseline; implementation not started. Concrete schema/API names may be finalized during implementation without changing the decisions in [Approved Decisions](APPROVED_DECISIONS.md).
+**Status:** Owner-approved architecture baseline; implementation evidence and verification limits are tracked in IMPLEMENTATION_REPORT.md. Concrete schema/API names may be finalized during implementation without changing the decisions in [Approved Decisions](APPROVED_DECISIONS.md).
 
 ## 1. Architecture
 

@@ -688,6 +688,122 @@ paths:
       responses:
         '200': { description: Member status updated; disable revokes refresh sessions. }
         '404': { $ref: '#/components/responses/NotFound' }
+  /admin/campaigns/{campaignId}/email:
+    get:
+      summary: Get campaign marketing-email settings
+      security: [ { accessCookie: [ ] } ]
+      parameters:
+        - { $ref: '#/components/parameters/CampaignId' }
+      responses:
+        '200': { description: Campaign email settings; disabled settings are returned when not configured. }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      summary: Create or update DRAFT-only campaign marketing-email settings
+      security: [ { accessCookie: [ ] } ]
+      parameters:
+        - { $ref: '#/components/parameters/CampaignId' }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CampaignEmailSettingsWrite' }
+      responses:
+        '200': { description: Saved campaign email settings. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /admin/campaigns/{campaignId}/email/preview:
+    post:
+      summary: Render an in-app campaign email preview without sending
+      security: [ { accessCookie: [ ] } ]
+      parameters:
+        - { $ref: '#/components/parameters/CampaignId' }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      responses:
+        '200': { description: Preview content and backend-generated campaign URL. }
+  /admin/campaigns/{campaignId}/email-delivery:
+    get:
+      summary: Get campaign email delivery status and masked per-recipient outcomes
+      security: [ { accessCookie: [ ] } ]
+      parameters:
+        - { $ref: '#/components/parameters/CampaignId' }
+      responses:
+        '200': { description: Aggregate delivery counts and Admin-only recipient outcomes with masked email addresses, skip reason codes, and sanitized errors. }
+  /admin/campaigns/{campaignId}/email-delivery/retry:
+    post:
+      summary: Retry known-not-accepted retryable email failures
+      security: [ { accessCookie: [ ] } ]
+      parameters:
+        - { $ref: '#/components/parameters/CampaignId' }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      responses:
+        '202': { description: Eligible retryable failures queued; action audited. }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /admin/campaigns/{campaignId}/email-delivery/reconcile:
+    post:
+      summary: Reconcile UNKNOWN outcomes or explicitly authorize a duplicate-risk resend
+      security: [ { accessCookie: [ ] } ]
+      parameters:
+        - { $ref: '#/components/parameters/CampaignId' }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ action, duplicateRiskAcknowledged ]
+              properties:
+                action: { type: string, enum: [ MARK_ACCEPTED, AUTHORIZE_RESEND ] }
+                duplicateRiskAcknowledged: { type: boolean }
+      responses:
+        '200': { description: Reconciliation applied and audited. }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /marketing-email/unsubscribe:
+    servers:
+      - url: /
+    get:
+      summary: Render an unsubscribe confirmation page without mutating consent
+      security: [ ]
+      parameters:
+        - { name: token, in: query, required: true, schema: { type: string, maxLength: 256 } }
+      responses:
+        '200': { description: Confirmation page; GET is safe for link scanners. }
+    post:
+      summary: One-click unsubscribe using the opaque token from the URL query
+      security: [ ]
+      parameters:
+        - { name: token, in: query, required: true, schema: { type: string, maxLength: 256 } }
+      requestBody:
+        required: false
+        content:
+          application/x-www-form-urlencoded:
+            schema: { type: object, properties: { 'List-Unsubscribe': { type: string, const: 'One-Click' } } }
+      responses:
+        '200': { description: Unsubscribe applied; replay is safe and does not re-enable consent. }
+  /member/marketing-email/preferences:
+    get:
+      summary: Read the authenticated member marketing-email preference
+      security: [ { accessCookie: [ ] } ]
+      responses:
+        '200': { description: Current opt-in state and consent timestamps. }
+    put:
+      summary: Record an explicit marketing-email opt-in or withdrawal
+      security: [ { accessCookie: [ ] } ]
+      parameters:
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ subscribed ]
+              properties:
+                subscribed: { type: boolean }
+                policyVersion: { type: string, maxLength: 80 }
+      responses:
+        '200': { description: Preference updated and consent event recorded. }
 components:
   securitySchemes:
     accessCookie:
@@ -718,6 +834,16 @@ components:
       required: true
       schema: { type: string }
   schemas:
+    CampaignEmailSettingsWrite:
+      type: object
+      required: [ enabled, subject, headline, body ]
+      properties:
+        enabled: { type: boolean, default: false }
+        subject: { type: string, maxLength: 160 }
+        preheader: { type: string, maxLength: 200 }
+        headline: { type: string, maxLength: 200 }
+        body: { type: string, maxLength: 10000 }
+        ctaLabel: { type: string, maxLength: 80 }
     AnalyticsRate:
       type: object
       required: [ numerator, denominator, value ]

@@ -1,6 +1,6 @@
 # Implementation Plan — Campaign Email Push
 
-**Status:** Owner-approved plan; implementation has not started.  
+**Status:** Owner-approved implementation baseline; delivery evidence is tracked in IMPLEMENTATION_REPORT.md.  
 **Scope:** Delivery sequence for a future, separately authorized implementation task.
 
 ## Phase 0 — Pre-implementation readiness

@@ -38,7 +38,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,metrics
   endpoint:
     health:
       show-details: never
@@ -62,3 +62,16 @@ app:
     cookie-secure: true
     demo-seed-password: ${DEMO_SEED_PASSWORD:}
 
+  campaign-email:
+    public-base-url: ${CAMPAIGN_PUBLIC_BASE_URL:}
+    from: ${CAMPAIGN_EMAIL_FROM:${MAIL_FROM:}}
+    sender-name: ${CAMPAIGN_EMAIL_SENDER_NAME:MarketFlow}
+    reply-to: ${CAMPAIGN_EMAIL_REPLY_TO:}
+    contact-footer: ${CAMPAIGN_EMAIL_CONTACT_FOOTER:}
+    batch-size: ${CAMPAIGN_EMAIL_BATCH_SIZE:20}
+    send-delay-ms: ${CAMPAIGN_EMAIL_SEND_DELAY_MS:1000}
+    poll-delay-ms: ${CAMPAIGN_EMAIL_POLL_DELAY_MS:1000}
+    sending-enabled: ${CAMPAIGN_EMAIL_SENDING_ENABLED:false}
+    production-ready: ${CAMPAIGN_EMAIL_PRODUCTION_READY:false}
+    backoff-seconds: ${CAMPAIGN_EMAIL_BACKOFF_SECONDS:60,300,900,3600,21600}
+    backoff-jitter-percent: ${CAMPAIGN_EMAIL_BACKOFF_JITTER_PERCENT:20}

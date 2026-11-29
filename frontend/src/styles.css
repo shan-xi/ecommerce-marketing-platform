@@ -3334,3 +3334,20 @@ button.segment-item.selected {
         transition: none;
     }
 }
+
+
+.delivery-recipient-results {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line, #e7ebef);
+}
+.delivery-recipient-results h5 {
+    margin: 0 0 8px;
+    font-size: 14px;
+}
+.delivery-recipient-results .table-scroll {
+    margin-top: 10px;
+}
+.delivery-recipient-results .data-table {
+    min-width: 680px;
+}

@@ -12,6 +12,7 @@ import {AdminLayout} from '../layouts/AdminLayout';
 import {MemberLayout} from '../layouts/MemberLayout';
 import {matchRoute, navigate, safeReturnTo} from './router';
 import {getMemberCoupons, getMemberProfile, type MemberClaim, type MemberProfile} from '../shared/lib/memberApi';
+import {MarketingEmailPreferences} from '../features/member-auth/MarketingEmailPreferences';
 import {listCampaigns} from '../shared/lib/campaignApi';
 import type {CampaignSummary} from '../shared/types/campaign';
 
@@ -110,7 +111,7 @@ function ProfilePage() {
     }
     useEffect(() => { void refresh(); }, []);
     return <><PageHeading eyebrow="MEMBER PROFILE" title="Member Profile"
-                          description="The information below comes from the Member Profile API. This page provides a read-only summary."/>
+                          description="The information below comes from the Member Profile API. Manage optional marketing email consent separately below."/>
         {loading ? <section className="panel state" aria-live="polite">Loading member profile…</section> : error ?
             <section className="panel"><p role="alert" className="error-message">{error}</p><button className="secondary" onClick={() => void refresh()}>Reload</button></section> : profile && <>
             <section className="panel profile-summary"><p className="eyebrow">ACCOUNT SUMMARY</p><h2>{profile.displayName || 'Member'}</h2>
@@ -124,6 +125,7 @@ function ProfilePage() {
             <details className="profile-sensitive"><summary>Personal Details (Additional Information)</summary><div className="profile-grid">{([
                 ['Birthday', formatMemberDate(profile.birthDate)], ['Age', profile.age == null ? '—' : `${profile.age} years old`], ['Gender', profile.gender]
             ] as [string, string | number | null][]).map(([label, value]) => <div className="profile-item" key={label}><small>{label}</small><strong>{value ?? '—'}</strong></div>)}</div></details>
+            <MarketingEmailPreferences/>
         </>}
     </>
 }

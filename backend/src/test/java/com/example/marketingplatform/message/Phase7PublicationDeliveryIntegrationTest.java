@@ -36,6 +36,8 @@ class Phase7PublicationDeliveryIntegrationTest extends AbstractPostgresIntegrati
         assertEquals(2, published.audienceCount());
         assertTrue(java.util.Set.of("PENDING", "PROCESSING", "COMPLETED").contains(published.deliveryStatus()));
         assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM campaign_audience_members WHERE campaign_id=:id", Map.of("id", campaignId), Integer.class));
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM campaign_email_jobs WHERE campaign_id=:id", Map.of("id", campaignId), Integer.class),
+                "Email disabled by default must not create an Email job.");
 
         long deadline = System.currentTimeMillis() + 10_000;
         Phase7Service.DeliveryStatus status;
