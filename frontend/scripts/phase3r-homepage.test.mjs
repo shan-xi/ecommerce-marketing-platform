@@ -8,25 +8,25 @@ const css = await read('../src/styles.css');
 
 test('Phase 3R homepage uses a storefront hierarchy with search, categories, hero and merchandising shelves', () => {
     for (const token of ['shop-header-main', 'shop-search', 'shop-category-nav', 'shop-hero-banner', 'shop-category-grid', 'shop-benefit-grid', 'shop-product-grid', 'shop-footer']) assert.ok(app.includes(token), `Missing storefront section ${token}`);
-    assert.match(app, /生活好物精選/);
-    assert.match(app, /熱門分類/);
+    assert.match(app, /Lifestyle Picks/);
+    assert.match(app, /Popular Categories/);
 });
 test('Showcase search, category shortcuts and cart are visual-only with no fake functionality', () => {
     assert.match(app, /readOnly aria-describedby="search-disclaimer"/);
-    assert.match(app, /分類入口為視覺展示/);
-    assert.match(app, /購物車，僅視覺示意/);
-    assert.match(app, /不提供商品詳情、購買或購物車功能/);
+    assert.match(app, /Category links are for display only/);
+    assert.match(app, /Shopping cart \(visual only\)/);
+    assert.match(app, /Product details, purchases, and cart functionality are not available/);
     assert.doesNotMatch(app, /addToCart|submitSearch|productSearchApi|cartItems/);
 });
 test('Mock merchandise is disclosed and not represented as real catalog/inventory/reviews', () => {
-    assert.match(app, /商品名稱、圖片、價格與標籤皆為 UI 示意/);
-    assert.match(app, /非實際商品、價格、庫存、評價或促銷/);
-    assert.match(app, /展示商品・無購買功能/);
+    assert.match(app, /product names, images, prices, and labels below are illustrative UI content/);
+    assert.match(app, /not actual products, prices, inventory, reviews, or promotions/);
+    assert.match(app, /Showcase item · No purchase functionality/);
     const showcase = app.slice(app.indexOf('shop-product-grid'), app.indexOf('shop-campaign-bridge'));
-    assert.doesNotMatch(showcase, /<button|加入購物車|立即購買|href=.*product/);
+    assert.doesNotMatch(showcase, /<button|Add to cart|Buy now|href=.*product/);
 });
 test('Campaign bridge only links existing member routes and does not fabricate public campaign discovery', () => {
-    assert.match(app, /尚未提供公開活動探索列表/);
+    assert.match(app, /A public campaign discovery list is not currently available/);
     for (const route of ['/member/messages', '/member/coupons', '/member/profile', '/member/login']) assert.ok(app.includes(route));
     assert.doesNotMatch(app, /campaignId:\s*['"`]|\/campaigns\/[0-9a-f]{8}/i);
 });

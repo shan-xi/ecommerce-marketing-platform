@@ -38,7 +38,7 @@ metadata.
 ## 2. Browser walkthrough
 
 1. Sign in as ADMIN and open Campaigns.
-2. Select a published/paused campaign and choose **查看 Campaign Analytics**.
+2. Select a published/paused campaign and choose **View Campaign Analytics**.
 3. Verify target and delivered members are shown separately.
 4. Verify impression/click/page-view event counts are distinct from unique-member counts.
 5. Verify each rate shows numerator and denominator; a zero denominator is unavailable, not `0%`.

@@ -19,12 +19,25 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.net.URI;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ProblemDetail responseStatus(ResponseStatusException ex) {
+        HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
+        String reason = ex.getReason() == null ? "The request could not be completed." : ex.getReason();
+        String code = reason.startsWith("EMAIL_ALREADY_REGISTERED") ? "EMAIL_ALREADY_REGISTERED"
+                : reason.startsWith("PASSWORD_RESET_INVALID") ? "PASSWORD_RESET_INVALID"
+                : reason.startsWith("MEMBER_NOT_FOUND") ? "MEMBER_NOT_FOUND"
+                : reason.startsWith("MEMBER_STATUS_INVALID") ? "MEMBER_STATUS_INVALID"
+                : status == HttpStatus.TOO_MANY_REQUESTS ? "RATE_LIMITED" : "VALIDATION_ERROR";
+        return problem(status, "Request rejected", code, reason);
+    }
 
     @ExceptionHandler(AuthenticationException.class)
     public ProblemDetail authentication(AuthenticationException ex) {

@@ -7,6 +7,7 @@ specification.
 erDiagram
   USERS ||--o| MEMBERS : has_profile
   USERS ||--o{ REFRESH_TOKEN_SESSIONS : owns
+  USERS ||--o{ PASSWORD_RESET_TOKENS : owns
   USERS ||--o{ AUDIENCE_SEGMENTS : creates
   USERS ||--o{ CAMPAIGNS : creates
   AUDIENCE_SEGMENTS o|--o{ CAMPAIGNS : selected_by
@@ -35,6 +36,7 @@ erDiagram
     varchar password_hash
     varchar role
     varchar status
+    int token_version
   }
   MEMBERS {
     uuid id PK
@@ -47,6 +49,15 @@ erDiagram
     numeric total_spending
     timestamptz last_order_at
     timestamptz last_login_at
+  }
+  PASSWORD_RESET_TOKENS {
+    uuid id PK
+    uuid user_id FK
+    varchar token_hash UK
+    timestamptz created_at
+    timestamptz expires_at
+    timestamptz consumed_at
+    timestamptz revoked_at
   }
   REFRESH_TOKEN_SESSIONS {
     uuid id PK

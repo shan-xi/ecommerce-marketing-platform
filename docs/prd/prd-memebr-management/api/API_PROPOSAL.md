@@ -1,6 +1,6 @@
 # API Proposal — Member Management
 
-Proposed only; final paths/DTOs/error codes require approval and alignment with `docs/api/openapi.yaml`.
+Implemented contract; aligned with `docs/api/openapi.yaml`.
 
 ## Public registration
 

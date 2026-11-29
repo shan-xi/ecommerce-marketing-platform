@@ -75,7 +75,7 @@ A visitor entering `/` should recognize the site as an ecommerce storefront with
 - Include one or more product shelves (e.g. Today's picks, Popular, Featured) to establish storefront credibility.
 - Product data is local static mock content only; it is not a product catalog and must not be represented as real inventory.
 - Mock cards may include image placeholder, product name, illustrative price, discount/label, and rating-like decoration only if clearly marked as mock; avoid fabricated review counts or claims that appear factual.
-- Mark the shelf or page-level note such as **「商品展示為 UI 示意，非實際商品／價格／庫存」** so users cannot mistake it for live commerce.
+- Mark the shelf or page-level note such as **“Product showcase is illustrative UI content, not actual products, prices, or inventory.”** so users cannot mistake it for live commerce.
 - Cards are non-purchasable and must not imply functional product detail, Add-to-cart, checkout, stock, or shipping. Avoid interactive purchase buttons; if CTA treatment is needed, use inert/non-action styling or a safe link to existing campaign/member features with explicit label.
 - Placeholder imagery should be replaced by approved assets if available; do not require external image service at runtime.
 

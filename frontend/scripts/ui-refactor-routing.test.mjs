@@ -26,5 +26,5 @@ test('member pages call only the documented profile and coupon endpoints', () =>
 });
 test('admin dashboard uses campaign list API and does not invent aggregate KPI', () => {
     assert.match(app, /listCampaigns\(0,\s*8\)/);
-    assert.match(app, /不使用假 Dashboard KPI/);
+    assert.match(app, /no fabricated dashboard KPIs/);
 });

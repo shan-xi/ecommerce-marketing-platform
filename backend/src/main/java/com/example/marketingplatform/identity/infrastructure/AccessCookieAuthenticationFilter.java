@@ -41,10 +41,12 @@ public class AccessCookieAuthenticationFilter extends OncePerRequestFilter {
 
     private void authenticate(Cookie cookie) {
         final UUID userId;
+        final int tokenVersion;
         try {
             TokenService.ParsedToken parsed = tokens.parse(cookie.getValue());
             if (!"access".equals(parsed.tokenUse())) return;
             userId = parsed.userId();
+            tokenVersion = parsed.tokenVersion();
         } catch (RuntimeException ex) {
             SecurityContextHolder.clearContext();
             return;
@@ -52,7 +54,7 @@ public class AccessCookieAuthenticationFilter extends OncePerRequestFilter {
 
         final UserPrincipal principal;
         try {
-            principal = identity.currentPrincipal(userId);
+            principal = identity.currentPrincipal(userId, tokenVersion);
         } catch (AuthenticationException ex) {
             SecurityContextHolder.clearContext();
             return;

@@ -12,6 +12,6 @@ public interface TokenService {
 
     ParsedToken parse(String serializedToken);
 
-    record ParsedToken(UUID tokenId, UUID userId, String tokenUse, Instant expiresAt) {
+    record ParsedToken(UUID tokenId, UUID userId, String tokenUse, Instant expiresAt, int tokenVersion) {
     }
 }

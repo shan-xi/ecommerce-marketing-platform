@@ -38,8 +38,8 @@ export function AuthProvider({children}: { children: ReactNode }) {
             } else {
                 setState('error');
                 setError(cause instanceof TypeError
-                    ? '目前無法連線至後端，請稍後重試。'
-                    : cause instanceof Error ? cause.message : '無法確認目前的登入狀態，請稍後重試。');
+                    ? 'Unable to connect to the backend. Please try again later.'
+                    : cause instanceof Error ? cause.message : 'Unable to verify the current login status. Please try again later.');
             }
         }
     }, []);
@@ -73,8 +73,8 @@ export function AuthProvider({children}: { children: ReactNode }) {
             // Keep the current principal visible: the server may not have revoked the
             // refresh-token family, so do not report a successful local sign-out.
             setError(cause instanceof Error
-                ? `登出失敗，無法確認伺服器 Session 已撤銷：${cause.message}`
-                : '登出失敗，無法確認伺服器 Session 已撤銷。');
+                ? `Logout failed. Unable to confirm that the server session was revoked: ${cause.message}`
+                : 'Logout failed. Unable to confirm that the server session was revoked.');
             throw cause;
         }
     }, []);

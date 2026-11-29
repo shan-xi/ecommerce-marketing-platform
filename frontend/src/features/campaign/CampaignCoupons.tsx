@@ -25,7 +25,7 @@ type Write = {
     endsAt: string
 };
 const localDate = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-const errorMessage = (e: unknown) => e instanceof AuthApiError ? `HTTP ${e.status}${e.code ? ` · ${e.code}` : ''}：${e.message}${e.traceId ? `（Trace ID: ${e.traceId}）` : ''}` : e instanceof Error ? e.message : '操作失敗';
+const errorMessage = (e: unknown) => e instanceof AuthApiError ? `HTTP ${e.status}${e.code ? ` · ${e.code}` : ''}: ${e.message}${e.traceId ? ` (Trace ID: ${e.traceId})` : ''}` : e instanceof Error ? e.message : 'Action failed';
 
 export function CampaignCoupons({campaignId, editable}: { campaignId: string; editable: boolean }) {
     const [items, setItems] = useState<Coupon[]>([]), [editing, setEditing] = useState<Coupon | null>(null), [name, setName] = useState(''), [description, setDescription] = useState(''), [type, setType] = useState<'FIXED_AMOUNT' | 'PERCENTAGE'>('FIXED_AMOUNT'), [value, setValue] = useState('100'), [minimum, setMinimum] = useState(''), [quantity, setQuantity] = useState('100'), [starts, setStarts] = useState(localDate(new Date())), [ends, setEnds] = useState(localDate(new Date(Date.now() + 30 * 86400000))), [error, setError] = useState(''), [notice, setNotice] = useState(''), [busy, setBusy] = useState(false), [loading, setLoading] = useState(true);
@@ -74,11 +74,11 @@ export function CampaignCoupons({campaignId, editable}: { campaignId: string; ed
         setError('');
         setNotice('');
         try {
-            if (!name.trim()) throw new Error('請輸入 Coupon 名稱。');
-            if (!Number.isFinite(Number(value)) || Number(value) <= 0 || (type === 'PERCENTAGE' && Number(value) > 100)) throw new Error('折扣值不合法。');
-            if (minimum !== '' && (!Number.isFinite(Number(minimum)) || Number(minimum) < 0)) throw new Error('最低訂單金額不可為負數。');
-            if (!Number.isInteger(Number(quantity)) || Number(quantity) < (editing ? editing.claimedQuantity : 1)) throw new Error('總數量必須是有效整數，且不可低於已領取數量。');
-            if (!starts || !ends || new Date(starts) >= new Date(ends)) throw new Error('開始時間必須早於結束時間。');
+            if (!name.trim()) throw new Error('Enter a coupon name.');
+            if (!Number.isFinite(Number(value)) || Number(value) <= 0 || (type === 'PERCENTAGE' && Number(value) > 100)) throw new Error('Discount value is invalid.');
+            if (minimum !== '' && (!Number.isFinite(Number(minimum)) || Number(minimum) < 0)) throw new Error('Minimum order amount cannot be negative.');
+            if (!Number.isInteger(Number(quantity)) || Number(quantity) < (editing ? editing.claimedQuantity : 1)) throw new Error('Total quantity must be a valid integer and cannot be lower than the claimed quantity.');
+            if (!starts || !ends || new Date(starts) >= new Date(ends)) throw new Error('Start time must be earlier than end time.');
             const payload: Write = {
                 name,
                 description: description || null,
@@ -95,7 +95,7 @@ export function CampaignCoupons({campaignId, editable}: { campaignId: string; ed
                 body: JSON.stringify(payload)
             });
             clear();
-            setNotice(editing ? 'Coupon 已更新。' : 'Coupon 已建立。');
+            setNotice(editing ? 'Coupon updated.' : 'Coupon created.');
             await refresh()
         } catch (e) {
             setError(errorMessage(e))
@@ -107,18 +107,18 @@ export function CampaignCoupons({campaignId, editable}: { campaignId: string; ed
     return <section className="audience-shell" style={{marginTop: 20}}>
         <div className="audience-heading">
             <div><p className="eyebrow">PHASE 6 · COUPON CONFIGURATION</p><h2>Campaign Coupons</h2><p
-                className="status-detail">管理此 Campaign 的優惠券、折扣、數量與有效期間。</p></div>
-            {editable && <button type="button" onClick={clear}>新增 Coupon</button>}</div>
+                className="status-detail">Manage coupons, discounts, quantities, and validity periods for this campaign.</p></div>
+            {editable && <button type="button" onClick={clear}>Add Coupon</button>}</div>
         {error && <p className="error-message" role="alert">{error}</p>}{notice &&
         <p className="success-message" role="status">{notice}</p>}
         <div className="table-wrap">
-            {loading ? <p role="status" className="state">載入 Coupons…</p> : <table>
+            {loading ? <p role="status" className="state">Loading coupons…</p> : <table>
                 <thead>
                 <tr>
-                    <th>名稱</th>
-                    <th>折扣</th>
-                    <th>數量</th>
-                    <th>有效期間</th>
+                    <th>Name</th>
+                    <th>Discount</th>
+                    <th>Quantity</th>
+                    <th>Validity Period</th>
                     <th></th>
                 </tr>
                 </thead>
@@ -128,37 +128,37 @@ export function CampaignCoupons({campaignId, editable}: { campaignId: string; ed
                     <td>{c.claimedQuantity} / {c.totalQuantity}</td>
                     <td>{new Date(c.startsAt).toLocaleString()} – {new Date(c.endsAt).toLocaleString()}</td>
                     <td>{editable &&
-                        <button className="secondary" type="button" onClick={() => edit(c)}>編輯</button>}</td>
+                        <button className="secondary" type="button" onClick={() => edit(c)}>Edit</button>}</td>
                 </tr>)}{!loading && items.length === 0 && <tr>
-                    <td colSpan={5}>尚未設定 Coupon。</td>
+                    <td colSpan={5}>No coupons configured yet.</td>
                 </tr>}</tbody>
             </table>}
         </div>
         {editable && <form className="segment-editor" style={{marginTop: 18}} onSubmit={save}>
-            <div className="editor-title"><h3>{editing ? '編輯 Coupon' : '新增 Coupon'}</h3>{editing &&
-                <button type="button" className="secondary" onClick={clear}>取消編輯</button>}</div>
-            <label>名稱<input required maxLength={160} value={name}
-                              onChange={e => setName(e.target.value)}/></label><label>描述<textarea rows={2}
+            <div className="editor-title"><h3>{editing ? 'Edit Coupon' : 'Add Coupon'}</h3>{editing &&
+                <button type="button" className="secondary" onClick={clear}>Cancel Editing</button>}</div>
+            <label>Name<input required maxLength={160} value={name}
+                              onChange={e => setName(e.target.value)}/></label><label>Description<textarea rows={2}
                                                                                                     value={description}
                                                                                                     onChange={e => setDescription(e.target.value)}/></label>
-            <div className="campaign-dates"><label>折扣類型<select value={type}
+            <div className="campaign-dates"><label>Discount Type<select value={type}
                                                                    onChange={e => setType(e.target.value as typeof type)}>
-                <option value="FIXED_AMOUNT">固定金額 (TWD)</option>
-                <option value="PERCENTAGE">百分比 (%)</option>
-            </select></label><label>折扣值<input required type="number" min="0.01"
+                <option value="FIXED_AMOUNT">Fixed Amount (TWD)</option>
+                <option value="PERCENTAGE">Percentage (%)</option>
+            </select></label><label>Discount Value<input required type="number" min="0.01"
                                                  max={type === 'PERCENTAGE' ? 100 : undefined} step="0.01" value={value}
                                                  onChange={e => setValue(e.target.value)}/></label></div>
-            <div className="campaign-dates"><label>最低訂單金額 (選填)<input type="number" min="0" step="0.01"
+            <div className="campaign-dates"><label>Minimum Order Amount (Optional)<input type="number" min="0" step="0.01"
                                                                              value={minimum}
-                                                                             onChange={e => setMinimum(e.target.value)}/></label><label>總數量<input
+                                                                             onChange={e => setMinimum(e.target.value)}/></label><label>Total Quantity<input
                 required type="number" min={editing ? editing.claimedQuantity : 1} step="1" value={quantity}
                 onChange={e => setQuantity(e.target.value)}/></label></div>
-            <div className="campaign-dates"><label>開始時間<input required type="datetime-local" value={starts}
-                                                                  onChange={e => setStarts(e.target.value)}/></label><label>結束時間<input
+            <div className="campaign-dates"><label>Start Time<input required type="datetime-local" value={starts}
+                                                                  onChange={e => setStarts(e.target.value)}/></label><label>End Time<input
                 required type="datetime-local" value={ends} onChange={e => setEnds(e.target.value)}/></label></div>
             <div className="editor-actions">
-                <button type="submit" disabled={busy}>{busy ? '儲存中…' : '儲存 Coupon'}</button>
+                <button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save Coupon'}</button>
             </div>
         </form>}
-        {!editable && <p className="muted">Campaign 非 DRAFT 狀態，Coupon 僅供檢視。</p>}</section>
+        {!editable && <p className="muted">Coupons are read-only when the campaign is not in DRAFT status.</p>}</section>
 }

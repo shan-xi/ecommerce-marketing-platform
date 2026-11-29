@@ -1,23 +1,23 @@
 # Open Design Questions
 
-以下項目需在開始 UI implementation 前由產品負責人確認。文件中的建議值可作為預設方案，但尚未視為核准。
+The product owner must confirm these items before implementation begins. Suggested defaults are not considered approved unless explicitly marked as approved.
 
-| ID   | 問題                                          | 建議預設                                                                       | 影響                              |
-|------|-----------------------------------------------|--------------------------------------------------------------------------------|-----------------------------------|
-| Q-01 | 是否接受新增 Ant Design？                     | **已核准：CSS tokens + 自建共用元件，不新增 UI Library。**                     | dependency、bundle、表單/表格元件 |
-| Q-02 | 是否有正式品牌 Logo / 色彩 / 字體？           | 暫用中性品牌 placeholder，不自行創作正式品牌識別                               | Member header、Admin sidebar      |
-| Q-03 | Admin user menu 要顯示什麼？                  | 目前 API 只有 userId/role，顯示 role + userId                                  | Topbar identity                   |
-| Q-04 | Member 首頁是否提供精選活動？                 | 若無公開活動列表 API，由 owner 提供固定 campaign UUID；否則不顯示假活動        | Home content                      |
-| Q-05 | Member coupon card 顯示欄位？                 | 依 `GET /member/coupons` 實際 response DTO 定義                                | Coupon wallet                     |
-| Q-06 | Member 首頁登入後預設落點？                   | Storefront `/`；活動/受保護會員頁的安全 returnTo 優先；會員中心為可選入口 | resolved 2026-11-29 |
-| Q-07 | 是否引入 React Router？                       | **已核准：保留輕量 Router，集中 route table、navigation、history、guards。**   | dependency、route guard           |
-| Q-08 | Admin Campaign workspace 使用 Tabs 或分段頁？ | Tabs：Overview / Audience / Coupons / Message & Delivery；Analytics 獨立 route | Campaign information architecture |
-| Q-09 | 是否需要登入頁 demo credentials / 預填帳號？  | 正式 UI 不預填 admin email/password；僅在 local dev 明確開發模式允許           | credential safety                 |
+| ID | Question | Default / Decision | Impact |
+|---|---|---|---|
+| Q-01 | Add Ant Design? | **Approved:** CSS tokens and custom shared components; no UI library. | Dependencies, bundle size, form/table components |
+| Q-02 | Are official brand assets available? | Use a neutral placeholder; do not invent an official identity. | Member header, Admin sidebar |
+| Q-03 | What should the Admin user menu display? | The current API exposes only `userId` and `role`; display those values. | Topbar identity |
+| Q-04 | Should the Member homepage feature selected campaigns? | Without a public campaign-list API, require a fixed campaign UUID from the owner or do not show fake campaigns. | Homepage content |
+| Q-05 | Which fields belong on Member coupon cards? | Follow the actual response DTO from `GET /member/coupons`. | Coupon wallet |
+| Q-06 | Where should a Member land after sign-in? | Storefront `/`; a safe `returnTo` from a campaign or protected member page takes priority. Member Center remains an optional entry. Resolved 2026-11-29. | Routing |
+| Q-07 | Introduce React Router? | **Approved:** Keep the lightweight router and centralize route table, navigation, history, and guards. | Dependencies, route guards |
+| Q-08 | Tabs or separate pages for the Admin Campaign workspace? | Tabs: Overview / Audience / Coupons / Message & Delivery; Analytics uses a separate route. | Campaign information architecture |
+| Q-09 | Show demo credentials or prefilled account values on login? | Do not prefill Admin email/password in production UI. Permit only in an explicitly enabled local development mode. | Credential safety |
 
-## 已知不可由前端單獨解決的能力缺口
+## Known Capability Gaps Not Solvable by the Frontend Alone
 
-- 公開活動探索列表：需新增公開 campaign discovery API 或由 owner 提供靜態活動 ID。
-- Admin Dashboard aggregate metrics：需新增專用 API；本次不造假。
-- 訊息已讀/未讀：需新增 read state 與 mark-read API。
-- Profile update：需新增更新 API 與欄位驗證規格。
-- Coupon redemption / checkout：不在現有平台 API 能力內。
+- Public campaign discovery requires a public campaign discovery API or a static campaign ID supplied by the owner.
+- Admin dashboard aggregate metrics require a dedicated API; do not fabricate metrics.
+- Message read/unread state requires a read-state field and mark-read API.
+- Profile updates require an update API and field-validation specification.
+- Coupon redemption and checkout are outside the capabilities of the current platform APIs.

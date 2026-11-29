@@ -118,7 +118,7 @@ did not cause the reported test run to fail.
 ## 5. Phase 1 acceptance decision
 
 **Phase 1 exit criteria: PASSED.** The owner confirmed the verification results above and explicitly stated: “phase1
-確定驗收完成”. Phase 1 is therefore closed and accepted as of 2026-11-26.
+“Acceptance testing is complete.” Phase 1 is therefore closed and accepted as of 2026-11-26.
 
 No Phase 1 acceptance work remains outstanding. At the time of Phase 1 acceptance, Phase 2 had not yet been authorized.
 The owner subsequently explicitly authorized Phase 2 — Database Foundation on 2026-11-26; its implementation status is

@@ -579,6 +579,115 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '500': { description: Unexpected failure or coupon inventory/claim integrity mismatch. }
+  /auth/register:
+    post:
+      summary: Register a MEMBER account and profile
+      security: [ ]
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ displayName, email, password ]
+              properties:
+                displayName: { type: string, minLength: 1, maxLength: 120 }
+                email: { type: string, format: email, maxLength: 320 }
+                password: { type: string, minLength: 10, maxLength: 72, writeOnly: true }
+      responses:
+        '201': { description: MEMBER identity and STANDARD profile created. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /auth/password-reset/request:
+    post:
+      summary: Request a password-reset email (enumeration-safe)
+      security: [ ]
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ email ]
+              properties:
+                email: { type: string, format: email, maxLength: 320 }
+      responses:
+        '202': { description: Generic response regardless of account existence. }
+        '429': { description: Rate limit exceeded. }
+  /auth/password-reset/confirm:
+    post:
+      summary: Consume a single-use password-reset token
+      security: [ ]
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ token, newPassword ]
+              properties:
+                token: { type: string, writeOnly: true }
+                newPassword: { type: string, minLength: 10, maxLength: 72, writeOnly: true }
+      responses:
+        '204': { description: Password updated; refresh sessions revoked. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /admin/members:
+    get:
+      summary: Search and paginate MEMBER accounts
+      security: [ { accessCookie: [ ] } ]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: query
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string, enum: [ ACTIVE, DISABLED ] }
+      responses:
+        '200': { description: Paginated member list; MEMBER accounts only. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/members/{memberId}:
+    get:
+      summary: Read safe member profile details
+      security: [ { accessCookie: [ ] } ]
+      parameters:
+        - name: memberId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Member detail without password, reset-token, or session secrets. }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/members/{memberId}/status:
+    patch:
+      summary: Enable or disable a MEMBER account
+      security: [ { accessCookie: [ ] } ]
+      parameters:
+        - name: memberId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ status ]
+              properties:
+                status: { type: string, enum: [ ACTIVE, DISABLED ] }
+      responses:
+        '200': { description: Member status updated; disable revokes refresh sessions. }
+        '404': { $ref: '#/components/responses/NotFound' }
 components:
   securitySchemes:
     accessCookie:

@@ -57,7 +57,7 @@ runs as part of Maven `verify` and requires Docker/Testcontainers.
 3. Select Claim while anonymous. Confirm navigation to `/login?returnTo=...`; sign in as a MEMBER. Confirm return to the
    same campaign route and verify that no claim was submitted automatically.
 4. As an eligible member, confirm coupon status is available and click Claim once. Confirm a clear success message and
-   then `已領取` after the page refreshes its state.
+   then `Claimed` after the page refreshes its state.
 5. Reload or retry the same logical request after a lost response using the same idempotency key. Confirm the original
    claim is returned and inventory is not consumed twice. A separate new key after a successful claim must not create a
    second claim.
@@ -66,7 +66,7 @@ runs as part of Maven `verify` and requires Docker/Testcontainers.
 7. Open `/member/messages`. Scroll a delivered message card at least halfway into view and confirm one IMPRESSION event
    for that inbox-page visit. Re-enter or reload the inbox and confirm another IMPRESSION may be recorded for the same
    member; Unique Reach must remain one.
-   Click `查看活動`; confirm the CLICK request completes before navigation and the campaign landing page opens. Repeat
+   Click `View Campaign`; confirm the CLICK request completes before navigation and the campaign landing page opens. Repeat
    the action and confirm Click Count can increase while Unique Clickers remains one.
 8. As the authenticated MEMBER, open/reload the same campaign landing page more than once. Confirm each landing-page
    component mount may add one LANDING_PAGE_VIEW, while Unique Landing Visitors remains one for that member.

@@ -18,13 +18,13 @@ export function LoginForm({expectedRole = 'MEMBER'}: { expectedRole?: 'ADMIN' | 
         try {
             const signedIn = await signIn(email, password);
             if (signedIn.role !== expectedRole) {
-                setFormError(`此登入入口僅接受 ${expectedRole} 角色，實際帳號為 ${signedIn.role}。請先登出，再使用正確帳號登入。`);
+                setFormError(`This login page only accepts ${expectedRole}. The signed-in account has role ${signedIn.role}. Please log out and sign in with the correct account.`);
                 return;
             }
             const returnTo = safeReturnTo(new URLSearchParams(window.location.search).get('returnTo'), expectedRole);
             navigate(returnTo ?? (expectedRole === 'ADMIN' ? '/admin' : '/'), true);
         } catch (cause) {
-            setFormError(cause instanceof Error ? cause.message : '登入失敗');
+            setFormError(cause instanceof Error ? cause.message : 'Login failed');
         } finally {
             setSubmitting(false);
         }
@@ -36,42 +36,42 @@ export function LoginForm({expectedRole = 'MEMBER'}: { expectedRole?: 'ADMIN' | 
         try {
             await signOut();
         } catch (cause) {
-            setLogoutError(cause instanceof Error ? cause.message : '登出失敗，請稍後重試。');
+            setLogoutError(cause instanceof Error ? cause.message : 'Logout failed. Please try again later.');
         } finally {
             setLogoutSubmitting(false);
         }
     }
 
-    if (state === 'loading') return <section className="auth-card"><p>正在確認登入狀態…</p></section>;
-    if (user && user.role !== expectedRole) return <section className="auth-card"><p className="card-label">角色不符</p>
+    if (state === 'loading') return <section className="auth-card"><p>Checking sign-in status…</p></section>;
+    if (user && user.role !== expectedRole) return <section className="auth-card"><p className="card-label">Role mismatch</p>
         <h2>{user.role}</h2><p role="alert"
-                               className="error-message">此登入入口僅接受 {expectedRole}，目前帳號為 {user.role}。</p><p
+                               className="error-message">This login page only accepts {expectedRole}. The current account has role {user.role}.</p><p
             className="status-detail">{user.userId}</p>
         <button type="button" onClick={() => void submitLogout()}
-                disabled={logoutSubmitting}>{logoutSubmitting ? '登出中…' : '登出並切換帳號'}</button>
+                disabled={logoutSubmitting}>{logoutSubmitting ? 'Logging out…' : 'Log out and switch account'}</button>
         {(logoutError ?? error) && <p className="error-message">{logoutError ?? error}</p>}</section>;
     if (user) return <section className="auth-card">
-        <p className="card-label">已登入</p>
+        <p className="card-label">Signed in</p>
         <h2>{user.role}</h2><p className="status-detail">{user.userId}</p>
         <button type="button" onClick={() => void submitLogout()} disabled={logoutSubmitting}>
-            {logoutSubmitting ? '登出中…' : '登出'}
+            {logoutSubmitting ? 'Logging out…' : 'Log out'}
         </button>
         {(logoutError ?? error) && <p className="error-message">{logoutError ?? error}</p>}
     </section>;
 
     return <section className="auth-card">
         <p className="card-label">SECURE ACCESS</p>
-        <h2>{expectedRole === 'ADMIN' ? '管理員登入' : '會員登入'}</h2>
+        <h2>{expectedRole === 'ADMIN' ? 'Admin Login' : 'Member Login'}</h2>
         <form onSubmit={submit}>
             <label htmlFor="email">Email</label>
             <input id="email" type="email" autoComplete="username" value={email}
                    onChange={(event) => setEmail(event.target.value)} required/>
-            <label htmlFor="password">密碼</label>
+            <label htmlFor="password">Password</label>
             <input id="password" type="password" autoComplete="current-password" value={password}
                    onChange={(event) => setPassword(event.target.value)} required/>
-            <button type="submit" disabled={submitting}>{submitting ? '登入中…' : '登入'}</button>
+            <button type="submit" disabled={submitting}>{submitting ? 'Signing in…' : 'Sign in'}</button>
         </form>
         {(formError ?? error) && <p className="error-message">{formError ?? error}</p>}
-        <p className="status-detail">登入憑證透過 HttpOnly Cookie 管理；JWT 不會存入瀏覽器儲存空間。</p>
+        {expectedRole === 'MEMBER' && <div className="auth-switch auth-member-links"><a href="/member/register">Create an account →</a><a href="/member/forgot-password">Forgot password?</a></div>}<p className="status-detail">Authentication is managed through an HttpOnly cookie; JWTs are not stored in browser storage.</p>
     </section>;
 }

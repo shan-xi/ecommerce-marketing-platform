@@ -1,6 +1,6 @@
 # ADR-MEMBER-001 — Self-service Member Registration & Password Reset
 
-**Status:** Proposed  
+**Status:** Accepted and implemented  
 **Date:** 2026-11-29
 
 ## Context

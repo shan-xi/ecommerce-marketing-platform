@@ -1,6 +1,6 @@
 # Acceptance Criteria — Member Registration & Management
 
-Status: **Not tested — planning only**. Record evidence and results when implementation is delivered.
+Status: **Implementation delivered; acceptance not yet complete**. Automated frontend static tests pass; backend integration, build/typecheck, browser QA and Gmail delivery evidence remain pending.
 
 ## Registration
 - [ ] Guest can reach register from storefront and member login.

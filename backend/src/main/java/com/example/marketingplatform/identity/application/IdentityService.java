@@ -56,6 +56,7 @@ public class IdentityService {
         if (user.isEmpty() || !matches) throw new AuthenticationException();
 
         UserPrincipal principal = user.get().principal();
+        users.recordLogin(principal.userId());
         UUID familyId = UUID.randomUUID();
         String refresh = tokens.createRefreshToken(principal);
         TokenService.ParsedToken refreshClaims = tokens.parse(refresh);
@@ -96,7 +97,7 @@ public class IdentityService {
             throw new RefreshRejectedException();
         }
         var principal = users.findPrincipal(userId).orElse(null);
-        if (principal == null) {
+        if (principal == null || principal.tokenVersion() != parsed.tokenVersion()) {
             sessions.revokeFamily(session.familyId());
             throw new RefreshRejectedException();
         }
@@ -126,8 +127,10 @@ public class IdentityService {
                 .ifPresent(session -> sessions.revokeFamily(session.familyId()));
     }
 
-    public UserPrincipal currentPrincipal(UUID userId) {
-        return users.findPrincipal(userId).orElseThrow(AuthenticationException::new);
+    public UserPrincipal currentPrincipal(UUID userId, int tokenVersion) {
+        UserPrincipal principal = users.findPrincipal(userId).orElseThrow(AuthenticationException::new);
+        if (principal.tokenVersion() != tokenVersion) throw new AuthenticationException();
+        return principal;
     }
 
     public record IssuedTokens(String accessToken, String refreshToken, UserPrincipal principal,

@@ -171,8 +171,8 @@ the Phase 2 acceptance criteria.
 
 On 2026-11-26, the owner explicitly confirmed:
 
-> 依據 ecommerce-marketing-platform-v0.1.0-phase2-review.zip  
-> 我確認 Phase 2 通過測試，正式接受 Phase 2
+> Based on ecommerce-marketing-platform-v0.1.0-phase2-review.zip  
+> I confirm that Phase 2 passed testing and formally accept Phase 2.
 
 The owner-reported environment, PostgreSQL, backend/Flyway, schema/constraint/index, backend integration test, and
 frontend regression checks all passed. Phase 2 is therefore **formally accepted and closed as of 2026-11-26**.

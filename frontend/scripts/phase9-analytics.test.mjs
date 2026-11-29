@@ -28,8 +28,8 @@ test('Campaign analytics UI distinguishes totals, unique members, and numerator/
     }
     assert.match(page, /rate\.numerator/);
     assert.match(page, /rate\.denominator/);
-    assert.match(page, /不可用（分母為 0）/);
-    assert.match(page, /此活動目前尚無送達、互動或領券紀錄/);
+    assert.match(page, /Unavailable \(denominator is zero\)/);
+    assert.match(page, /This campaign has no delivery, engagement, or coupon claim records yet/);
     assert.doesNotMatch(page, /Click[- ]to[- ]Landing Conversion/);
 });
 

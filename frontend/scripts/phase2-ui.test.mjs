@@ -19,7 +19,7 @@ test('Phase 2 uses reusable shared Admin UI primitives without adding a UI libra
 test('Audience refactor retains API-driven CRUD, canonical rules and preview states', () => {
     for (const method of ['listAudienceSegments', 'getAudienceSegment', 'createAudienceSegment', 'updateAudienceSegment', 'previewAudience']) assert.ok(audience.includes(method));
     assert.match(audience, /conditions: rules\.conditions\.map\(parseCondition\)/);
-    assert.match(audience, /預覽受眾/);
+    assert.match(audience, /Preview Audience/);
     assert.match(audience, /LoadingState/);
     assert.match(audience, /EmptyState/);
 });

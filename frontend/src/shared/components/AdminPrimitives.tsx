@@ -29,7 +29,7 @@ export function Alert({kind = 'error', children}: { kind?: 'error' | 'success' |
     return <div className={`ui-alert ${kind}`} role={kind === 'error' ? 'alert' : 'status'}>{children}</div>;
 }
 
-export function LoadingState({label = '載入中…'}: { label?: string }) {
+export function LoadingState({label = 'Loading…'}: { label?: string }) {
     return <div className="ui-state loading" role="status" aria-live="polite"><span className="ui-spinner"
                                                                                     aria-hidden="true"/>{label}</div>;
 }
@@ -45,10 +45,10 @@ export function Pagination({page, totalPages, onPrevious, onNext}: {
     onNext: () => void
 }) {
     if (totalPages <= 1) return null;
-    return <nav className="ui-pagination" aria-label="列表分頁">
-        <button type="button" className="secondary" disabled={page <= 0} onClick={onPrevious}>上一頁</button>
-        <span>第 {page + 1} / {totalPages} 頁</span>
-        <button type="button" className="secondary" disabled={page + 1 >= totalPages} onClick={onNext}>下一頁</button>
+    return <nav className="ui-pagination" aria-label="Pagination">
+        <button type="button" className="secondary" disabled={page <= 0} onClick={onPrevious}>Previous</button>
+        <span>Page {page + 1} / {totalPages}</span>
+        <button type="button" className="secondary" disabled={page + 1 >= totalPages} onClick={onNext}>Next</button>
     </nav>;
 }
 

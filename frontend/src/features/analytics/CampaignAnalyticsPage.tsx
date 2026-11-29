@@ -5,7 +5,7 @@ import type {AnalyticsRate, CampaignAnalytics} from '../../shared/types/analytic
 
 function Rate({rate, label}: { rate: AnalyticsRate; label?: string }) {
     return <span className="analytics-rate">{label &&
-        <small>{label}</small>}{rate.value === null ? '不可用（分母為 0）' : `${(rate.value * 100).toFixed(1)}%`}
+        <small>{label}</small>}{rate.value === null ? 'Unavailable (denominator is zero)' : `${(rate.value * 100).toFixed(1)}%`}
         <small>{rate.numerator.toLocaleString()} / {rate.denominator.toLocaleString()}</small></span>;
 }
 
@@ -45,7 +45,7 @@ export function CampaignAnalyticsPage({campaignId}: { campaignId: string }) {
         } catch (e) {
             if (currentRequest === requestVersion.current) {
                 setReport(null);
-                setError(e instanceof Error ? e.message : '無法載入活動報表。');
+                setError(e instanceof Error ? e.message : 'Unable to load campaign analytics.');
                 setStatus(e instanceof AuthApiError ? e.status : null);
             }
         } finally {
@@ -65,23 +65,23 @@ export function CampaignAnalyticsPage({campaignId}: { campaignId: string }) {
     return <section className="analytics-shell">
         <div className="analytics-heading">
             <div><p className="eyebrow">PHASE 9 · CAMPAIGN ANALYTICS</p>
-                <h2>Campaign Analytics</h2><p className="muted">活動生命週期累計數據；事件數與不重複會員數分開呈現。</p>
+                <h2>Campaign Analytics</h2><p className="muted">Cumulative campaign lifecycle metrics; event counts and unique member counts are shown separately.</p>
             </div>
-            <a className="secondary-link" href="/admin/campaigns">返回 Campaigns</a></div>
-        {loading && <p className="notice-message" role="status">正在載入活動分析…</p>}
+            <a className="secondary-link" href="/admin/campaigns">Back to Campaigns</a></div>
+        {loading && <p className="notice-message" role="status">Loading campaign analytics…</p>}
         {!loading && error && <div className="error-message" role="alert">
-            <p>{status === 404 ? '找不到此 Campaign。' : status === 401 || status === 403 ? '此報表僅供管理員檢視。' : error}</p>
-            <button type="button" onClick={() => void load()}>重新載入</button>
+            <p>{status === 404 ? 'Campaign not found.' : status === 401 || status === 403 ? 'This report is available to administrators only.' : error}</p>
+            <button type="button" onClick={() => void load()}>Reload</button>
         </div>}
         {!loading && visibleReport && <>
             <div className="analytics-heading">
                 <div><h3>{visibleReport.campaignName}</h3><small className="muted">{visibleReport.campaignId}</small>
                 </div>
-                <button type="button" className="secondary" onClick={() => void load()}>重新整理</button>
+                <button type="button" className="secondary" onClick={() => void load()}>Refresh</button>
             </div>
             {visibleReport.deliveredMembers === 0 && visibleReport.impressionCount === 0 && visibleReport.clickCount === 0
                 && visibleReport.landingPageViews === 0 && visibleReport.couponClaims === 0 && visibleReport.claimAttemptCount === 0
-                && <p className="notice-message">此活動目前尚無送達、互動或領券紀錄。</p>}
+                && <p className="notice-message">This campaign has no delivery, engagement, or coupon claim records yet.</p>}
             <h3>Audience & Delivery</h3>
             <div className="analytics-grid">
                 <Metric label="Target Members" value={visibleReport.targetMembers}/>
@@ -113,11 +113,11 @@ export function CampaignAnalyticsPage({campaignId}: { campaignId: string }) {
                         rate={visibleReport.targetClaimRate}
                         rateLabel="Target Claim Rate"/>
                 <Metric label="Claim Attempts" value={visibleReport.claimAttemptCount}
-                        detail={`成功 ${visibleReport.claimAttemptsByOutcome.succeeded} · 失敗 ${visibleReport.claimAttemptsByOutcome.failed} · 重播 ${visibleReport.claimAttemptsByOutcome.replayed}`}/>
+                        detail={`Succeeded ${visibleReport.claimAttemptsByOutcome.succeeded} · Failed ${visibleReport.claimAttemptsByOutcome.failed} · Replayed ${visibleReport.claimAttemptsByOutcome.replayed}`}/>
                 <Metric label="Failed Claim Attempts" value={visibleReport.failedClaimAttemptCount}/>
             </div>
             <h3>Coupon Performance</h3>
-            {visibleReport.coupons.length === 0 ? <p className="muted">此 Campaign 尚未設定優惠券。</p> :
+            {visibleReport.coupons.length === 0 ? <p className="muted">No coupons have been configured for this campaign.</p> :
                 <div className="analytics-table-wrap">
                     <table className="analytics-table">
                         <thead>
@@ -141,9 +141,9 @@ export function CampaignAnalyticsPage({campaignId}: { campaignId: string }) {
                     </table>
                 </div>}
             {visibleReport.targetMembers === 0 &&
-                <p className="notice-message">此活動目標會員數為 0；以目標會員為分母的比率顯示為不可用。</p>}
-            <p className="analytics-footnote">所有指標皆為活動累計值。Landing Visitor Rate
-                為目標受眾滲透率，非點擊歸因或轉換率。</p>
+                <p className="notice-message">This campaign has zero target members. Rates using target members as the denominator are unavailable.</p>}
+            <p className="analytics-footnote">All metrics are cumulative campaign totals. Landing Visitor Rate
+                measures target-audience penetration, not click attribution or conversion rate.</p>
         </>}
     </section>;
 }

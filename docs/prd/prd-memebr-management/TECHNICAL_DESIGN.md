@@ -1,6 +1,6 @@
 # Technical Design — Member Registration & Management
 
-**Status:** Proposed; implementation must wait for owner approval.
+**Status:** Approved and implemented; verification pending.
 
 ## 1. Architecture reuse
 
@@ -32,7 +32,7 @@ Keep modular-monolith boundaries. Registration orchestrates identity and member-
 - Generate high-entropy opaque token with secure random source; store hash only.
 - Proposed table: password_reset_tokens (id, user_id, token_hash unique, created_at, expires_at, consumed_at, revoked_at; indexes on user and expiry).
 - Request endpoint always returns generic message. If account exists and ACTIVE, create token and queue/send email. Apply throttling.
-- Reset endpoint atomically verifies hash, active/unexpired/unconsumed, updates BCrypt hash, consumes token and revokes refresh-token family/session records for user.
+- Reset endpoint atomically verifies hash, active/unexpired/unconsumed, updates BCrypt hash, increments `users.token_version`, consumes token and revokes refresh-token family/session records for user. The access-cookie filter checks token version on every request.
 - Revoke other active reset tokens for same user when a new token is issued.
 - Reset link format: configured `APP_PUBLIC_BASE_URL` + `/member/reset-password?token=...`; token is not logged, analytics-tracked, or retained after successful reset.
 - Expiry default proposal 30 minutes; configurable environment property.
@@ -52,7 +52,7 @@ Keep modular-monolith boundaries. Registration orchestrates identity and member-
 - Member endpoints: unchanged; identity is principal-derived.
 - Admin endpoints: role ADMIN.
 - Member management query must filter `role=MEMBER` at persistence/service boundary.
-- Status disable operation: transaction updates user status and revokes all refresh sessions. To invalidate existing access tokens promptly, recommended access-cookie authentication filter or request authorization consults current account status; do not rely solely on JWT expiry.
+- Status disable/enable operation: transaction updates user status, increments `users.token_version` and revokes all refresh sessions. The access-cookie filter checks current account status and token version on every request.
 - Login and refresh both reject DISABLED accounts with generic auth failure. Status re-enable does not restore revoked sessions.
 
 ## 6. Admin APIs & DTOs

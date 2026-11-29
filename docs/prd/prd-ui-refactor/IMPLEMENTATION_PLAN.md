@@ -16,7 +16,7 @@ Delivered in the Phase 1 approved ZIP and accepted by user after their testing. 
 entry, role-aware routing and guards, compatibility `/login`, Admin shell and navigation, Member storefront shell and
 core member entry views, responsive foundation, shared tokens, and preserved existing feature integrations.
 
-**Approval record:** User statement on 2026-11-28: “我測完了 ui refactor phase1 approved.”
+**Approval record:** User statement on 2026-11-28: “I completed testing and approved UI Refactor Phase 1.”
 
 **Exit:** User approval recorded. This is acceptance of Phase 1 as a milestone; it is not a claim that every page
 feature-level UX is fully refactored or that all QA evidence is reproduced in this workspace.

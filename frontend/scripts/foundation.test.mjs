@@ -42,7 +42,7 @@ test('auth API preserves HTTP status for session-state decisions', () => {
     assert.match(authProvider, /setState\('error'\)/);
 });
 test('failed logout is surfaced without claiming local logout succeeded', () => {
-    assert.match(authProvider, /登出失敗，無法確認伺服器 Session 已撤銷/);
+    assert.match(authProvider, /Logout failed\. Unable to confirm that the server session was revoked/);
     assert.match(authProvider, /await logoutRequest\(\);[\s\S]*setUser\(null\);[\s\S]*catch \(cause\)/);
     assert.match(authProvider, /throw cause/);
     assert.match(loginForm, /submitLogout[\s\S]*catch \(cause\)/);
@@ -69,7 +69,7 @@ test('audience UI supports all eight canonical fields and the documented operato
     for (const field of ['age', 'gender', 'registeredAt', 'membershipTier', 'orderCount', 'totalSpending', 'lastOrderAt', 'lastLoginAt']) assert.match(audienceAdmin, new RegExp(`value:\\s*'${field}'`));
     for (const op of ['=', '!=', '>', '>=', '<', '<=', 'IN', 'NOT IN']) assert.ok(audienceAdmin.includes(`'${op}'`));
     assert.match(audienceAdmin, /conditions:\s*rules\.conditions\.map\(parseCondition\)/);
-    assert.match(audienceAdmin, /預覽受眾/);
+    assert.match(audienceAdmin, /Preview Audience/);
 });
 test('audience API client uses the documented reusable segment endpoints', () => {
     for (const path of ['/api/v1/admin/audience-segments', '/preview']) assert.ok(audienceApi.includes(path));
@@ -85,7 +85,7 @@ test('campaign API client uses Phase 5 CRUD and persisted preview paths', () => 
     assert.match(campaignApi, /status/);
 });
 test('campaign Admin supports draft editing, coupon configuration, and Phase 7 lifecycle controls', () => {
-    assert.match(campaignAdmin, /儲存 Draft/);
+    assert.match(campaignAdmin, /Save Draft/);
     assert.match(campaignAdmin, /previewCampaignAudience\(selected\.id\)/);
     assert.match(campaignAdmin, /segmentId/);
     assert.match(campaignAdmin, /campaign-specific rules/);
@@ -97,7 +97,7 @@ test('campaign Admin supports draft editing, coupon configuration, and Phase 7 l
 
 const campaignLifecycle = await readFile(new URL('../src/features/campaign/CampaignLifecycle.tsx', import.meta.url), 'utf8');
 test('Phase 7 UI exposes message configuration, publish/pause, delivery status, and failed-only retry', () => {
-    for (const text of [/儲存\s+Message/, /Publish Campaign/, /Pause Campaign/, /Message Delivery/, /Retry Failed\s+Delivery/]) assert.match(campaignLifecycle, text);
+    for (const text of [/Save\s+Message/, /Publish Campaign/, /Pause Campaign/, /Message Delivery/, /Retry Failed\s+Delivery/]) assert.match(campaignLifecycle, text);
     assert.match(campaignLifecycle, /delivery\.retryable/);
     assert.match(campaignLifecycle, /campaignStatus === 'DRAFT'/);
 });

@@ -1,6 +1,6 @@
 # Database Proposal — Member Management
 
-Proposed schema only. Existing Flyway migrations V1/V2 must remain immutable.
+Implemented with Flyway V3. Existing Flyway migrations V1/V2 remain immutable.
 
 ## 1. Existing tables reused
 

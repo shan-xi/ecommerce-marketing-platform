@@ -59,7 +59,8 @@ public class JwtTokenService implements com.example.marketingplatform.identity.a
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder().issuer(issuer).audience(List.of(audience))
                 .subject(principal.userId().toString()).issuedAt(now).expiresAt(now.plusSeconds(ttl))
-                .id(UUID.randomUUID().toString()).claim("role", principal.role()).claim("token_use", use).build();
+                .id(UUID.randomUUID().toString()).claim("role", principal.role()).claim("token_use", use)
+                .claim("token_version", principal.tokenVersion()).build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).type("JWT").build();
         return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
     }
@@ -76,9 +77,12 @@ public class JwtTokenService implements com.example.marketingplatform.identity.a
     @Override
     public ParsedToken parse(String serializedToken) {
         Jwt jwt = decode(serializedToken);
+        Object tokenVersionClaim = jwt.getClaims().get("token_version");
+        int tokenVersion = tokenVersionClaim instanceof Number number
+                ? Math.toIntExact(number.longValue()) : 0;
         return new ParsedToken(
                 UUID.fromString(jwt.getId()), UUID.fromString(jwt.getSubject()),
-                jwt.getClaimAsString("token_use"), jwt.getExpiresAt());
+                jwt.getClaimAsString("token_use"), jwt.getExpiresAt(), tokenVersion);
     }
 
     public long refreshTtlSeconds() {

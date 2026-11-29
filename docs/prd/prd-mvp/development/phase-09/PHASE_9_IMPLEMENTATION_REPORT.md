@@ -87,7 +87,7 @@ export PHASE9_CAMPAIGN_ID="<published-or-existing-campaign-uuid>"
 zsh scripts/api-tests/suites/phase9-analytics-verification.zsh
 ```
 
-Then sign in as ADMIN, open Campaigns, select a published/paused campaign, and use **查看 Campaign Analytics**. The
+Then sign in as ADMIN, open Campaigns, select a published/paused campaign, and use **View Campaign Analytics**. The
 owner has since confirmed successful Phase 9 testing and formally accepted the changes on 2026-11-28. The steps above
 remain available as a repeatable verification reference.
 

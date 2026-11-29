@@ -1,6 +1,6 @@
 # PRD-Member-Management — Member Registration & Admin Management
 
-**Initiative status:** Planning / Proposed — not yet authorized for implementation  
+**Initiative status:** Approved for implementation; implementation delivered with verification pending  
 **Version:** 0.1.0  
 **Created:** 2026-11-29  
 **Baseline:** `ecommerce-marketing-platform-v0.1.0-prd-memebr.zip`
@@ -27,4 +27,4 @@ This initiative adds self-service email registration for MEMBER accounts and mem
 - Existing ADMIN account provisioning, login route, and seed account behavior are not redesigned.
 
 ## Status Rules
-Planning documents only. No implementation is authorized by this package. Owner approval of the plan is required before implementation phases begin.
+Owner approval received on 2026-11-29. Implementation is recorded in `development/IMPLEMENTATION_REPORT.md`; automated and manual verification remains pending as documented there.

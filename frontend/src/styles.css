@@ -2271,6 +2271,25 @@ td small {
     margin-bottom: 16px
 }
 
+.campaign-audience-setup {
+    display: grid;
+    gap: 12px;
+    margin: 18px 0;
+    padding: 16px;
+    border: 1px solid var(--ui-border);
+    border-radius: 10px;
+    background: var(--ui-surface-muted, #fafbfc)
+}
+
+.campaign-audience-setup h3,
+.campaign-audience-setup p {
+    margin: 0
+}
+
+.campaign-audience-setup .field {
+    max-width: 640px
+}
+
 .workspace-form .field-check {
     flex-direction: row;
     align-items: center;
@@ -2850,4 +2869,212 @@ td small {
     .coupon-ticket-content { padding: 11px 12px; }
     .coupon-ticket-content h2 { font-size: 15px; }
     .coupon-ticket-meta { flex-direction: column; gap: 3px; }
+}
+
+/* Member registration and administration */
+.auth-inline-check {display:flex!important;align-items:center;gap:8px;font-weight:500!important;margin:8px 0!important}
+.auth-inline-check input {width:auto!important;margin:0}
+.auth-member-links {display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.member-filter {display:flex;gap:12px;margin:18px 0;flex-wrap:wrap}
+.member-filter input {flex:1;min-width:220px;padding:11px 13px;border:1px solid var(--line,#dce2e8);border-radius:8px;font:inherit}
+.member-filter select {min-width:150px;padding:10px 12px;border:1px solid var(--line,#dce2e8);border-radius:8px;background:white;font:inherit}
+.table-scroll {overflow-x:auto;width:100%}
+.data-table {width:100%;border-collapse:collapse;min-width:760px}
+.data-table th,.data-table td {padding:13px 12px;border-bottom:1px solid var(--line,#e7ebef);text-align:left;font-size:13px;vertical-align:middle}
+.data-table th {color:#667085;font-weight:650;background:#f8fafc}
+.table-sub {display:block;color:#98a2b3;font-size:10px;margin-top:4px;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.status-pill {display:inline-flex;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:650}
+.status-pill.is-active {background:#e8f7ef;color:#18794e}.status-pill.is-disabled {background:#f1f3f5;color:#667085}
+.member-pagination {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;color:#667085;font-size:13px}
+.member-pagination div {display:flex;gap:8px}
+.secondary-button {border:1px solid #d0d5dd;border-radius:7px;background:white;padding:8px 12px;font:inherit;cursor:pointer}
+.secondary-button:disabled {opacity:.45;cursor:not-allowed}
+@media(max-width:640px){.member-filter{flex-direction:column}.member-filter select{width:100%}.member-pagination{align-items:flex-start;flex-direction:column}}
+.member-detail-panel {margin-top:20px;padding:18px;border:1px solid #e4e7ec;border-radius:10px;background:#fbfcfd}
+.member-detail-panel dl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px;margin:0}
+.member-detail-panel dl div {min-width:0}.member-detail-panel dt {font-size:11px;color:#667085;margin-bottom:4px}.member-detail-panel dd {margin:0;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:640px){.member-detail-panel dl{grid-template-columns:1fr}}
+
+/* English UI layout hardening: allow longer labels to wrap instead of colliding. */
+.admin-sidebar nav a,
+.store-header nav a,
+.store-account,
+.admin-topbar,
+.user-menu,
+.page-heading,
+.panel-head,
+.audience-heading,
+.experience-heading,
+.analytics-heading,
+.campaign-list-toolbar,
+.shop-section-heading,
+.shop-benefit-card,
+.shop-footer-inner {
+    min-width: 0;
+}
+
+.admin-sidebar nav a {
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+}
+
+.admin-topbar .crumb {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.user-menu small {
+    display: block;
+    max-width: 180px;
+    overflow-wrap: anywhere;
+}
+
+.page-heading h1,
+.page-heading > p,
+.panel-head h2,
+.panel-head p,
+.overview-card h2,
+.overview-card p,
+.experience-heading h1,
+.experience-heading p {
+    overflow-wrap: anywhere;
+}
+
+.shop-header-main {
+    grid-template-columns: minmax(170px, 190px) minmax(220px, 1fr) minmax(300px, 340px);
+    gap: 18px;
+}
+
+.shop-utilities {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: start;
+    gap: 8px;
+    min-width: 0;
+}
+
+.shop-utilities a,
+.shop-cart-visual {
+    min-width: 0;
+    width: 100%;
+    text-align: center;
+    line-height: 1.2;
+}
+
+.shop-utilities small {
+    display: block;
+    max-width: 100%;
+    min-height: 2.4em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    font-size: 10px;
+    line-height: 1.2;
+}
+
+.shop-brand,
+.shop-brand > span:last-child {
+    min-width: 0;
+}
+
+.shop-search {
+    min-width: 0;
+}
+
+.shop-category-nav .shop-width {
+    min-width: 0;
+}
+
+.shop-benefit-card > div {
+    min-width: 0;
+}
+
+.shop-benefit-card strong,
+.shop-benefit-card small,
+.shop-promo strong,
+.shop-promo small,
+.shop-category-item strong,
+.shop-product-card h3 {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 1050px) {
+    .shop-header-main {
+        grid-template-columns: minmax(160px, 190px) minmax(0, 1fr);
+    }
+    .shop-utilities {
+        grid-column: 1 / -1;
+        width: min(100%, 560px);
+        justify-self: end;
+    }
+}
+
+@media (max-width: 760px) {
+    .shop-header-main {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+    }
+    .shop-search {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+    .shop-utilities {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        width: 100%;
+        justify-self: stretch;
+        gap: 6px;
+        padding-top: 8px;
+        border-top: 1px solid #f4edf2;
+    }
+    .shop-utilities a,
+    .shop-cart-visual {
+        min-width: 0;
+        font-size: 16px;
+    }
+    .shop-utilities small {
+        min-height: 2.4em;
+        font-size: 9px;
+    }
+    .shop-utility-bar .shop-width {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        line-height: 1.4;
+    }
+    .store-header nav {
+        min-width: 0;
+    }
+}
+
+@media (max-width: 420px) {
+    .shop-utilities {
+        gap: 3px;
+    }
+    .shop-utilities small {
+        font-size: 8px;
+        letter-spacing: -.02em;
+    }
+    .shop-brand {
+        font-size: 16px;
+    }
+    .shop-brand small {
+        letter-spacing: .08em;
+    }
+    .shop-section-heading {
+        flex-wrap: wrap;
+        gap: 6px 12px;
+    }
+    .shop-section-caption {
+        max-width: 100%;
+        text-align: left;
+    }
+}
+
+@media (max-width: 360px) {
+    .shop-utilities small {
+        font-size: 7px;
+    }
+    .shop-header-main {
+        gap: 8px;
+    }
 }

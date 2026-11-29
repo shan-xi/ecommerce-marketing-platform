@@ -1,6 +1,6 @@
 # Implementation Plan — Member Registration & Management
 
-**Status:** Proposed. This plan is not implementation authorization.
+**Status:** Approved by owner on 2026-11-29; implementation delivered, verification pending.
 
 ## Phase 0 — Contract & security baseline
 

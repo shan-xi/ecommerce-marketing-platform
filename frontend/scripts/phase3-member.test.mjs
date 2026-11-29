@@ -12,9 +12,9 @@ const memberApi = await read('../src/shared/lib/memberApi.ts');
 
 test('Phase 3 Home preserves existing routes and does not add campaign discovery', () => {
     for (const route of ['/member/profile', '/member/messages', '/member/coupons', '/member/login']) assert.ok(app.includes(route));
-    assert.match(app, /未提供公開活動探索列表/);
-    assert.match(app, /會員登入/);
-    assert.match(app, /歡迎回來/);
+    assert.match(app, /A public campaign discovery list is not currently available/);
+    assert.match(app, /Member Login/);
+    assert.match(app, /Welcome back/);
     assert.doesNotMatch(app, /fakeCampaign|mockCampaignList/);
 });
 test('Member navigation exposes active state and keeps Admin link low prominence in footer', () => {
@@ -27,7 +27,7 @@ test('Profile stays API-backed and read-only with sensitive fields collapsed and
     assert.match(app, /getMemberProfile\(\)/);
     assert.match(app, /profile-sensitive/);
     assert.match(app, /<details className="profile-sensitive">/);
-    assert.match(app, /累積消費/);
+    assert.match(app, /Lifetime Spend/);
     assert.match(app, /formatMemberMoney/);
     assert.doesNotMatch(app, /updateMemberProfile|saveProfile/);
 });
@@ -42,10 +42,10 @@ test('Inbox keeps visibility-threshold impressions and click-before-navigation b
 test('Coupon Wallet renders only API claims and date-supported state without redemption actions', () => {
     assert.match(memberApi, /getMemberCoupons/);
     assert.match(app, /couponDateState/);
-    assert.match(app, /尚未生效/);
-    assert.match(app, /已過期/);
-    assert.match(app, /不提供核銷或結帳功能/);
-    assert.doesNotMatch(app, /redeemCoupon|checkout|付款/);
+    assert.match(app, /Not yet active/);
+    assert.match(app, /Expired/);
+    assert.match(app, /Coupon redemption and checkout are not currently supported/);
+    assert.doesNotMatch(app, /redeemCoupon|checkoutApi|paymentApi/);
 });
 test('Campaign landing keeps server-derived claim state, safe login return and idempotent claim handling', () => {
     assert.match(landing, /coupon\.memberStatus === 'AVAILABLE'/);

@@ -34,6 +34,7 @@ implementation proceeds.
 | `role`                     | VARCHAR(20)  | NOT NULL; `ADMIN` or `MEMBER`; CHECK constraint |
 | `status`                   | VARCHAR(20)  | NOT NULL; e.g. `ACTIVE`, `DISABLED`             |
 | `created_at`, `updated_at` | TIMESTAMPTZ  | NOT NULL                                        |
+| `token_version`            | INTEGER      | NOT NULL DEFAULT 0; incremented on password reset and member status changes to invalidate existing access tokens |
 
 #### `members`
 
@@ -53,6 +54,21 @@ implementation proceeds.
 | `created_at`, `updated_at` | TIMESTAMPTZ   | NOT NULL                                                                                                                                                                  |
 
 Seeded member records must be fictional and must not contain real personal data.
+
+#### Member-management additions (Flyway V3)
+
+- Email is canonicalized with `trim + lowercase` on registration and queried case-insensitively. A unique expression index on `lower(btrim(email))` is authoritative for concurrent registration. Existing V1/V2 migrations remain immutable.
+- `password_reset_tokens` stores only a SHA-256 token hash, user FK, creation/expiry timestamps, and consumed/revoked timestamps. Reset tokens are single-use; default expiry is 30 minutes.
+
+| Column | Type | Rules / purpose |
+|---|---|---|
+| `id` | UUID | PK |
+| `user_id` | UUID | NOT NULL FK → users.id |
+| `token_hash` | VARCHAR(64) | NOT NULL, UNIQUE; SHA-256 of opaque reset token; never store raw token |
+| `created_at`, `expires_at` | TIMESTAMPTZ | NOT NULL |
+| `consumed_at`, `revoked_at` | TIMESTAMPTZ | Nullable lifecycle timestamps |
+
+Indexes: `(user_id, created_at DESC)`, `(expires_at)`. Issuing a new reset token revokes earlier unconsumed tokens for that user.
 
 ### 2.2 Refresh-token sessions
 

@@ -10,9 +10,11 @@ public interface UserStore {
 
     Optional<UserPrincipal> findPrincipal(UUID id);
 
-    record UserRecord(UUID id, String email, String passwordHash, String role) {
+    void recordLogin(UUID userId);
+
+    record UserRecord(UUID id, String email, String passwordHash, String role, int tokenVersion) {
         public UserPrincipal principal() {
-            return new UserPrincipal(id, role);
+            return new UserPrincipal(id, role, tokenVersion);
         }
     }
 }
