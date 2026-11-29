@@ -21,6 +21,7 @@ This documentation set separates **initiative history** from **current system sp
 | Initiative 1 — MVP       | [PRD-1 — MVP](prd/prd-1-mvp/README.md)                   |
 | Initiative 2 — UI Refactor | [PRD-2 — UI Refactor](prd/prd-2-ui-refactor/README.md)   |
 | Initiative 3 — Member Management | [PRD-3 — Member Management](prd/prd-3-memebr-management/README.md) |
+| Initiative 4 — Campaign Email Push | [PRD-4 — Campaign Email Push](prd/prd-4-email-push/README.md) |
 | Current architecture      | [Architecture](architecture/ARCHITECTURE.md)       |
 | Current module design     | [Module Design](architecture/MODULE_DESIGN.md)     |
 | Current security design   | [Security Design](architecture/SECURITY_DESIGN.md) |
@@ -39,12 +40,12 @@ follow-ups remain explicitly open/unverified; see [MVP development records](prd/
 Phase
 10 reports.
 
-## New initiative structure
+## Proposed initiative note\n\n[PRD-4 — Campaign Email Push](prd/prd-4-email-push/README.md) is a planning proposal only. It does not describe current implemented behavior; shared API, database, architecture, and security specifications remain unchanged until the feature is approved, implemented, and accepted.\n\n## New initiative structure
 
-Create the next numbered folder (`prd-4-<initiative-name>`, then `prd-5-<initiative-name>`, etc.) for each substantial feature or product change. Use the templates in
+Create the next numbered folder (`prd-5-<initiative-name>`, then `prd-6-<initiative-name>`, etc.) for each substantial feature or product change. Use the templates in
 `templates/` and scale the document set to the initiative's complexity. At minimum, retain the requirement, scope, key
 decisions, implementation boundary, and acceptance evidence.
 
 Do not move or rewrite current technical specifications merely to create historical copies. The MVP baseline snapshots
-under `prd/prd-1-mvp/`, `prd/prd-2-ui-refactor/`, and `prd/prd-3-memebr-management/` preserve initiative context; the shared specifications remain the source of truth for the current
+under `prd/prd-1-mvp/`, `prd/prd-2-ui-refactor/`, and `prd/prd-3-memebr-management/`, and `prd/prd-4-email-push/` preserve initiative context; the shared specifications remain the source of truth for the current
 system.

@@ -6,7 +6,7 @@ The numbered PRD directories are the canonical history of the product. Follow th
 
 1. [PRD-1 — MVP](../prd/prd-1-mvp/README.md): campaign and coupon platform baseline, Phases 0–10.
 2. [PRD-2 — UI Refactor](../prd/prd-2-ui-refactor/README.md): Admin Portal and Member Storefront experience, including approved Phase 1–3/3R refinements.
-3. [PRD-3 — Member Management](../prd/prd-3-memebr-management/README.md): self-service member registration, password reset, and Admin member management.
+3. [PRD-3 — Member Management](../prd/prd-3-memebr-management/README.md): self-service member registration, password reset, and Admin member management.\n4. [PRD-4 — Campaign Email Push](../prd/prd-4-email-push/README.md): proposes campaign-specific marketing emails with a public campaign link, sent independently alongside in-app inbox messages.
 
 ## Current status
 
@@ -16,4 +16,4 @@ The numbered PRD directories are the canonical history of the product. Follow th
 | 2 | UI Refactor | Phases 1–3/3R user-approved; technical/manual verification follow-ups remain | [PRD-2](../prd/prd-2-ui-refactor/README.md) |
 | 3 | Member Management | Owner-approved and implemented; runtime/acceptance verification follow-ups remain | [PRD-3](../prd/prd-3-memebr-management/README.md) |
 
-Future initiatives should use the next numeric folder name (`prd-4-<initiative-name>`) and be added to the timeline only when their scope/status is established. Do not treat ideas or unapproved work as committed delivery dates.
+Future initiatives should use the next numeric folder name (`prd-5-<initiative-name>`) and be added to the timeline only when their scope/status is established. Do not treat ideas or unapproved work as committed delivery dates.
