@@ -1,6 +1,6 @@
 # PRD-UI-Refactor
 
-**Initiative status:** Phase 1 — **APPROVED**; Phase 2 — **APPROVED by user testing**; Phase 3 — **IMPLEMENTATION COMPLETE (QA pending)**; Phase 3R — **IMPLEMENTATION COMPLETE (QA/UAT pending)**. **Version:** 0.6.0 **Updated:** 2026-11-29
+**Initiative status:** Phase 1 — **APPROVED**; Phase 2 — **APPROVED by user testing**; Phase 3 + Phase 3R UI refinements — **USER APPROVED (2026-11-29)**; remaining technical/manual verification tracked separately. **Version:** 0.6.0 **Updated:** 2026-11-29
 
 This initiative refactors the existing SPA into separate Admin Portal and Member Storefront experiences. The Phase 1
 approved baseline is the user-provided `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase1-approved.zip`. Phase
@@ -45,13 +45,13 @@ command or every feature page has been independently verified in this environmen
 
 ## Current milestone
 
-The owner agreed to plan a storefront homepage refinement inspired by Taiwan ecommerce conventions (momo-like visual atmosphere), with no real shopping/checkout. All PRD-MVP and PRD-UI-Refactor features remain the core product. The plan is documented in `HOMEPAGE_ECOMMERCE_REFINEMENT_PLAN.md`; implementation was authorized and delivered as a candidate; manual QA and owner acceptance remain pending.
+Phase 3 UI Refactor refinements (Member UX, ecommerce-inspired Storefront, MEMBER login routing, Coupon Wallet ticket UI, and role-specific logout routing) were explicitly approved by the user on 2026-11-29 based on `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase3-refinement-approved.zip`. This is product acceptance. Technical typecheck/build and browser/live API QA remain unverified and are tracked separately.
 
 
-Phase 2 Admin Feature UX refactor was explicitly approved by the user on 2026-11-29 based on `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase2-approved.zip`. The user authorized Phase 3 implementation on 2026-11-29. Phase 3 implementation is complete in a candidate ZIP; manual QA and user acceptance remain pending. Automated tests pass 43/43. Typecheck is blocked by missing dependencies after `npm ci` timed out; production build was not run.
+Phase 2 Admin Feature UX refactor was explicitly approved by the user on 2026-11-29 based on `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase2-approved.zip`. The user authorized Phase 3 implementation on 2026-11-29. Phase 3 implementation was delivered and is now included in the user-approved refinement package; remaining QA evidence is tracked separately. Automated tests pass 43/43. Typecheck is blocked by missing dependencies after `npm ci` timed out; production build was not run.
 
 
-Phase 3R was approved and implemented on 2026-11-29 based on the user's approved-plan ZIP. The storefront homepage refinement is in an implementation candidate; automated tests/source checks do not equal user acceptance. See the Phase 3R report/checklist.
+Phase 3R plan and implementation were approved/delivered; user acceptance of the combined Phase 3 UI refinement package is recorded on 2026-11-29. See the Phase 3R report/checklist for outstanding technical/manual verification.
 
 ### Member login landing refinement (2026-11-29)
 
@@ -65,3 +65,8 @@ The member coupon wallet received a compact ticket-style UI refinement. See `COU
 
 
 **Latest refinement:** Admin logout returns to `/admin/login`; Member logout returns to storefront `/`. Logout failures remain visible and do not redirect. Automated verification is complete; browser QA/UAT is pending.
+
+
+### Phase 3 UI Refactor Refinement — Approval (2026-11-29)
+
+User approved the refinement package ZIP. Approved scope: Member UX refinement; ecommerce-style homepage; MEMBER login landing/root routing; compact Coupon Wallet cards; Admin logout to `/admin/login` and Member logout to `/`. Automated-test history and remaining QA limitations are recorded in the reports/checklists; approval does not imply unrun checks passed.

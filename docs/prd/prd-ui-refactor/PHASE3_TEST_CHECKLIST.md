@@ -1,6 +1,6 @@
 # UI Refactor Phase 3 — Member Storefront QA Checklist
 
-**Status:** IMPLEMENTATION COMPLETE — automated source regression checks pass; manual QA pending
+**Status:** USER APPROVED (2026-11-29); automated source regression checks recorded; manual QA evidence remains pending
 **Date:** 2026-11-29  
 **Baseline:** Phase 2 approved ZIP; checklist applies after Phase 3 implementation is authorized.
 
@@ -76,3 +76,9 @@
 ## Acceptance result
 
 Use **PASS**, **FAIL**, or **NOT TESTED** per case. Overall approval requires owner/user acceptance after testing; it is not implied by a successful build or test suite.
+
+
+## User approval
+
+- [x] Phase 3 UI refinement package approved by user on 2026-11-29 (baseline: `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase3-refinement-approved.zip`).
+- [ ] Manual QA checklist items above are still not evidenced as completed.

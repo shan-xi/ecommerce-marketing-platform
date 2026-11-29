@@ -118,11 +118,11 @@ auth/cookie/CSRF/refresh/idempotency/event contracts.
 
 **Overall acceptance: APPROVED by user.** Baseline: `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase2-approved.zip`. The user tested the changes and explicitly approved Phase 2. The automated suite rerun against the approved baseline passed **36/36**. Typecheck/build remain not verified in this environment. Individual checklist items/screenshots were not included; do not treat them as separate evidence-backed passes.
 
-## Phase 3 — Member Storefront UX Refinement (Implementation Candidate)
+## Phase 3 — Member Storefront UX Refinement (USER APPROVED — 2026-11-29)
 
-User authorized implementation of the planned scope on 2026-11-29. The implementation candidate is delivered, but manual QA and user acceptance remain pending. See `PHASE3_PLAN.md`, `PHASE3_TEST_CHECKLIST.md`, and `PHASE3_IMPLEMENTATION_REPORT.md`. Automated source regression tests pass 43/43; Typecheck is blocked by unavailable dependencies, Build not run, and live API/browser checks remain NOT TESTED.
+User authorized implementation of the planned scope on 2026-11-29. The implementation was delivered and user acceptance for the combined Phase 3 UI refinement package is recorded (2026-11-29). Manual QA and technical verification evidence remain pending/unverified where noted. See `PHASE3_PLAN.md`, `PHASE3_TEST_CHECKLIST.md`, and `PHASE3_IMPLEMENTATION_REPORT.md`. Automated source regression tests pass 43/43; Typecheck is blocked by unavailable dependencies, Build not run, and live API/browser checks remain NOT TESTED.
 
-## Phase 3R — Homepage Ecommerce Experience Refinement (implementation candidate; QA/UAT pending)
+## Phase 3R — Homepage Ecommerce Experience Refinement (USER APPROVED — 2026-11-29; technical/manual QA gaps tracked)
 
 - [x] Homepage first viewport storefront hierarchy implemented (source reviewed; visual QA pending).
 - [x] Header has brand treatment, visual-only search, member utility links, and category navigation; search/cart are non-functional and disclosed.
@@ -134,9 +134,9 @@ User authorized implementation of the planned scope on 2026-11-29. The implement
 - [ ] Desktop 1440px, tablet 768px, mobile 375px; narrow mobile smoke test; no page-level overflow (responsive CSS implemented, visual QA pending).
 - [ ] Accessibility and keyboard checks recorded (focus styles/source semantics implemented; manual QA pending).
 - [x] Homepage source-regression tests added; `npm test` result recorded below. Typecheck/build, browser console/network and live API evidence pending.
-- [ ] Owner explicitly approves after reviewing the updated storefront.
+- [x] Owner approval recorded for the combined Phase 3 UI refinement package on 2026-11-29 (manual evidence for individual checklist cases remains outstanding).
 
-**Status:** Planning only. Do not check items until implementation and evidence are available.
+**Status:** Implemented and user-approved. Checklist marks below still distinguish source checks from manual QA evidence; approval is not a substitute for unperformed tests.
 
 
 ### Phase 3R implementation evidence (2026-11-29)
@@ -151,3 +151,13 @@ User authorized implementation of the planned scope on 2026-11-29. The implement
 - Admin 登出成功後回到 `/admin/login`（後台登入入口），不回到電商首頁。
 - Member 登出成功後回到 `/`（電商會員首頁）。
 - 登出失敗時保留目前登入狀態並顯示錯誤訊息，不進行導頁。
+
+
+## Phase 3 UI Refactor Refinement — Approval Record
+
+- [x] User explicitly approved the package ZIP `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase3-refinement-approved.zip` on 2026-11-29.
+- [x] Accepted refinements include homepage storefront UI, MEMBER post-login destination/root behavior, Coupon Wallet compact ticket UI, and role-specific logout destinations.
+- [ ] Typecheck and production build evidence (not run/blocked in delivery environment).
+- [ ] Browser/manual and live API regression evidence (not included with approval).
+
+**Acceptance:** Product/UI refinement milestone is APPROVED. Technical verification items remain NOT VERIFIED, not assumed PASS.

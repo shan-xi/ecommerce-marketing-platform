@@ -1,6 +1,6 @@
 # PRD — 前端 UI 重構（Admin Portal + Member Storefront）
 
-**文件狀態：** Phase 1、Phase 2 已核准；Phase 3 Member UX implementation candidate 待 QA/UAT；Phase 3R Homepage refinement 已依核准計劃實作，待 QA/UAT  
+**文件狀態：** Phase 1、Phase 2、Phase 3 Member UX Refinement、Phase 3R Homepage Refinement 及相關 UI refinements 均已由使用者核准；技術驗證與部分手動 QA 證據仍待補  
 **版本：** 0.4.0  
 **建立日期：** 2026-11-28  
 **依據基線：** `ecommerce-marketing-platform-v0.1.0-ui.zip`（React 19 + TypeScript + Vite；Backend v1.5.0 / Phase 9）  
@@ -389,5 +389,10 @@ API。
 - **Phase 1 — Portal Foundation / Routing / Auth / Shell: APPROVED.** User-tested and explicitly accepted.
 - **Phase 2 — Admin feature-level UX refactor: APPROVED (2026-11-29).** The user approved the baseline ZIP `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase2-approved.zip`. See `PHASE2_PLAN.md`, `PHASE2_TEST_CHECKLIST.md`, and `implementation/IMPLEMENTATION_REPORT.md` for approval and verification caveats.
 - **Phase 3 — Member Storefront UX refinement: IMPLEMENTATION COMPLETE (candidate; manual QA/user acceptance pending).** See `PHASE3_PLAN.md`, `PHASE3_TEST_CHECKLIST.md`, and `PHASE3_IMPLEMENTATION_REPORT.md`. The user authorized implementation on 2026-11-29; this status is not user acceptance of the implementation.
-- **Homepage Ecommerce Experience Refinement — PLANNING (owner approval pending).** The current Member homepage will be refined into an ecommerce-inspired storefront with clearly marked mock merchandising. This is visual-only and must preserve all PRD-MVP / PRD-UI-Refactor core features. See `HOMEPAGE_ECOMMERCE_REFINEMENT_PLAN.md`.
+- **Homepage Ecommerce Experience Refinement — USER APPROVED (2026-11-29).** The Member homepage was refined into an ecommerce-inspired storefront with clearly marked mock merchandising. This is visual-only and preserves PRD-MVP / PRD-UI-Refactor core features. See `HOMEPAGE_ECOMMERCE_REFINEMENT_PLAN.md` and the approval record. Technical/manual QA gaps remain separately tracked.
 - Phase 2 approval does not add backend APIs, schema changes, fake metrics, public campaign discovery, profile mutation, message read/unread, coupon redemption, product catalog, cart, checkout, payment, or order functionality.
+
+
+## Phase 3 UI Refactor Refinement Approval (2026-11-29)
+
+使用者已明確核准基於 `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase3-refinement-approved.zip` 的 Phase 3 UI Refactor refinement。核准範圍涵蓋 Member storefront / Homepage ecommerce refinement、會員登入後留在首頁的 routing、Coupon Wallet compact ticket UI，以及 Admin / Member 各自登出目的地。此核准記錄為產品驗收；不代表尚未執行的 typecheck、production build、browser QA 或 live API regression 已通過。

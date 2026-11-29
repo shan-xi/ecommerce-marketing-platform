@@ -1,6 +1,6 @@
 # Implementation Plan — UI Refactor
 
-**Status:** Phase 1 **APPROVED**; Phase 2 **APPROVED by user testing**; Phase 3 **IMPLEMENTATION COMPLETE (QA pending)**. **Updated:** 2026-11-29
+**Status:** Phase 1 **APPROVED**; Phase 2 **APPROVED by user testing**; Phase 3 Member UX + Phase 3R Storefront refinements **USER APPROVED (2026-11-29)**; remaining technical/manual verification tracked separately. **Updated:** 2026-11-29
 
 ## Phase 0 — Decisions / Baseline (complete)
 
@@ -61,7 +61,7 @@ Owner feedback: the Member homepage currently feels too much like a demo/feature
 - H4 — Mock merchandising: complete; static showcase products use local CSS/emoji visuals, with clear disclosure and no purchase/cart action.
 - H5 — Responsive/accessibility/regression QA: source checks and automated tests added; manual viewport/browser/API regression remains pending.
 
-Candidate delivery is **IMPLEMENTATION COMPLETE — QA/UAT pending**, not Approved. `npm test` passed 52/52 after the Member login destination correction; Typecheck is blocked by missing dependency declarations and Build was not run. See `PHASE3R_IMPLEMENTATION_REPORT.md` and `PHASE3R_TEST_CHECKLIST.md`.
+Candidate delivery was initially implementation-complete pending QA/UAT; user approval for the Phase 3 UI refinement package is now recorded (2026-11-29). `npm test` passed 52/52 after the Member login destination correction; Typecheck is blocked by missing dependency declarations and Build was not run. See `PHASE3R_IMPLEMENTATION_REPORT.md` and `PHASE3R_TEST_CHECKLIST.md`.
 
 ## Member post-login destination refinement (2026-11-29)
 
@@ -74,3 +74,10 @@ Owner feedback clarified that authenticated MEMBER users must remain able to bro
 - Member successful logout remains routed to storefront `/`.
 - Logout failures are surfaced in the respective layout and do not navigate.
 - Automated regression test added; browser QA remains pending.
+
+
+## Phase 3 UI Refactor Refinement — User Approval Record (2026-11-29)
+
+**Approved baseline:** `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase3-refinement-approved.zip`
+
+User approved the delivered refinement package. Approval includes the ecommerce-inspired storefront/homepage presentation, MEMBER login default destination and root behavior, compact ticket-style Coupon Wallet, and role-specific logout destinations (ADMIN → `/admin/login`; MEMBER → `/`). The package milestone is **APPROVED**. Outstanding dependency-backed typecheck/build and browser/live API checks remain explicitly unverified; acceptance does not retroactively create evidence for those checks.

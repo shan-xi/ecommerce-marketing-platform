@@ -83,3 +83,8 @@
 - [ ] Admin logout succeeds and routes to `/admin/login`.
 - [ ] Member logout succeeds and routes to storefront `/`.
 - [ ] Logout failure displays an error and leaves the current route/auth state intact.
+
+
+## User approval record
+- [x] Homepage refinement included in Phase 3 UI Refactor refinement package approved 2026-11-29.
+- [ ] Manual responsive/browser/API QA evidence remains outstanding.
