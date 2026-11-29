@@ -1,7 +1,8 @@
 # PRD — 前端 UI 重構（Admin Portal + Member Storefront）
 
-**文件狀態：** Draft — 待產品負責人確認後核准  
-**版本：** 0.2.0  
+**文件狀態：** Phase 1 基礎架構與 Portal 分流已由使用者測試並核准；Phase 2 Admin feature-level UX refactor
+已實作候選版，待使用者驗收  
+**版本：** 0.3.0  
 **建立日期：** 2026-11-28  
 **依據基線：** `ecommerce-marketing-platform-v0.1.0-ui.zip`（React 19 + TypeScript + Vite；Backend v1.5.0 / Phase 9）  
 **文件語言：** 繁體中文；API、程式識別字與狀態值保留英文
@@ -376,3 +377,14 @@ API。
 ## 15. 待確認事項
 
 請在實作授權前確認 `OPEN_DESIGN_QUESTIONS.md`。本 PRD 目前為 Draft，未代表所有設計選擇已核准。
+
+## 11. Phase Status
+
+- **Phase 1 — Portal Foundation / Routing / Auth / Shell: APPROVED.** User reports testing is complete and explicitly
+  approves Phase 1. The approved baseline is the uploaded Phase 1 approved ZIP.
+- **Phase 2 — Admin feature-level UX refactor: IMPLEMENTED CANDIDATE, USER ACCEPTANCE PENDING. Implementation and
+  verification record is in
+  `PHASE2_PLAN.md`; code delivery is an implementation candidate awaiting user acceptance.
+- Phase 1 approval does not mean all legacy Admin feature components have been redesigned. Audience, Campaign, Coupon,
+  Lifecycle/Delivery, and Analytics feature-level UX remain candidates for Phase 2 refinement.
+- No new backend API, cart, checkout, payment, order, product catalog, or fabricated metrics are included in Phase 2.

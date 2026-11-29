@@ -22,8 +22,10 @@ export function CampaignLifecycle({campaignId, campaignStatus, onUpdated}: Props
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [notice, setNotice] = useState<string | null>(null);
+    const [loading, setLoading] = useState(false);
     const refresh = useCallback(async () => {
         setError(null);
+        setLoading(true);
         if (campaignStatus === 'DRAFT') {
             try {
                 const m = await getCampaignMessage(campaignId);
@@ -46,6 +48,7 @@ export function CampaignLifecycle({campaignId, campaignStatus, onUpdated}: Props
                 setError(errorText(e));
             }
         }
+        setLoading(false);
     }, [campaignId, campaignStatus]);
     useEffect(() => {
         void refresh();
@@ -67,6 +70,7 @@ export function CampaignLifecycle({campaignId, campaignStatus, onUpdated}: Props
     }
 
     async function publish() {
+        if (!window.confirm('確認發布 Campaign？發布會依已儲存的 Audience 建立不可變派送快照，並開始訊息派送。')) return;
         setBusy(true);
         setError(null);
         setNotice(null);
@@ -82,6 +86,7 @@ export function CampaignLifecycle({campaignId, campaignStatus, onUpdated}: Props
     }
 
     async function pause() {
+        if (!window.confirm('確認暫停 Campaign？已提交的訊息派送仍會繼續。')) return;
         setBusy(true);
         setError(null);
         setNotice(null);
@@ -97,6 +102,7 @@ export function CampaignLifecycle({campaignId, campaignStatus, onUpdated}: Props
     }
 
     async function retry() {
+        if (!window.confirm('確認重新提交失敗派送？')) return;
         setBusy(true);
         setError(null);
         setNotice(null);
@@ -127,14 +133,12 @@ export function CampaignLifecycle({campaignId, campaignStatus, onUpdated}: Props
                 <button type="button" disabled={busy || !title.trim() || !body.trim()} onClick={() => void save()}>儲存
                     Message
                 </button>
-                <button type="button" disabled={busy || !message} onClick={() => void publish()}>Publish Campaign
-                </button>
+                <button type="button" disabled={busy || !message} onClick={() => void publish()}>Publish Campaign</button>
             </div>
             <p className="muted">發布前必須有一則 Message、至少一張正數量 Coupon，且目前時間位於 Campaign 有效期間內。</p>
         </>}
         {campaignStatus === 'ACTIVE' && <div className="editor-actions">
-            <button type="button" className="secondary" disabled={busy} onClick={() => void pause()}>Pause Campaign
-            </button>
+            <button type="button" className="secondary" disabled={busy} onClick={() => void pause()}>Pause Campaign</button>
         </div>}
         {(campaignStatus === 'ACTIVE' || campaignStatus === 'PAUSED' || campaignStatus === 'ENDED') &&
             <div className="delivery-panel">
@@ -143,14 +147,14 @@ export function CampaignLifecycle({campaignId, campaignStatus, onUpdated}: Props
                             onClick={() => void refresh()}>重新整理
                     </button>
                 </div>
-                {delivery ? <>
+                {loading ? <p className="notice-message" role="status">正在載入派送狀態…</p> : delivery ? <>
                     <div className="delivery-stats">
-                        <span><strong>{delivery.status}</strong><small>狀態</small></span><span><strong>{delivery.processedCount}/{delivery.totalCount}</strong><small>已派送 / 目標</small></span><span><strong>{delivery.attemptCount}/3</strong><small>自動重試次數</small></span>
+                        <span><strong>{delivery.status}</strong><small>狀態</small></span><span><strong>{delivery.processedCount}/{delivery.totalCount}</strong><small>已處理 / 目標</small></span><span><strong>{delivery.attemptCount}/3</strong><small>自動重試次數</small></span>
                     </div>
                     {delivery.lastError && <p className="error-message">{delivery.lastError}</p>}
                     {delivery.retryable &&
-                        <button type="button" disabled={busy} onClick={() => void retry()}>Retry Failed
-                            Delivery</button>}
+                        <button type="button" disabled={busy || loading} onClick={() => void retry()}>Retry Failed Delivery</button>}
+                    {!delivery.retryable && <p className="muted">目前狀態不可手動重試。</p>}
                 </> : <p className="muted">尚未取得派送狀態。</p>}
                 <p className="muted">派送使用不可變 Audience Snapshot；Pause 不會取消已提交的派送工作。</p>
             </div>}

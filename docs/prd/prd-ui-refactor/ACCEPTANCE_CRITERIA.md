@@ -62,3 +62,54 @@
 - [ ] Loading/Success/Error 不只依顏色表達。
 - [ ] API request race 不會讓舊資料覆蓋目前 route。
 - [ ] `npm run typecheck`、`npm run build`、`npm test` 通過。
+
+## Phase 1 Approval Status (2026-11-28)
+
+**Milestone:** User-tested and approved. The approved source is the uploaded
+`ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase1-approved.zip`. This records milestone acceptance only;
+detailed evidence for each case below is not attached to the project archive. Therefore individual cases remain
+**evidence not recorded** rather than being retroactively marked pass.
+
+## Phase 2 — Proposed acceptance criteria (planning)
+
+### Admin UI consistency and Audience
+
+- [ ] Shared page heading, action area, panel, field, button, badge, table, empty/loading/error and confirmation
+  patterns are used consistently.
+- [ ] Audience list supports existing pagination and clear empty/error/retry states.
+- [ ] Audience create/edit forms have grouped fields, clear validation and unsaved-change behavior (where supported
+  without altering API semantics).
+- [ ] Rule builder is understandable, keyboard operable and does not change rule payload meaning.
+- [ ] Preview results clearly distinguish loading, result, no-match and error states; API semantics remain unchanged.
+
+### Campaign list and workspace
+
+- [ ] Campaign list has clear title/description, primary action, search/filter controls only where supported, status
+  labels, date presentation and pagination.
+- [ ] Create/edit flow has clear validation, submit/loading/success/error feedback and no duplicate submission.
+- [ ] Campaign workspace separates Basic Info, Audience, Coupons, Message/Delivery and Analytics (Analytics remains at
+  existing route unless routing change is separately approved).
+- [ ] Existing campaign and audience-preview API behaviors are retained.
+- [ ] Status transitions are clear; Publish/Pause have confirmation and refresh state after success.
+
+### Coupon, Message, Lifecycle, Delivery
+
+- [ ] Coupon list/create/edit UX shows relevant constraints and API errors; claimed-coupon restrictions are respected.
+- [ ] Message editor supports save state, validation and error feedback without losing unsaved text on failed save.
+- [ ] Delivery status clearly shows existing server-provided progress, retry eligibility and error details.
+- [ ] Retry is only available when server state permits and cannot be submitted repeatedly while pending.
+
+### Analytics and quality
+
+- [ ] Analytics layout improves scanability without changing metric definitions, numerator/denominator, or source data.
+- [ ] All affected Admin pages are checked at desktop/tablet/mobile widths without page-level horizontal overflow.
+- [ ] Keyboard access, visible focus, label associations, dialogs, and non-color-only status communication are checked.
+- [ ] Typecheck, build, tests pass; API regression checks cover all touched existing endpoints.
+
+**Phase 2 out of scope:** new backend APIs, invented KPI aggregates, public campaign discovery, profile mutation,
+message read/unread, coupon redemption, product catalog, cart, checkout, payments, orders, or changes to
+auth/cookie/CSRF/refresh/idempotency/event contracts.
+\n\n## Phase 2 delivery status (2026-11-28)\n\nImplementation candidate delivered. Automated contract/UI checks: **35/35
+PASS**; syntax transpilation: PASS. Full TypeScript typecheck and production build are **NOT VERIFIED** because `npm ci`
+timed out fetching dependencies. Browser/manual functional, live API, responsive and accessibility criteria remain **NOT
+TESTED** until user testing. No individual manual criteria are marked PASS without evidence.\n

@@ -28,16 +28,23 @@ const localDate = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60
 const errorMessage = (e: unknown) => e instanceof AuthApiError ? `HTTP ${e.status}${e.code ? ` · ${e.code}` : ''}：${e.message}${e.traceId ? `（Trace ID: ${e.traceId}）` : ''}` : e instanceof Error ? e.message : '操作失敗';
 
 export function CampaignCoupons({campaignId, editable}: { campaignId: string; editable: boolean }) {
-    const [items, setItems] = useState<Coupon[]>([]), [editing, setEditing] = useState<Coupon | null>(null), [name, setName] = useState(''), [description, setDescription] = useState(''), [type, setType] = useState<'FIXED_AMOUNT' | 'PERCENTAGE'>('FIXED_AMOUNT'), [value, setValue] = useState('100'), [minimum, setMinimum] = useState(''), [quantity, setQuantity] = useState('100'), [starts, setStarts] = useState(localDate(new Date())), [ends, setEnds] = useState(localDate(new Date(Date.now() + 30 * 86400000))), [error, setError] = useState(''), [busy, setBusy] = useState(false);
+    const [items, setItems] = useState<Coupon[]>([]), [editing, setEditing] = useState<Coupon | null>(null), [name, setName] = useState(''), [description, setDescription] = useState(''), [type, setType] = useState<'FIXED_AMOUNT' | 'PERCENTAGE'>('FIXED_AMOUNT'), [value, setValue] = useState('100'), [minimum, setMinimum] = useState(''), [quantity, setQuantity] = useState('100'), [starts, setStarts] = useState(localDate(new Date())), [ends, setEnds] = useState(localDate(new Date(Date.now() + 30 * 86400000))), [error, setError] = useState(''), [notice, setNotice] = useState(''), [busy, setBusy] = useState(false), [loading, setLoading] = useState(true);
     const refresh = useCallback(async () => {
-        const r = await apiRequest<{ data: Coupon[] }>(`/api/v1/admin/campaigns/${campaignId}/coupons`);
-        setItems(r.data)
+        setLoading(true);
+        try {
+            const r = await apiRequest<{ data: Coupon[] }>(`/api/v1/admin/campaigns/${campaignId}/coupons`);
+            setItems(r.data);
+        } finally {
+            setLoading(false);
+        }
     }, [campaignId]);
     useEffect(() => {
         void refresh().catch(e => setError(errorMessage(e)))
     }, [refresh]);
 
     function clear() {
+        setError('');
+        setNotice('');
         setEditing(null);
         setName('');
         setDescription('');
@@ -65,7 +72,13 @@ export function CampaignCoupons({campaignId, editable}: { campaignId: string; ed
         e.preventDefault();
         setBusy(true);
         setError('');
+        setNotice('');
         try {
+            if (!name.trim()) throw new Error('請輸入 Coupon 名稱。');
+            if (!Number.isFinite(Number(value)) || Number(value) <= 0 || (type === 'PERCENTAGE' && Number(value) > 100)) throw new Error('折扣值不合法。');
+            if (minimum !== '' && (!Number.isFinite(Number(minimum)) || Number(minimum) < 0)) throw new Error('最低訂單金額不可為負數。');
+            if (!Number.isInteger(Number(quantity)) || Number(quantity) < (editing ? editing.claimedQuantity : 1)) throw new Error('總數量必須是有效整數，且不可低於已領取數量。');
+            if (!starts || !ends || new Date(starts) >= new Date(ends)) throw new Error('開始時間必須早於結束時間。');
             const payload: Write = {
                 name,
                 description: description || null,
@@ -82,6 +95,7 @@ export function CampaignCoupons({campaignId, editable}: { campaignId: string; ed
                 body: JSON.stringify(payload)
             });
             clear();
+            setNotice(editing ? 'Coupon 已更新。' : 'Coupon 已建立。');
             await refresh()
         } catch (e) {
             setError(errorMessage(e))
@@ -95,9 +109,10 @@ export function CampaignCoupons({campaignId, editable}: { campaignId: string; ed
             <div><p className="eyebrow">PHASE 6 · COUPON CONFIGURATION</p><h2>Campaign Coupons</h2><p
                 className="status-detail">管理此 Campaign 的優惠券、折扣、數量與有效期間。</p></div>
             {editable && <button type="button" onClick={clear}>新增 Coupon</button>}</div>
-        {error && <p className="error-message" role="alert">{error}</p>}
+        {error && <p className="error-message" role="alert">{error}</p>}{notice &&
+        <p className="success-message" role="status">{notice}</p>}
         <div className="table-wrap">
-            <table>
+            {loading ? <p role="status" className="state">載入 Coupons…</p> : <table>
                 <thead>
                 <tr>
                     <th>名稱</th>
@@ -107,17 +122,17 @@ export function CampaignCoupons({campaignId, editable}: { campaignId: string; ed
                     <th></th>
                 </tr>
                 </thead>
-                <tbody>{items.map(c => <tr key={c.id}>
+                <tbody>{!loading && items.map(c => <tr key={c.id}>
                     <td><strong>{c.name}</strong><small>{c.description}</small></td>
                     <td>{c.discountType === 'PERCENTAGE' ? `${c.discountValue}%` : `NT$ ${c.discountValue}`}</td>
                     <td>{c.claimedQuantity} / {c.totalQuantity}</td>
                     <td>{new Date(c.startsAt).toLocaleString()} – {new Date(c.endsAt).toLocaleString()}</td>
                     <td>{editable &&
                         <button className="secondary" type="button" onClick={() => edit(c)}>編輯</button>}</td>
-                </tr>)}{items.length === 0 && <tr>
+                </tr>)}{!loading && items.length === 0 && <tr>
                     <td colSpan={5}>尚未設定 Coupon。</td>
                 </tr>}</tbody>
-            </table>
+            </table>}
         </div>
         {editable && <form className="segment-editor" style={{marginTop: 18}} onSubmit={save}>
             <div className="editor-title"><h3>{editing ? '編輯 Coupon' : '新增 Coupon'}</h3>{editing &&

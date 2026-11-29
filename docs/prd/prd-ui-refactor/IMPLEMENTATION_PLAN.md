@@ -1,68 +1,50 @@
 # Implementation Plan — UI Refactor
 
-**狀態：** Approved；Phase 1–4 implementation candidate 已交付，Phase 5 QA / manual evidence pending。
+**Status:** Phase 1 **APPROVED** by user testing; Phase 2 **IMPLEMENTED CANDIDATE — USER TESTING PENDING**. **Updated:**
+2026-11-28
 
-## Phase 0 — 決策與基線
+## Phase 0 — Decisions / Baseline (complete)
 
-1. 核准 Admin/Member 分流、路由、視覺方向與 UI library 策略。
-2. 記錄目前核心流程的截圖/測試基線。
-3. 執行並記錄 `npm run typecheck`、`npm run build`、`npm test`。
-4. 核對 member profile / member coupon API 的實際 JSON response。
+- CSS tokens + self-built shared components approved; no UI library.
+- Lightweight routing retained; no React Router.
+- Security/API behavior and scope boundaries documented.
 
-**Exit:** 決策項目已關閉；原始基線測試結果已保存。
+**Exit:** Decisions recorded.
 
-## Phase 1 — Foundation / Routing / Auth
+## Phase 1 — Portal Foundation / Routing / Auth / Shell (APPROVED)
 
-1. 建立集中 route table/navigation helper。
-2. 實作 Admin / Member / Public route guards。
-3. 新增 `/admin/login`、`/member/login`，保留 `/login` 相容導向。
-4. 驗證 role mismatch、Auth loading/error、refresh、logout、safe returnTo。
-5. 加入 404。
+Delivered in the Phase 1 approved ZIP and accepted by user after their testing. Includes: separate Admin/Member login
+entry, role-aware routing and guards, compatibility `/login`, Admin shell and navigation, Member storefront shell and
+core member entry views, responsive foundation, shared tokens, and preserved existing feature integrations.
 
-**Exit:** 兩種角色登入入口獨立且不破壞 Cookie/CSRF/refresh。
+**Approval record:** User statement on 2026-11-28: “我測完了 ui refactor phase1 approved.”
 
-## Phase 2 — Admin Portal Shell
+**Exit:** User approval recorded. This is acceptance of Phase 1 as a milestone; it is not a claim that every page
+feature-level UX is fully refactored or that all QA evidence is reproduced in this workspace.
 
-1. 實作 Sidebar、Topbar、User Menu、responsive Drawer。
-2. 建立 Overview、PageHeader、Breadcrumb、共用狀態元件。
-3. 將 Audience、Campaign、Analytics 現有元件掛入新 Shell。
-4. 完成 sidebar active state、collapsed state 與 responsive behavior。
+## Phase 2 — Admin Feature UX Refactor (IMPLEMENTED CANDIDATE — ACCEPTANCE PENDING)
 
-**Exit:** Admin 全部頁面在一致 shell 中可操作。
+Proposed scope and acceptance criteria: [`PHASE2_PLAN.md`](PHASE2_PLAN.md). Proposed sub-stages:
 
-## Phase 3 — Admin Workflow Polish
+1. **2A — Shared Admin UI primitives and Audience workflow.**
+2. **2B — Campaign list/create/edit and Campaign workspace information architecture.**
+3. **2C — Coupon, Message, Lifecycle/Delivery interactions and state feedback.**
+4. **2D — Analytics page polish and Admin regression/accessibility/responsive QA.**
 
-1. Audience list/editor/preview 狀態一致化。
-2. Campaign list/filter/create/edit。
-3. Campaign workspace 整理 Coupon、Message、Lifecycle、Delivery。
-4. Publish/Pause/Retry confirmation 與 feedback。
-5. Analytics 視覺整理但不改計算口徑。
+**Planning exit:** Owner confirms Phase 2 scope and priorities. No Phase 2 implementation is authorized/claimed by this
+status document.
 
-**Exit:** API coverage matrix 所列 Admin endpoint 均可由 UI 觸發。
+## Phase 3 — Member Storefront UX refinement (not planned in detail yet)
 
-## Phase 4 — Member Storefront
+Potential scope: Member home, inbox, coupon wallet, profile presentation, public campaign page UX. Must retain actual
+API limitations and claim/event semantics.
 
-1. Member Header/Footer/Home。
-2. Member login/logout。
-3. Member overview/profile。
-4. Messages 與既有 event tracking。
-5. Coupon wallet。
-6. Public campaign page 接入新 Member shell，保留 claim flow。
+## Cross-phase verification gates
 
-**Exit:** 會員核心旅程可完成；不引入購物車/結帳等超出範圍功能。
+For each phase, record separately:
 
-## Phase 5 — QA / Accessibility / Responsive
+- automated: `npm run typecheck`, `npm run build`, `npm test`;
+- manual: routes, API-backed loading/empty/error/success, responsive breakpoints, keyboard/focus/accessibility;
+- acceptance: pass/fail/not tested and exceptions.
 
-1. 跑 typecheck/build/unit tests。
-2. 加入 route/auth/API client/component tests。
-3. 驗證 desktop/tablet/mobile。
-4. 驗證鍵盤、focus、表單 label、aria live、contrast。
-5. 驗證 401/403/404/409、網路中斷、空資料、重複提交。
-6. 產出 Phase implementation report 與 acceptance evidence。
-
-**Exit:** 全部 P0/P1 acceptance cases 通過；未通過項目明確記錄，不宣稱完成。
-
-## 建議實作順序
-
-先做 Phase 1，再做 Admin Shell 與 Member Shell。避免先重寫每個 feature component；先讓現有功能安全地置入新
-Layout，再逐頁改善表格與表單體驗。
+Do not mark a check verified unless test output or manual evidence is recorded.

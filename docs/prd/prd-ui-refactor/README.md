@@ -1,28 +1,38 @@
 # PRD-UI-Refactor
 
-**Status:** Approved for implementation; Phase 1–4 implementation candidate delivered, Phase 5 verification pending.  
-**Version:** 0.2.0  
-**Created:** 2026-11-28
+**Initiative status:** Phase 1 — **APPROVED by product owner/user testing**; Phase 2 — **Implemented candidate; user
+testing pending**. **Version:** 0.3.0 **Updated:** 2026-11-28
 
-本 initiative 將現有單一 SPA 重構為分離的 Admin Portal 與 Member Storefront。所有需求以目前提供的
-`ecommerce-marketing-platform-v0.1.0-ui.zip` 為基線；不代表已修改或實作前端。
+This initiative refactors the existing SPA into separate Admin Portal and Member Storefront experiences. The Phase 1
+approved baseline is the user-provided `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase1-approved.zip`. Phase
+1 approval is based on the user's completed testing and explicit approval; it does not imply that every technical QA
+command or every feature page has been independently verified in this environment.
 
-## 文件導覽
+## Documents
 
-- [PRD.md](PRD.md) — 產品目標、角色、路由、UI/UX、API 對應、驗收條件
-- [REQUIREMENTS_ANALYSIS.md](REQUIREMENTS_ANALYSIS.md) — 現況盤點、需求拆解與 API 能力邊界
-- [TECHNICAL_DESIGN.md](TECHNICAL_DESIGN.md) — 前端架構、Layout、Routing、Auth、元件與狀態設計
-- [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) — 分階段實作順序與測試策略
-- [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md) — 可執行的驗收案例
-- [OPEN_DESIGN_QUESTIONS.md](OPEN_DESIGN_QUESTIONS.md) — 待 owner 決策項目
-- [decisions/README.md](decisions/README.md) — 本 initiative 的設計決策紀錄
-- [ADR-UI-001](decisions/ADR-UI-001-css-components-and-lightweight-router.md) — 已核准 UI library / routing 決策
-- [Implementation Report](implementation/IMPLEMENTATION_REPORT.md) — 實作與驗證狀態
+- [PRD.md](PRD.md) — overall product requirements and scope
+- [REQUIREMENTS_ANALYSIS.md](REQUIREMENTS_ANALYSIS.md) — current features, APIs, capability boundaries
+- [TECHNICAL_DESIGN.md](TECHNICAL_DESIGN.md) — architecture, routing, auth, design system
+- [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) — phase plan and status
+- [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md) — acceptance cases and evidence status
+- [PHASE2_PLAN.md](PHASE2_PLAN.md) — Phase 2 Admin feature-level UX refactor scope, sequence, implementation status, and
+  acceptance\n- [PHASE2_TEST_CHECKLIST.md](PHASE2_TEST_CHECKLIST.md) — user testing checklist for the Phase 2 candidate
+- [OPEN_DESIGN_QUESTIONS.md](OPEN_DESIGN_QUESTIONS.md) — decisions and unresolved constraints
+- [decisions/](decisions/) — ADRs
+- [implementation/IMPLEMENTATION_REPORT.md](implementation/IMPLEMENTATION_REPORT.md) — delivery/verification record
 
-## 核心原則
+## Approved decisions
 
-1. Admin 與 Member 使用不同入口與 Layout。
-2. 保留現有 backend API 與 security contract；UI route guard 不取代 server authorization。
-3. 不以假資料呈現不存在的 dashboard KPI 或公開活動列表。
-4. 保留活動領券、idempotency key、CSRF、refresh cookie 與 engagement tracking 行為。
-5. 此 PRD 尚待核准；實作前先確認 Open Design Questions。
+1. Separate Admin and Member entry points and layouts.
+2. Preserve backend API/security contracts; frontend route guards are not server authorization.
+3. Do not invent KPI metrics or public campaign discovery data.
+4. Preserve JWT/HttpOnly cookie session, refresh, CSRF, claim idempotency, and engagement tracking.
+5. Use CSS tokens and self-built shared components; no new UI library.
+6. Keep lightweight routing; no React Router added.
+
+## Status definitions
+
+- **Approved:** user has tested and explicitly accepted the phase.
+- **Implemented:** code is present, but may not have complete test evidence.
+- **Verified:** evidence exists for the named automated/manual checks.
+- **Planning:** scope and acceptance are being prepared; not yet authorized as implementation-complete.

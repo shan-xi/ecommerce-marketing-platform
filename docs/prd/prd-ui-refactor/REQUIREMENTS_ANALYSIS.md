@@ -79,3 +79,12 @@
   home/login/logout/messages、公開活動頁領券流程保留。
 - **P1：** Member profile、claimed coupon wallet、Admin overview recent campaigns、responsive navigation。
 - **P2：** 進階 dashboard KPI、公開活動探索/分類、訊息已讀、個資編輯；需新增 API 或產品需求，不屬本次既有 API UI 範圍。
+
+## UI Refactor milestone update
+
+- Phase 1 foundation, portal routing/layout, and connected feature surfaces are user-approved based on the uploaded
+  Phase 1 approved ZIP and user testing on 2026-11-28.
+- Feature-level redesign of the existing Audience/Campaign/Coupon/Message/Lifecycle/Delivery/Analytics screens is not
+  implied to be complete; see `PHASE2_PLAN.md`.
+- Existing API gaps and restrictions listed above remain unchanged and are explicitly out of Phase 2 scope unless
+  separately approved.

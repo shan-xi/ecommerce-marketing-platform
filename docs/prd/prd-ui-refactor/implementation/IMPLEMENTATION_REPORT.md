@@ -1,6 +1,7 @@
 # UI Refactor Implementation Report
 
-**Date:** 2026-11-28  
+**Date:** 2026-11-28 **Milestone status:** Phase 1 USER-APPROVED; Phase 2 IMPLEMENTED CANDIDATE (user acceptance
+pending)  
 **Baseline:** `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-approved.zip`  
 **Decision:** ADR-UI-001 approved (CSS tokens/shared components + lightweight routing)
 
@@ -43,3 +44,25 @@
 - Record screenshots and any remaining acceptance exceptions before declaring the initiative fully done.
 
 This delivery is an implementation candidate, not a claim that all Phase 5 acceptance checks are verified.
+
+## User acceptance update
+
+On 2026-11-28, the user stated they had completed testing and approved UI Refactor Phase 1. This project status is
+updated to reflect that milestone acceptance. No detailed test transcript, screenshots, or per-criterion checklist was
+supplied with the approval; automated verification limitations above remain accurately recorded.
+
+## Phase 2 handoff
+
+Phase 2 planning is initiated for Admin feature-level UX refinement. See `../PHASE2_PLAN.md` for proposed scope, staged
+delivery, non-goals, risks, and acceptance criteria. Phase 2 is implemented as a candidate; user acceptance remains pending.
+
+### Phase 2 Candidate Test Reconciliation (2026-11-28)
+
+- User-reported test run: **33/35 passed; 2 failures**. Both failures were reproduced from the uploaded candidate.
+- Fixed the campaign-specific rules label so the phrase is contiguous and updated the validation message to identify
+  campaign-specific rules explicitly.
+- Fixed Lifecycle button labels so `Publish Campaign`, `Pause Campaign`, and `Retry Failed Delivery` are contiguous
+  text; retained confirmation dialogs for publish/pause/retry and the API-driven `delivery.retryable` guard.
+- Re-ran frontend tests after the fixes: **35/35 passing**.
+- TypeScript typecheck and production build remain blocked because npm dependencies (including React and Node typings)
+  are absent. Browser QA and live backend integration are also pending.
