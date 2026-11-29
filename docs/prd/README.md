@@ -9,7 +9,7 @@ The numbered folders show the project's product evolution in chronological order
 | **1** | [PRD-1 — MVP](prd-1-mvp/README.md) | Establishes the campaign and coupon engagement platform: repository and database foundations, identity/security, audience, campaign/coupon lifecycle, member engagement, and analytics (Phases 0–10). | Owner-accepted; environment-dependent verification follow-ups remain documented. |
 | **2** | [PRD-2 — UI Refactor](prd-2-ui-refactor/README.md) | Evolves the SPA into distinct Admin Portal and Member Storefront experiences, with navigation, page-level UX, responsive storefront refinements, and member-facing coupon presentation. | Phases 1–3/3R user-approved; remaining technical/manual verification is tracked separately. |
 | **3** | [PRD-3 — Member Management](prd-3-memebr-management/README.md) | Adds self-service MEMBER registration, password recovery, and Admin member account management while preserving ADMIN provisioning and login behavior. | Owner-approved and implemented; runtime/acceptance verification follow-ups remain open. |
-| **4** | [PRD-4 — Campaign Email Push](prd-4-email-push/README.md) | Adds optional campaign-specific marketing email alongside Inbox delivery, with explicit opt-in, unsubscribe, and independent delivery operations. | Implemented and owner-approved; Email Push tests passed. Production sending remains subject to legal/provider/operational release gates. |
+| **4** | [PRD-4 — Campaign Email Push](prd-4-email-push/README.md) | Adds optional campaign-specific marketing email alongside Inbox delivery, with explicit opt-in, unsubscribe, and independent delivery operations. | Implemented and owner-approved; Email Push tests passed. Production sending remains subject to legal/provider/operational release gates. |\n| **5** | [PRD-5 — Security & Reliability Refinement](prd-5-security-reliability-refinement/README.md) | Focused remediation for login throttling, shared/bounded rate limits, async password-reset email, and marketing-email consent/send concurrency. | Proposed plan only; pending owner approval. |
 
 ## How to read the history
 
@@ -20,6 +20,6 @@ The numbered folders show the project's product evolution in chronological order
 
 ## Naming convention
 
-New initiatives should use the next available numeric prefix: `prd-5-<initiative-name>`, `prd-6-<initiative-name>`, and so on. Keep completed initiative folders in place so the sequence remains a stable project history.
+New initiatives should use the next available numeric prefix: `prd-6-<initiative-name>`, `prd-7-<initiative-name>`, and so on. Keep completed initiative folders in place so the sequence remains a stable project history.
 
 > The existing `memebr` spelling in `prd-3-memebr-management` is retained to match the initiative's established directory name and internal documentation; do not create a second alias folder.

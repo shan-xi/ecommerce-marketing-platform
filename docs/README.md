@@ -21,7 +21,7 @@ This documentation set separates **initiative history** from **current system sp
 | Initiative 1 — MVP       | [PRD-1 — MVP](prd/prd-1-mvp/README.md)                   |
 | Initiative 2 — UI Refactor | [PRD-2 — UI Refactor](prd/prd-2-ui-refactor/README.md)   |
 | Initiative 3 — Member Management | [PRD-3 — Member Management](prd/prd-3-memebr-management/README.md) |
-| Initiative 4 — Campaign Email Push | [PRD-4 — Campaign Email Push](prd/prd-4-email-push/README.md) |
+| Initiative 4 — Campaign Email Push | [PRD-4 — Campaign Email Push](prd/prd-4-email-push/README.md) |\n| Initiative 5 — Security & Reliability Refinement | [PRD-5 — Security & Reliability Refinement](prd/prd-5-security-reliability-refinement/README.md) |
 | Current architecture      | [Architecture](architecture/ARCHITECTURE.md)       |
 | Current module design     | [Module Design](architecture/MODULE_DESIGN.md)     |
 | Current security design   | [Security Design](architecture/SECURITY_DESIGN.md) |
@@ -44,9 +44,9 @@ Phase
 
 [PRD-4 — Campaign Email Push](prd/prd-4-email-push/README.md) is implemented and owner-approved; Email Push tests passed. Implementation details and verification limitations are recorded in its implementation report. Production marketing sending remains disabled pending legal/compliance, provider, sender, retention, capacity, and operational release gates. Update shared API, database, architecture, and security specifications only when accepted implementation changes warrant it.
 
-## New initiative structure
+## PRD-5 plan status\n\n[PRD-5 — Security & Reliability Refinement](prd/prd-5-security-reliability-refinement/README.md) is a proposed plan only. It scopes login/register/reset rate limiting, asynchronous password-reset email, and campaign-email consent/send coordination. Owner approval is required before implementation.\n\n## New initiative structure
 
-Create the next numbered folder (`prd-5-<initiative-name>`, then `prd-6-<initiative-name>`, etc.) for each substantial feature or product change. Use the templates in
+Create the next numbered folder (`prd-6-<initiative-name>`, then `prd-7-<initiative-name>`, etc.) for each substantial feature or product change. Use the templates in
 `templates/` and scale the document set to the initiative's complexity. At minimum, retain the requirement, scope, key
 decisions, implementation boundary, and acceptance evidence.
 
