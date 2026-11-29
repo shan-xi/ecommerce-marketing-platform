@@ -380,11 +380,7 @@ API。
 
 ## 11. Phase Status
 
-- **Phase 1 — Portal Foundation / Routing / Auth / Shell: APPROVED.** User reports testing is complete and explicitly
-  approves Phase 1. The approved baseline is the uploaded Phase 1 approved ZIP.
-- **Phase 2 — Admin feature-level UX refactor: IMPLEMENTED CANDIDATE, USER ACCEPTANCE PENDING. Implementation and
-  verification record is in
-  `PHASE2_PLAN.md`; code delivery is an implementation candidate awaiting user acceptance.
-- Phase 1 approval does not mean all legacy Admin feature components have been redesigned. Audience, Campaign, Coupon,
-  Lifecycle/Delivery, and Analytics feature-level UX remain candidates for Phase 2 refinement.
-- No new backend API, cart, checkout, payment, order, product catalog, or fabricated metrics are included in Phase 2.
+- **Phase 1 — Portal Foundation / Routing / Auth / Shell: APPROVED.** User-tested and explicitly accepted.
+- **Phase 2 — Admin feature-level UX refactor: APPROVED (2026-11-29).** The user approved the baseline ZIP `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase2-approved.zip`. See `PHASE2_PLAN.md`, `PHASE2_TEST_CHECKLIST.md`, and `implementation/IMPLEMENTATION_REPORT.md` for approval and verification caveats.
+- **Phase 3 — Member Storefront UX refinement: PLANNING.** See `PHASE3_PLAN.md`; implementation is not yet authorized/started.
+- Phase 2 approval does not add backend APIs, schema changes, fake metrics, public campaign discovery, profile mutation, message read/unread, coupon redemption, product catalog, cart, checkout, payment, or order functionality.

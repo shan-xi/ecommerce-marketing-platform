@@ -1,8 +1,7 @@
 # UI Refactor Phase 2 — Admin Feature UX Refactor
 
-**Status:** Implemented candidate — user testing and acceptance pending **Date:** 2026-11-28 **Baseline:** Phase 1
-user-approved
-ZIP (`ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase1-approved.zip`)
+**Status:** **APPROVED by user testing** (2026-11-29) **Date:** 2026-11-29 **Baseline:** User-approved Phase 2 ZIP
+(`ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase2-approved.zip`)
 
 ## 1. Goal
 
@@ -188,9 +187,14 @@ These size figures are a snapshot from the approved ZIP, not a quality rating. N
 
 ## 10. Phase 2 completion record
 
-- Start date: TBD
-- Approved scope: TBD
-- Automated tests: TBD
-- Manual QA evidence: TBD
-- Acceptance: PASS / FAIL / NOT TESTED per criterion
-- Remaining issues: TBD
+- User approval: **APPROVED**, explicitly stated on 2026-11-29 based on the uploaded approved ZIP.
+- User-facing color issue: Campaign Analytics navigation link contrast was corrected and the user confirmed “work!”.
+- Automated test rerun against this approved ZIP on 2026-11-29: `npm test` **36/36 PASS**.
+- `npm run typecheck`: **NOT VERIFIED** (dependencies/environment not confirmed).
+- `npm run build`: **NOT VERIFIED** (dependencies/environment not confirmed).
+- Detailed manual checklist evidence/screenshots: not included in the archive; the user's overall approval is recorded, but individual checklist items are not retrospectively marked as evidenced.
+- Remaining technical verification: typecheck/build and any future regressions. These do not change the user's milestone approval.
+
+### Approval boundary
+
+Approval means the user accepts the Phase 2 UI changes in this baseline. It does not claim backend/API changes, nor that every automated or technical check was executed by the user. Phase 3 is a separate planning milestone.

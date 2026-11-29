@@ -1,7 +1,6 @@
 # Implementation Plan — UI Refactor
 
-**Status:** Phase 1 **APPROVED** by user testing; Phase 2 **IMPLEMENTED CANDIDATE — USER TESTING PENDING**. **Updated:**
-2026-11-28
+**Status:** Phase 1 **APPROVED**; Phase 2 **APPROVED by user testing**; Phase 3 **PLANNING**. **Updated:** 2026-11-29
 
 ## Phase 0 — Decisions / Baseline (complete)
 
@@ -22,7 +21,7 @@ core member entry views, responsive foundation, shared tokens, and preserved exi
 **Exit:** User approval recorded. This is acceptance of Phase 1 as a milestone; it is not a claim that every page
 feature-level UX is fully refactored or that all QA evidence is reproduced in this workspace.
 
-## Phase 2 — Admin Feature UX Refactor (IMPLEMENTED CANDIDATE — ACCEPTANCE PENDING)
+## Phase 2 — Admin Feature UX Refactor (APPROVED)
 
 Proposed scope and acceptance criteria: [`PHASE2_PLAN.md`](PHASE2_PLAN.md). Proposed sub-stages:
 
@@ -31,13 +30,13 @@ Proposed scope and acceptance criteria: [`PHASE2_PLAN.md`](PHASE2_PLAN.md). Prop
 3. **2C — Coupon, Message, Lifecycle/Delivery interactions and state feedback.**
 4. **2D — Analytics page polish and Admin regression/accessibility/responsive QA.**
 
-**Planning exit:** Owner confirms Phase 2 scope and priorities. No Phase 2 implementation is authorized/claimed by this
-status document.
+**Approval record:** User approved the changes in `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase2-approved.zip` on 2026-11-29 after testing. This milestone approval does not imply typecheck/build or every manual acceptance item has independent evidence in the archive.
 
-## Phase 3 — Member Storefront UX refinement (not planned in detail yet)
+**Exit:** Phase 2 user acceptance recorded; remaining technical verification is tracked separately.
 
-Potential scope: Member home, inbox, coupon wallet, profile presentation, public campaign page UX. Must retain actual
-API limitations and claim/event semantics.
+## Phase 3 — Member Storefront UX refinement (PLANNING)
+
+Detailed scope, sequence, non-goals, and acceptance criteria are in [`PHASE3_PLAN.md`](PHASE3_PLAN.md). The phase targets the Member Home/Overview, Profile presentation, Inbox, Coupon Wallet, and public Campaign Landing Page UX. It is planning only; implementation is not authorized by this document. Preserve actual API limitations, personal-data minimization, claim idempotency, and event semantics.
 
 ## Cross-phase verification gates
 

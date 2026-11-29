@@ -109,7 +109,12 @@ detailed evidence for each case below is not attached to the project archive. Th
 **Phase 2 out of scope:** new backend APIs, invented KPI aggregates, public campaign discovery, profile mutation,
 message read/unread, coupon redemption, product catalog, cart, checkout, payments, orders, or changes to
 auth/cookie/CSRF/refresh/idempotency/event contracts.
-\n\n## Phase 2 delivery status (2026-11-28)\n\nImplementation candidate delivered. Automated contract/UI checks: **35/35
-PASS**; syntax transpilation: PASS. Full TypeScript typecheck and production build are **NOT VERIFIED** because `npm ci`
-timed out fetching dependencies. Browser/manual functional, live API, responsive and accessibility criteria remain **NOT
-TESTED** until user testing. No individual manual criteria are marked PASS without evidence.\n
+
+
+## Phase 2 Approval (2026-11-29)
+
+**Overall acceptance: APPROVED by user.** Baseline: `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase2-approved.zip`. The user tested the changes and explicitly approved Phase 2. The automated suite rerun against the approved baseline passed **36/36**. Typecheck/build remain not verified in this environment. Individual checklist items/screenshots were not included; do not treat them as separate evidence-backed passes.
+
+## Phase 3 — Member Storefront UX Refinement (Planning)
+
+See `PHASE3_PLAN.md` and `PHASE3_TEST_CHECKLIST.md`. This is not yet an approved implementation scope.

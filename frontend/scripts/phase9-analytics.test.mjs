@@ -1,8 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync, existsSync} from 'node:fs';
+import {resolve, dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const readFromRepo = (relativePath) => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    for (const base of [resolve(here, '../..'), resolve(here, '..'), resolve(here, '../../..')]) {
+        const candidate = resolve(base, relativePath);
+        if (existsSync(candidate)) return readFileSync(candidate, 'utf8');
+    }
+    throw new Error(`Unable to locate repository file: ${relativePath}`);
+};
 
 test('Phase 9 Admin analytics route is wired and role-gated', () => {
     const app = read('../src/app/App.tsx');
@@ -37,7 +47,7 @@ test('Campaign management exposes analytics navigation for published campaigns',
 
 
 test('Phase 9 API verification loads the CSRF helper before shared auth helpers', () => {
-    const suite = read('../../scripts/api-tests/suites/phase9-analytics-verification.zsh');
+    const suite = readFromRepo('scripts/api-tests/suites/phase9-analytics-verification.zsh');
     assert.match(suite, /source \"\$API_TEST_HOME\/lib\/csrf\.zsh\"\s+source \"\$API_TEST_HOME\/lib\/auth\.zsh\"/);
 });
 

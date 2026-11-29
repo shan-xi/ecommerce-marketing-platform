@@ -1,7 +1,6 @@
 # UI Refactor Implementation Report
 
-**Date:** 2026-11-28 **Milestone status:** Phase 1 USER-APPROVED; Phase 2 IMPLEMENTED CANDIDATE (user acceptance
-pending)  
+**Date:** 2026-11-29 **Milestone status:** Phase 1 USER-APPROVED; Phase 2 USER-APPROVED; Phase 3 PLANNING  
 **Baseline:** `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-approved.zip`  
 **Decision:** ADR-UI-001 approved (CSS tokens/shared components + lightweight routing)
 
@@ -43,7 +42,7 @@ pending)
 - Validate member profile and coupon response values against a running backend, including empty and error states.
 - Record screenshots and any remaining acceptance exceptions before declaring the initiative fully done.
 
-This delivery is an implementation candidate, not a claim that all Phase 5 acceptance checks are verified.
+The Phase 1 delivery was a candidate at the time of its report; the later user approval is recorded above. This report does not claim every technical check has been independently verified.
 
 ## User acceptance update
 
@@ -51,10 +50,13 @@ On 2026-11-28, the user stated they had completed testing and approved UI Refact
 updated to reflect that milestone acceptance. No detailed test transcript, screenshots, or per-criterion checklist was
 supplied with the approval; automated verification limitations above remain accurately recorded.
 
-## Phase 2 handoff
+## Phase 2 approval
 
-Phase 2 planning is initiated for Admin feature-level UX refinement. See `../PHASE2_PLAN.md` for proposed scope, staged
-delivery, non-goals, risks, and acceptance criteria. Phase 2 is implemented as a candidate; user acceptance remains pending.
+The user approved Phase 2 on 2026-11-29 based on `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase2-approved.zip`. The Campaign Analytics link contrast fix was confirmed working by the user. Automated tests rerun against the approved ZIP: **36/36 PASS**. Typecheck/build are still **NOT VERIFIED**; browser/live API and detailed per-check evidence are not present in the archive. Approval is recorded as the user milestone, without overstating technical verification.
+
+## Phase 3 planning handoff
+
+Member Storefront UX refinement planning is documented in `../PHASE3_PLAN.md` and `../PHASE3_TEST_CHECKLIST.md`. No Phase 3 implementation has started.
 
 ### Phase 2 Candidate Test Reconciliation (2026-11-28)
 
@@ -63,6 +65,6 @@ delivery, non-goals, risks, and acceptance criteria. Phase 2 is implemented as a
   campaign-specific rules explicitly.
 - Fixed Lifecycle button labels so `Publish Campaign`, `Pause Campaign`, and `Retry Failed Delivery` are contiguous
   text; retained confirmation dialogs for publish/pause/retry and the API-driven `delivery.retryable` guard.
-- Re-ran frontend tests after the fixes: **35/35 passing**.
+- Re-ran frontend tests at that checkpoint: **35/35 passing** (historical count; latest approved baseline subsequently passed 36/36, recorded above).
 - TypeScript typecheck and production build remain blocked because npm dependencies (including React and Node typings)
   are absent. Browser QA and live backend integration are also pending.

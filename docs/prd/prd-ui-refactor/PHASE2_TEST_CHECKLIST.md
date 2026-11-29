@@ -1,6 +1,7 @@
 # UI Refactor Phase 2 — User Test Checklist
 
-**Candidate status:** Implemented; awaiting user testing  
+**Status:** USER-APPROVED (2026-11-29)
+**Approved baseline:** `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase2-approved.zip`  
 **Test order:** 2A → 2B → 2C → 2D  
 **Test environment:** Run the frontend against the compatible backend; use an ADMIN account.
 
@@ -58,7 +59,9 @@
 - [ ] Form labels, field validation and status messages are accessible.
 - [ ] Confirm/prompt dialogs can be operated and dismissed appropriately.
 
-## Test result
+## Test result / approval record
+
+**Overall result: APPROVED by user (2026-11-29).** The approved ZIP is the baseline cited above.
 
 Use one of:
 
@@ -66,5 +69,4 @@ Use one of:
 - **NEEDS FIX:** Include the page, steps, expected/actual behavior, and screenshot or log.
 - **NOT TESTED:** Cannot complete due to backend, account, or environment constraint.
 
-Typecheck/build and browser/manual QA have not been independently verified in the delivery environment. Run `npm ci`,
-then `npm run typecheck`, `npm run build`, and `npm test` before production acceptance.
+User approval is recorded for the overall Phase 2 changes. Automated test rerun on the approved baseline: `npm test` **36/36 PASS** (2026-11-29). Typecheck/build remain **NOT VERIFIED** in this environment. The manual checkboxes below are not individually evidenced in this archive; approval does not imply each checkbox was independently documented.
