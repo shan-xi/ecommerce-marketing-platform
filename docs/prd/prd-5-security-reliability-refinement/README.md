@@ -1,6 +1,6 @@
 # PRD-5 — Security & Reliability Refinement
 
-**Initiative status:** Proposed plan; pending owner approval  
+**Initiative status:** OWNER-APPROVED — implementation in progress; code changes delivered for review  
 **Version:** 0.1.0  
 **Created:** 2026-11-30  
 **Baseline:** `ecommerce-marketing-platform-v0.1.0-code-review-plan.zip`  
@@ -21,4 +21,4 @@ This initiative addresses focused security and reliability findings without chan
 4. Add focused tests, security regression coverage, operational metrics and documentation.
 
 ## Approval boundary
-This is a plan only. No implementation is claimed, no code changes are included, and no previous PRD is reopened. Owner approval is required before implementation starts.
+Owner approval was recorded on 2026-11-30. Implementation follows the approved Phase 0–5 plan. PRD-1 through PRD-4 scope and accepted behavior are preserved; only targeted security/reliability code and supporting documentation are changed.

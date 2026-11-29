@@ -36,7 +36,8 @@ public class ApiExceptionHandler {
                 : reason.startsWith("PASSWORD_RESET_INVALID") ? "PASSWORD_RESET_INVALID"
                 : reason.startsWith("MEMBER_NOT_FOUND") ? "MEMBER_NOT_FOUND"
                 : reason.startsWith("MEMBER_STATUS_INVALID") ? "MEMBER_STATUS_INVALID"
-                : status == HttpStatus.TOO_MANY_REQUESTS ? "RATE_LIMITED" : "VALIDATION_ERROR";
+                : status == HttpStatus.TOO_MANY_REQUESTS ? "RATE_LIMITED"
+                : status == HttpStatus.SERVICE_UNAVAILABLE ? "SERVICE_UNAVAILABLE" : "VALIDATION_ERROR";
         return problem(status, "Request rejected", code, reason);
     }
 

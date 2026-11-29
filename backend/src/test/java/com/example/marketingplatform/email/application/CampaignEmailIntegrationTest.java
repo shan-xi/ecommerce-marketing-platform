@@ -124,6 +124,35 @@ class CampaignEmailIntegrationTest extends AbstractPostgresIntegrationTest {
     }
 
     @Test
+    void consentCheckpointBlocksPriorWithdrawalAndDefinesLaterWithdrawalAsInflight() {
+        UUID campaign=createCampaign(); createCoupon(campaign);
+        email.saveSettings(campaign,new CampaignEmailService.EmailSettingsWrite(true,"Subject","","Headline","Body","View"),UUID.fromString("10000000-0000-4000-8000-000000000001"));
+        phase7.saveMessage(campaign,new Phase7Service.MessageWrite("Inbox","Inbox body"));
+        UUID userId=UUID.fromString("10000000-0000-4000-8000-000000000002");
+        UUID memberId=UUID.fromString("20000000-0000-4000-8000-000000000001");
+        email.updatePreference(userId,new CampaignEmailService.PreferenceWrite(true,"marketing-email-v1"));
+        phase7.publish(campaign);
+        UUID delivery=jdbc.queryForObject("SELECT id FROM campaign_email_deliveries WHERE campaign_id=:campaign AND member_id=:member",Map.of("campaign",campaign,"member",memberId),UUID.class);
+        jdbc.update("UPDATE campaign_email_deliveries SET status='PROCESSING' WHERE id=:id",Map.of("id",delivery));
+        email.updatePreference(userId,new CampaignEmailService.PreferenceWrite(false,null));
+        var denied=email.finalConsentCheckpoint(delivery,memberId);
+        assertFalse(denied.allowed());
+        assertEquals("UNSUBSCRIBED_OR_WITHDRAWN",denied.reason());
+        assertFalse(jdbc.queryForObject("SELECT eligible FROM campaign_email_deliveries WHERE id=:id",Map.of("id",delivery),Boolean.class));
+
+        UUID secondCampaign=createCampaign(); createCoupon(secondCampaign);
+        email.saveSettings(secondCampaign,new CampaignEmailService.EmailSettingsWrite(true,"Subject","","Headline","Body","View"),UUID.fromString("10000000-0000-4000-8000-000000000001"));
+        phase7.saveMessage(secondCampaign,new Phase7Service.MessageWrite("Inbox","Inbox body"));
+        email.updatePreference(userId,new CampaignEmailService.PreferenceWrite(true,"marketing-email-v1"));
+        phase7.publish(secondCampaign);
+        UUID secondDelivery=jdbc.queryForObject("SELECT id FROM campaign_email_deliveries WHERE campaign_id=:campaign AND member_id=:member",Map.of("campaign",secondCampaign,"member",memberId),UUID.class);
+        jdbc.update("UPDATE campaign_email_deliveries SET status='PROCESSING' WHERE id=:id",Map.of("id",secondDelivery));
+        assertTrue(email.finalConsentCheckpoint(secondDelivery,memberId).allowed());
+        email.updatePreference(userId,new CampaignEmailService.PreferenceWrite(false,null));
+        assertNotNull(jdbc.queryForObject("SELECT consent_checkpoint_at FROM campaign_email_deliveries WHERE id=:id",Map.of("id",secondDelivery),Timestamp.class));
+    }
+
+    @Test
     void recipientEmailValidationTrimsSurroundingWhitespaceAndRejectsInvalidAddresses() {
         assertTrue(CampaignEmailService.validEmail(CampaignEmailService.normalizeEmail(" member.one@example.test ")));
         assertFalse(CampaignEmailService.validEmail("not-an-email"));

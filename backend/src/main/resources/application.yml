@@ -53,6 +53,9 @@ management:
 
 app:
   security:
+    trusted-proxies: ${TRUSTED_PROXY_CIDRS:}
+    rate-limit:
+      cleanup-ms: ${RATE_LIMIT_CLEANUP_MS:600000}
     jwt-secret-base64: ${JWT_SECRET_BASE64}
     issuer: ${JWT_ISSUER:ecommerce-marketing-platform}
     audience: ${JWT_AUDIENCE:ecommerce-marketing-platform-web}
@@ -62,6 +65,8 @@ app:
     cookie-secure: true
     demo-seed-password: ${DEMO_SEED_PASSWORD:}
 
+  password-reset-email:
+    poll-delay-ms: ${PASSWORD_RESET_EMAIL_POLL_DELAY_MS:1500}
   campaign-email:
     public-base-url: ${CAMPAIGN_PUBLIC_BASE_URL:}
     from: ${CAMPAIGN_EMAIL_FROM:${MAIL_FROM:}}

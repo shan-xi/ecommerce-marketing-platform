@@ -3,6 +3,7 @@ package com.example.marketingplatform.identity.presentation;
 import com.example.marketingplatform.identity.application.AuthenticationException;
 import com.example.marketingplatform.identity.application.IdentityService;
 import com.example.marketingplatform.identity.application.RefreshRejectedException;
+import com.example.marketingplatform.security.ratelimit.RateLimitService;
 import com.example.marketingplatform.identity.domain.UserPrincipal;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -21,9 +22,11 @@ import java.util.Map;
 public class AuthController {
     private final IdentityService identity;
     private final boolean secureCookies;
+    private final RateLimitService rateLimits;
 
-    public AuthController(IdentityService identity, @Value("${app.security.cookie-secure:true}") boolean secureCookies) {
+    public AuthController(IdentityService identity, RateLimitService rateLimits, @Value("${app.security.cookie-secure:true}") boolean secureCookies) {
         this.identity = identity;
+        this.rateLimits = rateLimits;
         this.secureCookies = secureCookies;
     }
 
@@ -34,6 +37,9 @@ public class AuthController {
 
     @PostMapping("/login")
     public Map<String, Object> login(@RequestBody LoginRequest request, HttpServletRequest http, HttpServletResponse response) {
+        String normalizedEmail = request.email()==null ? "" : request.email().trim().toLowerCase(java.util.Locale.ROOT);
+        rateLimits.check("login-ip", rateLimits.clientIp(http), 30, 900);
+        rateLimits.check("login-account", RateLimitService.hash(normalizedEmail), 10, 900);
         if (request.email() == null || request.email().isBlank() || request.email().length() > 320
                 || !request.email().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
                 || request.password() == null || request.password().isBlank()

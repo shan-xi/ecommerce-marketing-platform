@@ -18,7 +18,8 @@
 | `COUPON_SOLD_OUT`            |  409 | No remaining coupon inventory                                                                                    | Show sold-out state                                                                    |
 | `CLAIM_ALREADY_EXISTS`       |  409 | Member already claimed this campaign coupon                                                                      | Show already-claimed state                                                             |
 | `IDEMPOTENCY_KEY_CONFLICT`   |  409 | Same idempotency key reused for a different request                                                              | Do not retry with that key; create a new request key only for a new intent             |
-| `RATE_LIMITED`               |  429 | Request rate limit reached, if configured                                                                        | Back off and retry only when appropriate                                               |
+| `RATE_LIMITED`               |  429 | Request rate limit reached; response includes `Retry-After`                                                       | Back off and retry only when appropriate                                               |
+| `SERVICE_UNAVAILABLE`         |  503 | Security rate-limit storage unavailable; enforcement fails closed                                                 | Retry after backoff; do not bypass the protection                                     |
 | `ANALYTICS_INTEGRITY_ERROR`  |  500 | Coupon inventory counter disagrees with successful claim rows; report is withheld until data is reconciled       | Show a generic integrity warning and trace ID; do not display inconsistent report data |
 | `INTERNAL_ERROR`             |  500 | Unexpected server error                                                                                          | Show generic error and trace ID                                                        |
 

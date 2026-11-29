@@ -12,6 +12,8 @@ import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.security.MessageDigest;
 import java.security.SecureRandom;
@@ -42,9 +44,10 @@ public class CampaignEmailService {
     private final long[] backoffSeconds;
     private final int backoffJitterPercent;
     private final AtomicBoolean workerRunning = new AtomicBoolean(false);
+    private final TransactionTemplate transactionTemplate;
 
     public CampaignEmailService(NamedParameterJdbcTemplate jdbc, CampaignEmailProvider emailProvider,
-            ObjectProvider<MeterRegistry> metricsProvider, Clock clock,
+            ObjectProvider<MeterRegistry> metricsProvider, Clock clock, PlatformTransactionManager transactionManager,
             @Value("${app.campaign-email.public-base-url:${CAMPAIGN_PUBLIC_BASE_URL:}}") String publicBaseUrl,
             @Value("${app.campaign-email.batch-size:20}") int batchSize,
             @Value("${app.campaign-email.send-delay-ms:1000}") long sendDelayMs,
@@ -53,7 +56,7 @@ public class CampaignEmailService {
             @Value("${spring.profiles.active:}") String activeProfiles,
             @Value("${app.campaign-email.backoff-seconds:60,300,900,3600,21600}") String backoffConfig,
             @Value("${app.campaign-email.backoff-jitter-percent:20}") int backoffJitterPercent) {
-        this.jdbc=jdbc; this.emailProvider=emailProvider; this.metrics=metricsProvider.getIfAvailable(); this.clock=clock; this.publicBaseUrl=publicBaseUrl;
+        this.jdbc=jdbc; this.emailProvider=emailProvider; this.metrics=metricsProvider.getIfAvailable(); this.clock=clock; this.publicBaseUrl=publicBaseUrl; this.transactionTemplate=new TransactionTemplate(transactionManager);
         this.batchSize=Math.max(1,Math.min(100,batchSize)); this.sendDelayMs=Math.max(0,sendDelayMs);
         boolean localProfile=Arrays.stream(Objects.toString(activeProfiles,"").split(",")).anyMatch(p->"local".equalsIgnoreCase(p.trim()));
         this.sendingEnabled=requestedSendingEnabled && (localProfile || productionReady && emailProvider.isProductionReady());
@@ -219,6 +222,26 @@ public class CampaignEmailService {
         return true;
     }
 
+
+    /** Consent checkpoint serializes with preference withdrawal. A withdrawal committed before this
+     * checkpoint suppresses delivery; a withdrawal after it is an explicitly in-flight send. */
+    public ConsentCheckpoint finalConsentCheckpoint(UUID deliveryId, UUID memberId) {
+        return transactionTemplate.execute(status -> {
+            ensurePreference(memberId);
+            lockPreference(memberId);
+            Preference current=preference(memberId);
+            Instant now=clock.instant();
+            if(!current.subscribed() || current.withdrawnAt()!=null) {
+                jdbc.update("UPDATE campaign_email_deliveries SET eligible=false,updated_at=:now WHERE id=:id",Map.of("now",Timestamp.from(now),"id",deliveryId));
+                return new ConsentCheckpoint(false,current.withdrawnAt()!=null?"UNSUBSCRIBED_OR_WITHDRAWN":"NO_MARKETING_OPT_IN");
+            }
+            jdbc.update("UPDATE campaign_email_deliveries SET eligible=true,consent_checkpoint_at=:now,updated_at=:now WHERE id=:id AND status='PROCESSING'",Map.of("now",Timestamp.from(now),"id",deliveryId));
+            return new ConsentCheckpoint(true,null);
+        });
+    }
+
+    public record ConsentCheckpoint(boolean allowed,String reason) {}
+
     /** Single backend instance worker: claim bounded recipient rows and submit outside the claim transaction. */
     public void tickWorker() {
         if(!sendingEnabled || !workerRunning.compareAndSet(false,true)) return;
@@ -264,9 +287,10 @@ public class CampaignEmailService {
         if(!emailProvider.isConfigured() || publicBaseUrl==null || publicBaseUrl.isBlank()) { configurationFailure(task); return; }
         boolean providerAccepted=false;
         try {
+            ConsentCheckpoint checkpoint=finalConsentCheckpoint(task.id(),task.memberId());
+            if(!checkpoint.allowed()) { terminal(task,"SKIPPED",checkpoint.reason(),null); return; }
             Recipient latest=jdbc.query("SELECT u.email,p.subscribed,p.withdrawn_at FROM members m LEFT JOIN users u ON u.id=m.user_id LEFT JOIN member_marketing_email_preferences p ON p.member_id=m.id WHERE m.id=:id",Map.of("id",task.memberId()),(r,n)->new Recipient(r.getString(1),r.getObject(2)!=null&&r.getBoolean(2),r.getTimestamp(3)!=null)).stream().findFirst().orElse(null);
             String latestEmail=latest==null?null:normalizeEmail(latest.email());
-            if(latest==null || !latest.subscribed()) { jdbc.update("UPDATE campaign_email_deliveries SET eligible=false WHERE id=:id",Map.of("id",task.id())); terminal(task,"SKIPPED",latest!=null&&latest.withdrawn()?"UNSUBSCRIBED_OR_WITHDRAWN":"CONSENT_WITHDRAWN_BEFORE_SEND",null); return; }
             if(latestEmail==null || latestEmail.isBlank()) { jdbc.update("UPDATE campaign_email_deliveries SET eligible=false WHERE id=:id",Map.of("id",task.id())); terminal(task,"SKIPPED","MISSING_EMAIL",null); return; }
             if(!validEmail(latestEmail)) { jdbc.update("UPDATE campaign_email_deliveries SET eligible=false WHERE id=:id",Map.of("id",task.id())); terminal(task,"SKIPPED","INVALID_EMAIL",null); return; }
             String token=randomToken();

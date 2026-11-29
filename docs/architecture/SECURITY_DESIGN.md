@@ -112,8 +112,7 @@ an anonymous visitor is redirected to sign in and then returned to the intended 
   fields/operators.
 - Build audience predicates from an allowlist of member attributes and operators; never concatenate user-provided SQL
   identifiers or expressions.
-- Rate-limit login and refresh attempts at the application/reverse-proxy layer if available; do not add Redis solely for
-  this MVP.
+- Enforce database-backed rate limits for login, registration, password-reset request, and password-reset confirmation; fail closed if storage is unavailable.
 - Apply request size limits and pagination limits.
 - Return generic authentication failure messages that do not reveal whether a username exists.
 
@@ -129,3 +128,17 @@ an anonymous visitor is redirected to sign in and then returned to the intended 
 - Reuse of a consumed/revoked token revokes the entire token family; subsequent family tokens fail.
 - Logout revokes the presented token family and clears cookies even when the access token is expired.
 - Sensitive values do not appear in logs.
+
+## 10. PRD-5 rate limiting and password-reset delivery
+
+- Enforce database-backed rate limits for login, registration, password-reset request, and password-reset confirmation.
+- Login: 30 attempts per client IP and 10 per normalized account per 15-minute window.
+- Registration: 10 per IP and 5 per normalized email per hour.
+- Password-reset request: 5 per IP and 3 per normalized email per hour.
+- Password-reset confirmation: 10 per IP and 5 per token hash per hour.
+- Bucket identifiers are hashed; expiry cleanup runs periodically. Rate-limit storage failure is fail-closed (503).
+- Throttled requests return HTTP 429 and `Retry-After`.
+- Trust `X-Forwarded-For` only when the immediate remote peer matches configured `TRUSTED_PROXY_CIDRS`; parse from the trusted side. Proxies must sanitize/append the client address. Direct requests ignore forwarded headers.
+- Password-reset requests enqueue durable jobs and return a generic response. Reset token material is AES-GCM encrypted in the database and cleared on terminal job status. Production must configure `PASSWORD_RESET_EMAIL_ENCRYPTION_KEY` with a high-entropy 32+ character value.
+- Password-reset email is asynchronous with bounded retry (up to five attempts). Before sending, the worker confirms that the token remains active. The same token is reused for retries.
+- Marketing consent checkpoint and unsubscribe serialize on the preference row. Withdrawal committed before checkpoint blocks delivery; withdrawal after checkpoint is considered in-flight. Provider submission runs outside the lock.

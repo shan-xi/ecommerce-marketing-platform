@@ -1,17 +1,37 @@
 # Implementation Plan — Security & Reliability Refinement
 
-**Status:** PROPOSED — pending owner approval  
-**Scope:** Targeted remediation of code-review findings. No implementation is represented as complete.
+**Status:** OWNER-APPROVED — implementation delivered; verification pending  
+**Scope:** Targeted remediation of code-review findings.
 
-## Phase 0 — Decisions & technical baseline
+## Phase 0 — Approved technical decisions
+- Rate limiting is database-backed PostgreSQL with expiring, hashed bucket keys and scheduled cleanup. Storage failure is fail-closed (HTTP 503).
+- Login limits: 30/IP and 10/normalized-account per 15 minutes. Registration: 10/IP and 5/email per hour. Reset request: 5/IP and 3/email per hour. Reset confirmation: 10/IP and 5/token per hour.
+- Client IP trusts forwarded headers only when the immediate remote address matches configured `TRUSTED_PROXY_CIDRS`; the chain is parsed from the trusted side; the proxy must sanitize/append the client address.
+- Password-reset email is a durable outbox. Reset-token material is AES-GCM encrypted in the database; configure a high-entropy `PASSWORD_RESET_EMAIL_ENCRYPTION_KEY` (32+ characters) for production. Retries are bounded to five attempts with exponential delay; the same reset token/link is reused.
+- Consent checkpoint serializes against preference withdrawal via the preference-row lock. A withdrawal committed before the checkpoint suppresses send; after checkpoint the provider submission is defined as in-flight and may complete. SMTP remains outside the database lock/transaction.
+- Production marketing email gates and PRD-4 delivery reconciliation behavior remain unchanged.
 
-- Confirm baseline code paths, current configuration, and test architecture.
-- Select rate-limit implementation (gateway or shared backend) and deployment assumptions.
-- Define login/register/reset-request/reset-confirm limits, normalization, TTLs, response contract, and dependency outage policy.
-- Decide trusted-proxy handling for client IP extraction.
-- Design reset-email queue schema and protected token delivery payload; define retention and retry policy.
-- Define consent withdrawal/send coordination and in-flight semantics.
-- Review migrations, API compatibility, operational metrics, and security logging.
+**Implementation status:** code and supporting tests/docs have been added; full backend verification remains pending due environment dependency/runtime limitations.
+
+| Phase | Status |
+|---|---|
+| Phase 0 — Decisions | Approved and documented |
+| Phase 1 — Login rate limiting | Implemented; backend tests pending |
+| Phase 2 — Registration/reset throttling | Implemented; backend tests pending |
+| Phase 3 — Async reset email | Implemented; SMTP/integration tests pending |
+| Phase 4 — Consent checkpoint | Implemented; concurrency tests pending |
+| Phase 5 — Verification/docs | Partial; frontend tests pass, build/backend verification blocked by unavailable dependencies |
+
+
+## Phase 0 — Decisions & technical baseline (completed)
+
+- Confirmed baseline code paths, current configuration, and test architecture.
+- Selected PostgreSQL-backed shared rate-limit storage for the current deployment architecture.
+- Defined login/register/reset-request/reset-confirm limits, normalization, TTLs, response contract, and fail-closed outage policy.
+- Defined trusted-proxy handling for client IP extraction.
+- Designed durable reset-email queue schema, AES-GCM token delivery payload, retention and retry policy.
+- Defined consent withdrawal/send checkpoint and in-flight semantics.
+- Reviewed migration/API compatibility and operational configuration.
 
 **Exit criteria:** decisions are documented and owner-approved; implementation can proceed without unresolved security-critical design choices.
 

@@ -586,3 +586,22 @@ The following items are intentionally deferred and do not block the MVP reposito
   assignment lifecycle.
 - The MVP assumes a single set-based snapshot transaction is acceptable for the demo/initial deployment. Revisit only if
   measured audience size makes it impractical; no numeric capacity guarantee is made.
+
+
+## 10. PRD-5 security and reliability persistence
+
+### `security_rate_limit_buckets`
+
+Stores hashed rate-limit keys, fixed-window start epoch, count, and expiration. Raw account/email/IP identifiers are not stored in bucket keys. Expired rows are periodically deleted. Rate-limit storage failure is fail-closed for protected endpoints.
+
+### `password_reset_email_jobs`
+
+Durable outbox records reference a member user, encrypted reset-token delivery payload, status (`PENDING`, `PROCESSING`, `SENT`, `FAILED`), attempt count, retry time, sanitized error type, and lifecycle timestamps. The payload is AES-GCM protected and cleared on terminal status. SMTP delivery occurs asynchronously; the request endpoint returns a generic response. The worker verifies that the token remains active before sending.
+
+### `campaign_email_deliveries.consent_checkpoint_at`
+
+Records the final consent checkpoint timestamp. The checkpoint locks the member's preference row in a short transaction, serializing with unsubscribe/withdrawal updates. If withdrawal commits before the checkpoint, submission is suppressed. If withdrawal occurs after the checkpoint, the provider submission is considered in-flight and may complete. No database lock is held during SMTP/provider submission.
+
+### Migration
+
+PRD-5 adds these structures/fields in Flyway `V6__security_reliability_refinement.sql`. Verify migration checksum and apply only to databases where V6 has not already been applied.
