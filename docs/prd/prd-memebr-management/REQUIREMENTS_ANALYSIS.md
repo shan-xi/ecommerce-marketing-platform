@@ -1,6 +1,6 @@
 # Requirements Analysis — Member Registration & Management
 
-## 1. Current-state findings (from supplied project)
+## 1. Planning-baseline findings (from the supplied pre-implementation project)
 
 - `users` stores email, password hash, role and status; email is unique. Roles are constrained to `ADMIN` and `MEMBER`.
 - `members` is a one-to-one profile for MEMBER identities. It requires `display_name`, `registered_at`, `membership_tier`; behavioral attributes have defaults/nullable fields.
@@ -10,7 +10,18 @@
 - Admin sidebar currently has Overview, Audience Segments, Campaigns; no member-management route.
 - Shared database/API specs already describe `users.status` as a status field with `ACTIVE`/`DISABLED`-style semantics, but status enforcement must be reviewed in identity/auth implementation before adding management operations.
 
-## 2. Gap matrix
+## 2. Delivered state in the approved implementation baseline
+
+The previously identified gaps have been implemented in the supplied `ready-approved` project:
+
+- Public registration and password-reset endpoints are implemented under `/api/v1/auth/*`.
+- Storefront routes `/member/register`, `/member/forgot-password`, and `/member/reset-password` are wired.
+- Flyway V3 adds normalized email uniqueness, `users.token_version`, and hashed password-reset token persistence.
+- Admin Member Management is available at `/admin/members`, with list/search/filter/detail and enable/disable endpoints.
+- Existing Admin provisioning and login remain separate from public MEMBER registration.
+- Frontend static tests passed 57/57 in the documentation update. Backend runtime, typecheck/build, browser QA, and live SMTP delivery remain unverified; see the implementation report.
+
+## 3. Original gap matrix
 
 | Capability | Current | Required change |
 |---|---|---|
@@ -24,7 +35,7 @@
 | Enable/disable | Status column exists | Admin mutation, session revocation and auth enforcement |
 | Seeded identities | Existing | Keep backward compatibility; do not change ADMIN provisioning |
 
-## 3. Constraints and reuse
+## 4. Constraints and reuse
 
 - Use the existing Spring Boot, Spring Security, PostgreSQL, Flyway, React SPA, lightweight router, AuthProvider, `apiRequest` and cookie/CSRF approach.
 - Do not add a second authentication/session system or frontend token storage.
@@ -32,7 +43,7 @@
 - Existing campaign audience query reads member profile fields. New members use conservative defaults and are included only when rules match.
 - Keep initiative naming typo as requested folder `prd-memebr-management`; do not rename unless owner requests it.
 
-## 4. Proposed product choices
+## 5. Approved product choices
 
 - Registration creates an ACTIVE MEMBER immediately; no email verification in first iteration (explicitly documented tradeoff).
 - Successful registration routes to member login, not auto-login.
@@ -40,7 +51,7 @@
 - Admin operations are status changes, not delete or role editing.
 - Forgot-password is implemented as a secure reset-token flow; Gmail SMTP is initial provider.
 
-## 5. Risks / mitigations
+## 6. Risks / mitigations
 
 | Risk | Mitigation |
 |---|---|

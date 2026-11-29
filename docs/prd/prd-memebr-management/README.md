@@ -1,6 +1,6 @@
 # PRD-Member-Management — Member Registration & Admin Management
 
-**Initiative status:** Approved for implementation; implementation delivered with verification pending  
+**Initiative status:** Owner-approved; implementation delivered; environment-dependent acceptance verification remains open  
 **Version:** 0.1.0  
 **Created:** 2026-11-29  
 **Baseline:** `ecommerce-marketing-platform-v0.1.0-prd-memebr.zip`
@@ -11,13 +11,13 @@ This initiative adds self-service email registration for MEMBER accounts and mem
 - [PRD](PRD.md) — goals, scope, flows, requirements, success criteria
 - [Requirements Analysis](REQUIREMENTS_ANALYSIS.md) — current state, gaps, constraints
 - [Technical Design](TECHNICAL_DESIGN.md) — application, security, email, UI/API approach
-- [Implementation Plan](IMPLEMENTATION_PLAN.md) — proposed phases, dependencies, scope guardrails
+- [Implementation Plan](IMPLEMENTATION_PLAN.md) — approved implementation phases, dependencies, scope guardrails
 - [Acceptance Criteria](ACCEPTANCE_CRITERIA.md) — testable acceptance scenarios
-- [Open Design Questions](OPEN_DESIGN_QUESTIONS.md) — assumptions and decisions requiring owner approval
-- [API Proposal](api/API_PROPOSAL.md) — proposed endpoints and contracts
-- [Database Proposal](database/DATABASE_PROPOSAL.md) — proposed schema changes
-- [ADR](decisions/ADR/ADR-MEMBER-001-registration-and-password-reset.md) — initial product/security decisions
-- [Development](development/README.md) — implementation/verification record template
+- [Open Design Questions](OPEN_DESIGN_QUESTIONS.md) — owner-approved assumptions and decisions
+- [API Proposal](api/API_PROPOSAL.md) — implemented endpoints and contracts
+- [Database Proposal](database/DATABASE_PROPOSAL.md) — implemented schema changes
+- [ADR](decisions/ADR/ADR-MEMBER-001-registration-and-password-reset.md) — accepted product/security decisions
+- [Development](development/README.md) — implementation and verification record
 
 ## Scope Summary
 - Public Storefront `/` provides member registration entry and `/member/register` registration page.
@@ -26,5 +26,11 @@ This initiative adds self-service email registration for MEMBER accounts and mem
 - Admin Portal adds Member Management: list/search/filter, detail, and enable/disable account.
 - Existing ADMIN account provisioning, login route, and seed account behavior are not redesigned.
 
-## Status Rules
-Owner approval received on 2026-11-29. Implementation is recorded in `development/IMPLEMENTATION_REPORT.md`; automated and manual verification remains pending as documented there.
+## Delivery status
+
+- Owner approved the initiative and its documented decisions on 2026-11-29.
+- The implementation is present in the supplied approved-baseline project: Flyway V3, registration and password-reset endpoints/pages, Admin Member Management APIs/page, and OpenAPI updates.
+- Frontend static tests were rerun while preparing this documentation update: **57 passed, 0 failed**.
+- Typecheck, production build, backend Maven/integration tests, browser QA, and live Gmail delivery have not been verified in this documentation pass. See `development/IMPLEMENTATION_REPORT.md` and `ACCEPTANCE_CRITERIA.md`.
+
+The initiative is therefore **implemented, with runtime/acceptance evidence still pending**; owner approval of the PRD is not represented as proof that all operational checks passed.

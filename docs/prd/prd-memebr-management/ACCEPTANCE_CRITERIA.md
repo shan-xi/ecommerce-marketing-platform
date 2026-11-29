@@ -1,6 +1,6 @@
 # Acceptance Criteria — Member Registration & Management
 
-Status: **Implementation delivered; acceptance not yet complete**. Automated frontend static tests pass; backend integration, build/typecheck, browser QA and Gmail delivery evidence remain pending.
+Status: **Owner-approved and implementation delivered; technical acceptance remains partially verified**. The frontend static suite passes 57/57. End-to-end, backend runtime, typecheck/build, browser QA and Gmail delivery evidence remain pending.
 
 ## Registration
 - [ ] Guest can reach register from storefront and member login.
@@ -34,7 +34,8 @@ Status: **Implementation delivered; acceptance not yet complete**. Automated fro
 ## Compatibility & quality
 - [ ] Existing profile/messages/coupons/claim/campaign audience/analytics behavior unaffected.
 - [ ] Newly registered member appears in audience evaluation according to default attributes.
-- [ ] `npm run typecheck`, `npm run build`, `npm test` pass.
+- [x] `node --test scripts/*.test.mjs` passes (57/57 static frontend tests).
+- [ ] `npm run typecheck` and `npm run build` pass.
 - [ ] Backend tests pass.
 - [ ] Responsive, keyboard, focus and error-state QA recorded.
 - [ ] No secrets or real credentials included in source, docs, test fixtures, or delivery ZIP.

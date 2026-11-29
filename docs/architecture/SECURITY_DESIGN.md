@@ -1,6 +1,6 @@
 # Security Design
 
-**Status:** Approved — part of the owner-approved v1.5.0 Development Baseline
+**Status:** Current security contract — owner-approved v1.5.0 baseline plus Member Registration & Management
 
 ## 1. Security objectives
 
@@ -75,6 +75,10 @@ Because cookies are automatically attached by browsers, CSRF protection is manda
 | Manage campaigns, segments, coupons, messages                               |     Yes |       No |        No |
 | Publish/pause campaign                                                      |     Yes |       No |        No |
 | View campaign analytics                                                     |     Yes |       No |        No |
+| Register a MEMBER account                                                   |      No |       No |       Yes |
+| Request/complete own password reset                                         |      No |      Yes |       Yes |
+| List/search/view MEMBER accounts                                            |     Yes |       No |        No |
+| Enable/disable MEMBER accounts                                              |     Yes |       No |        No |
 | View own member profile                                                     |      No |      Yes |        No |
 | View own inbox                                                              |      No |      Yes |        No |
 | Claim coupon                                                                |      No |      Yes |        No |

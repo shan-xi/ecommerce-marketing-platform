@@ -1,13 +1,13 @@
 # Backend Module Design
 
-**Status:** Approved — part of the owner-approved v1.5.0 Development Baseline
+**Status:** Current module design — owner-approved v1.5.0 baseline plus Member Registration & Management
 
 ## 1. Module map
 
 | Module       | Owns                                                                      | Public application capabilities                                                                 | Must not own                                 |
 |--------------|---------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|----------------------------------------------|
-| `identity`   | Admin/member credentials, roles, refresh sessions                         | Login, refresh, logout, current principal                                                       | Campaign or coupon business rules            |
-| `member`     | Member profile and seeded targeting attributes                            | Member profile lookup, member administration/seed access                                        | Authentication token lifecycle               |
+| `identity`   | Admin/member credentials, roles, refresh sessions and token-version checks | Register MEMBER identity, login, refresh, logout, current principal, password-reset token lifecycle | Campaign or coupon business rules |
+| `member`     | Member profile, registration defaults, Admin member queries/status        | Member profile lookup, Admin list/search/detail/enable/disable                                    | Authentication token lifecycle               |
 | `audience`   | Rule definitions, reusable segments, evaluation, snapshots                | Preview audience, save segment, resolve/snapshot audience                                       | Campaign lifecycle decisions                 |
 | `campaign`   | Campaign details, status, publication lifecycle                           | Create/update/list/publish/pause campaign, campaign read model                                  | Coupon inventory mutation                    |
 | `message`    | One campaign message, member inbox, delivery jobs and retry state         | Configure campaign message, list inbox, inspect delivery, initiate delivery, retry a failed job | Campaign audience rule evaluation            |
@@ -29,10 +29,19 @@
 
 ### Identity
 
+- Member registration is implemented by `member.presentation.MemberManagementController`; it creates identity + profile transactionally.
+- `RequestPasswordReset` / `ConfirmPasswordReset`
 - `AuthenticateUser`
 - `RefreshSession`
 - `LogoutSession`
 - `GetCurrentPrincipal`
+
+### Member
+
+- `GetOwnMemberProfile`
+- `ListMembers` (ADMIN-only, paginated/search/filter)
+- `GetMemberDetails` (ADMIN-only)
+- `ChangeMemberStatus` (ADMIN-only; increments token version and revokes sessions on disable)
 
 ### Audience
 

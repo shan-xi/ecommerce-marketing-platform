@@ -1,27 +1,26 @@
 # Technical Design — Member Registration & Management
 
-**Status:** Approved and implemented; verification pending.
+**Status:** Owner-approved and implemented. Runtime and environment-dependent verification gaps are listed in `development/IMPLEMENTATION_REPORT.md`.
 
 ## 1. Architecture reuse
 
 ```text
 frontend/src/
-  features/auth/              # Existing login; add registration/forgot/reset forms
-  features/member-auth/       # Or auth feature subroutes; keep shared auth state
-  features/admin/members/     # Member list/detail/status controls
-  shared/lib/authApi.ts       # Existing request wrapper/CSRF/cookie behavior
-  shared/lib/memberAdminApi.ts
-backend/src/main/java/.../
-  identity/                  # Existing identity service/repository/auth controllers
-  member/                    # Registration profile creation and admin member queries
-  notification/email/         # SMTP mail sender abstraction and templates
+  features/auth/                         # Existing login and AuthProvider
+  features/member-auth/member-auth-pages.tsx # Register, forgot-password, reset-password pages
+  features/admin/member-management.tsx  # Admin member list/detail/status controls
+  shared/lib/memberManagementApi.ts     # Registration, reset, and Admin member API client
+backend/src/main/java/com/example/marketingplatform/
+  identity/                              # Existing authentication, JWT, cookie and principal handling
+  member/presentation/MemberManagementController.java # Registration, reset, Admin member endpoints
+  member/                                # Member profile application/repository code
 ```
 
 Keep modular-monolith boundaries. Registration orchestrates identity and member-profile creation within a transaction; email reset delivery is an adapter, not business logic embedded in controllers.
 
 ## 2. Identity & registration
 
-- Normalize email using trim + lowercase consistently before uniqueness check and persistence. Confirm compatibility with existing seed addresses; migration should not alter identity IDs.
+- Registration trims and lowercases email before persistence. Flyway V3 adds a unique expression index on `lower(btrim(email))`; it fails safely if pre-existing normalized duplicates need manual review. Existing identity IDs are preserved.
 - Server assigns UUID, role MEMBER, status ACTIVE, BCrypt hash and timestamps.
 - Transaction creates `users` and `members`; member profile defaults tier STANDARD, orderCount 0, spending 0, nullable attributes.
 - DB unique constraint remains authoritative for concurrent registration. Map conflict to stable error without exposing DB details.
@@ -30,21 +29,21 @@ Keep modular-monolith boundaries. Registration orchestrates identity and member-
 ## 3. Password reset
 
 - Generate high-entropy opaque token with secure random source; store hash only.
-- Proposed table: password_reset_tokens (id, user_id, token_hash unique, created_at, expires_at, consumed_at, revoked_at; indexes on user and expiry).
-- Request endpoint always returns generic message. If account exists and ACTIVE, create token and queue/send email. Apply throttling.
+- Implemented table: `password_reset_tokens` (id, user_id, token_hash unique, created_at, expires_at, consumed_at, revoked_at; indexes on user/created time and expiry). V3 stores only the SHA-256 hash of the opaque reset token.
+- `POST /api/v1/auth/password-reset/request` always returns the same generic `202 Accepted` message. For an ACTIVE MEMBER and configured SMTP, it creates a token and sends email synchronously. SMTP failures are logged with recipient redaction; the API response remains generic. Apply the in-process throttles described in the implementation report.
 - Reset endpoint atomically verifies hash, active/unexpired/unconsumed, updates BCrypt hash, increments `users.token_version`, consumes token and revokes refresh-token family/session records for user. The access-cookie filter checks token version on every request.
 - Revoke other active reset tokens for same user when a new token is issued.
 - Reset link format: configured `APP_PUBLIC_BASE_URL` + `/member/reset-password?token=...`; token is not logged, analytics-tracked, or retained after successful reset.
-- Expiry default proposal 30 minutes; configurable environment property.
+- Expiry defaults to 30 minutes; `PASSWORD_RESET_TOKEN_TTL_MINUTES` is clamped to 5–120 minutes by the current controller.
 
 ## 4. SMTP email adapter
 
-- Use Spring Boot mail starter / JavaMailSender if dependency approval is included in implementation phase.
+- Uses Spring `JavaMailSender` through an optional provider; mail delivery is disabled when SMTP sender configuration is incomplete.
 - Gmail SMTP host `smtp.gmail.com`, port 587, STARTTLS; sender authentication via Gmail App Password.
-- Environment configuration (names proposed): `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`, `APP_PUBLIC_BASE_URL`, `PASSWORD_RESET_TOKEN_TTL_MINUTES`.
+- Environment configuration: `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`, `APP_PUBLIC_BASE_URL`, `PASSWORD_RESET_TOKEN_TTL_MINUTES`.
 - Keep SMTP values out of source-controlled application config; `.env.example` contains placeholders only. `.env` ignored by git.
-- Email content is plain/simple HTML with app branding, expiration notice and no sensitive profile details.
-- SMTP failures must be logged with correlation context but no recipient/token/password; endpoint remains enumeration-safe. Operational observability should indicate delivery failure.
+- The current implementation sends a plain-text reset email with the reset link and expiry notice; it does not include profile details.
+- SMTP failures are logged with recipient redaction and without the reset token or password; the endpoint remains enumeration-safe. Delivery failures are visible in backend logs.
 
 ## 5. Authorization & account status
 
@@ -63,20 +62,19 @@ Keep modular-monolith boundaries. Registration orchestrates identity and member-
 
 ## 7. Frontend routes
 
-Proposed routes:
+Implemented routes:
 - `/member/register`
 - `/member/forgot-password`
 - `/member/reset-password` (token query parameter)
-- `/admin/members`
-- `/admin/members/:memberId`
+- `/admin/members` (member detail is rendered in the same workspace; no separate detail route is registered).
 
 Storefront: registration CTA for anonymous visitors. Member login links to registration and forgot password. Admin sidebar gains Member Management. Existing `/`, `/member/login`, `/admin/login`, `/member/*` remain compatible.
 
 Use existing `navigate`, route matcher and safe return-to policy. Password reset route is public and must not redirect based on role. No password/token persisted to Web Storage.
 
-## 8. Proposed API contract
+## 8. Implemented API contract
 
-See `api/API_PROPOSAL.md`. Standard response envelope and error handling reuse existing API conventions. Mutation endpoints use CSRF header and existing API client.
+See `api/API_PROPOSAL.md` and the current contract in `docs/api/openapi.yaml`. Standard response envelope and error handling reuse existing API conventions. State-changing browser endpoints use the CSRF header and existing API client.
 
 ## 9. Database change strategy
 

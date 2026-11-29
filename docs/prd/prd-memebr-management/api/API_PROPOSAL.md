@@ -1,6 +1,6 @@
-# API Proposal — Member Management
+# API Contract — Member Registration & Management
 
-Implemented contract; aligned with `docs/api/openapi.yaml`.
+Implemented contract; aligned with `docs/api/openapi.yaml` and `docs/api/API_SPECIFICATION.md`.
 
 ## Public registration
 
@@ -28,7 +28,7 @@ Response: `201 Created`
   }
 }
 ```
-No authentication cookies are issued in the initial proposal. Duplicate email returns `409 EMAIL_ALREADY_REGISTERED`; validation errors use existing error envelope.
+No authentication cookies are issued by the implemented registration endpoint. Duplicate email returns `409 EMAIL_ALREADY_REGISTERED`; validation errors use existing error envelope.
 
 ## Password reset request
 
@@ -54,13 +54,13 @@ Response: `204 No Content` on success. Invalid, expired or consumed token uses s
 
 `GET /api/v1/admin/members?page=0&size=20&query=<email-or-name>&status=ACTIVE|DISABLED`
 
-ADMIN only. Standard paginated envelope. Proposed list DTO fields: `memberId`, `userId`, `email`, `displayName`, `status`, `registeredAt`, `lastLoginAt`, `membershipTier`.
+ADMIN only. Standard paginated envelope. Implemented list DTO fields: `memberId`, `userId`, `email`, `displayName`, `status`, `registeredAt`, `lastLoginAt`, `membershipTier`.
 
 ## Admin member detail
 
 `GET /api/v1/admin/members/{memberId}`
 
-ADMIN only. Safe profile DTO, may include optional `birthDate`, `gender`, `orderCount`, `totalSpending`, `lastOrderAt` if product owner accepts viewing this data. No password hash/token/session data.
+ADMIN only. Safe profile DTO, returns `birthDate`, `gender`, `orderCount`, `totalSpending`, and `lastOrderAt` in addition to the common identity/profile fields. No password hash/token/session data.
 
 ## Status mutation
 
@@ -72,13 +72,13 @@ Request:
 ```
 Only `ACTIVE`/`DISABLED` accepted; MEMBER target only. `ADMIN` status/role must not be mutable through this API. Disable revokes refresh sessions. Re-enable does not restore sessions.
 
-## Proposed error codes
+## Error codes
 
 - `EMAIL_ALREADY_REGISTERED` — 409
 - `REGISTRATION_VALIDATION_FAILED` — 400 (or existing validation envelope)
 - `PASSWORD_RESET_INVALID` — generic invalid/expired/used token
-- `PASSWORD_RESET_RATE_LIMITED` — 429
+- `RATE_LIMITED` — 429 (registration and password-reset throttles)
 - `MEMBER_NOT_FOUND` — 404
 - `MEMBER_STATUS_INVALID` — 400
 
-Use existing standard response/error envelope and CSRF contract. Add API paths to OpenAPI only during approved implementation.
+Use existing standard response/error envelope and CSRF contract. The paths are included in the current OpenAPI contract.

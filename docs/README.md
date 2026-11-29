@@ -20,6 +20,7 @@ This documentation set separates **initiative history** from **current system sp
 | Change process            | [Change Process](product/CHANGE_PROCESS.md)        |
 | MVP initiative history    | [PRD-MVP](prd/prd-mvp/README.md)                   |
 | UI refactor initiative    | [PRD-UI-Refactor](prd/prd-ui-refactor/README.md)   |
+| Member management initiative | [PRD-Member-Management](prd/prd-memebr-management/README.md) |
 | Current architecture      | [Architecture](architecture/ARCHITECTURE.md)       |
 | Current module design     | [Module Design](architecture/MODULE_DESIGN.md)     |
 | Current security design   | [Security Design](architecture/SECURITY_DESIGN.md) |

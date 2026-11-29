@@ -1,6 +1,6 @@
 # Database Design
 
-**Status:** Approved — part of the owner-approved v1.5.0 Development Baseline  
+**Status:** Current implemented schema contract — owner-approved Member Registration & Management initiative extends the v1.5.0 baseline  
 **Database:** PostgreSQL  
 **Schema versioning:** Flyway migrations are recommended for implementation.
 
@@ -15,12 +15,9 @@
   not for core relationships.
 - Never use analytics event rows as proof of coupon ownership; `coupon_claims` is authoritative.
 
-## 2. Proposed tables
+## 2. Implemented tables
 
-The table names, column names, SQL types, nullability, checks, unique constraints, foreign keys, and stated indexes
-below are the normative MVP persistence contract for implementation. Flyway migration syntax may differ, but it must
-preserve these semantics. Any semantic schema change must be reflected in this document and the ERD before
-implementation proceeds.
+The table names, column names, SQL types, nullability, checks, unique constraints, foreign keys, and stated indexes below describe the implemented schema contract. Flyway V1–V3 are the source of migration history; V1/V2 remain immutable. Any semantic schema change must be reflected in this document and the ERD.
 
 ### 2.1 Identity and members
 
@@ -57,8 +54,8 @@ Seeded member records must be fictional and must not contain real personal data.
 
 #### Member-management additions (Flyway V3)
 
-- Email is canonicalized with `trim + lowercase` on registration and queried case-insensitively. A unique expression index on `lower(btrim(email))` is authoritative for concurrent registration. Existing V1/V2 migrations remain immutable.
-- `password_reset_tokens` stores only a SHA-256 token hash, user FK, creation/expiry timestamps, and consumed/revoked timestamps. Reset tokens are single-use; default expiry is 30 minutes.
+- Registration canonicalizes email with `trim + lowercase`. The V3 unique expression index on `lower(btrim(email))` is authoritative for concurrent registration. V1/V2 remain immutable; V3 fails migration if normalized duplicate emails already exist and require manual review.
+- `password_reset_tokens` stores only a SHA-256 token hash, user FK, creation/expiry timestamps, and consumed/revoked timestamps. Reset tokens are single-use; default expiry is 30 minutes (configurable within 5–120 minutes).
 
 | Column | Type | Rules / purpose |
 |---|---|---|

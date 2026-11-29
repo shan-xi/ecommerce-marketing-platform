@@ -11,6 +11,7 @@ The platform supports the campaign engagement journey:
 ## Product documentation
 
 - [MVP PRD](../prd/prd-mvp/PRD.md) — approved MVP scope and product behavior.
+- [Member Management PRD](../prd/prd-memebr-management/README.md) — owner-approved member registration, password recovery, and Admin account management; implementation delivered with verification follow-ups.
 - [Product Roadmap](PRODUCT_ROADMAP.md) — planned product evolution.
 - [Change Process](CHANGE_PROCESS.md) — how product changes are proposed and approved.
 

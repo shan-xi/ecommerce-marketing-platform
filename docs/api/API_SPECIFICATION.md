@@ -106,6 +106,28 @@ placeholders only.
 }
 ```
 
+### Member registration and password recovery
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| POST | `/auth/register` | Anonymous + CSRF | Create an ACTIVE `MEMBER` identity and STANDARD member profile; the server assigns role/status/IDs. Returns `201`; duplicate normalized email returns `409 EMAIL_ALREADY_REGISTERED`. |
+| POST | `/auth/password-reset/request` | Anonymous + CSRF | Request a reset email. Always returns generic `202 Accepted` regardless of account existence/status. |
+| POST | `/auth/password-reset/confirm` | Anonymous + CSRF | Consume a single-use reset token and update password; returns `204` on success. |
+
+Registration accepts `displayName`, `email`, and `password`; password confirmation is frontend-only. Email is trimmed/lowercased and uniqueness is enforced by the V3 normalized-email index. Passwords require at least 10 characters, an ASCII letter and a digit, and no more than 72 UTF-8 bytes. Newly created profiles use `STANDARD`, `orderCount=0`, `totalSpending=0`, and null optional profile attributes.
+
+Reset tokens are cryptographically random, opaque, stored only as SHA-256 hashes, single-use, and expire after 30 minutes by default. `PASSWORD_RESET_TOKEN_TTL_MINUTES` is bounded to 5–120 minutes. Successful reset increments `users.token_version`, consumes the token, revokes other active reset tokens, and revokes the member's refresh sessions. Access-token validation checks the current account status and token version. Gmail SMTP is configured only through environment variables; SMTP delivery failure does not change the generic public response.
+
+### Admin member management APIs
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| GET | `/admin/members?page=0&size=20&query=&status=` | ADMIN | Paginated MEMBER-only list; searches email/display name; optional `ACTIVE`/`DISABLED` filter; newest registration first. |
+| GET | `/admin/members/{memberId}` | ADMIN | Read member identity and approved profile/audience attributes; excludes password/token/session secrets. |
+| PATCH | `/admin/members/{memberId}/status` | ADMIN + CSRF | Set MEMBER status to `ACTIVE` or `DISABLED`; no role editing or ADMIN target mutation. |
+
+List pagination is clamped to page >= 0 and size 1–100 (default 20). Detail includes `birthDate`, `gender`, `orderCount`, `totalSpending`, and `lastOrderAt` alongside the list fields. A status change increments `token_version`; disabling also revokes refresh sessions. Re-enabling does not restore old sessions. All member queries constrain `users.role='MEMBER'`.
+
 ## 5. Admin campaign APIs
 
 | Method | Path                                    | Purpose                                       |
@@ -382,9 +404,9 @@ endpoint is read-only, ADMIN-only, has no query parameters, and does not require
 |  401 | Missing/invalid authentication                            | `UNAUTHENTICATED`, `TOKEN_EXPIRED`                                                                                                                                                                     |
 |  403 | Authenticated but forbidden / CSRF failure                | `FORBIDDEN`, `CSRF_INVALID`                                                                                                                                                                            |
 |  404 | Resource not found or not visible                         | `RESOURCE_NOT_FOUND`                                                                                                                                                                                   |
-|  409 | State conflict or business invariant                      | `CAMPAIGN_NOT_PUBLISHABLE`, `CAMPAIGN_INACTIVE`, `MEMBER_NOT_ELIGIBLE`, `COUPON_OUTSIDE_VALIDITY`, `COUPON_SOLD_OUT`, `CLAIM_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_CONFLICT`, `DELIVERY_JOB_NOT_RETRYABLE` |
+|  409 | State conflict or business invariant                      | `CAMPAIGN_NOT_PUBLISHABLE`, `CAMPAIGN_INACTIVE`, `MEMBER_NOT_ELIGIBLE`, `COUPON_OUTSIDE_VALIDITY`, `COUPON_SOLD_OUT`, `CLAIM_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_CONFLICT`, `DELIVERY_JOB_NOT_RETRYABLE`, `EMAIL_ALREADY_REGISTERED` |
 |  422 | Semantically invalid business input (optional convention) | `INVALID_CAMPAIGN_PERIOD`                                                                                                                                                                              |
-|  429 | Rate limit exceeded, if enabled                           | `RATE_LIMITED`                                                                                                                                                                                         |
+|  429 | Rate limit exceeded                                        | `RATE_LIMITED` (including registration/reset throttles)                                                                                                                                                                                         |
 |  500 | Unexpected server failure / analytics integrity mismatch  | `INTERNAL_ERROR`, `ANALYTICS_INTEGRITY_ERROR`                                                                                                                                                          |
 
 Use one consistent mapping across controllers. Avoid returning 200 for failed business operations.

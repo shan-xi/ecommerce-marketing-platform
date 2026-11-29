@@ -1,6 +1,6 @@
 # Open Design Questions — Member Registration & Management
 
-These are proposed defaults. Product owner approval should close them before implementation.
+These decisions were approved by the product owner on 2026-11-29 and are implemented in the current codebase, subject to the verification gaps recorded in `development/IMPLEMENTATION_REPORT.md`.
 
 | ID | Question | Approved MVP decision | Status |
 |---|---|---|---|

@@ -14,3 +14,4 @@ approved; do not treat ideas or unapproved work as committed delivery dates.
 |-------------|---------------------------------------------------|-----------------------------------------------------|
 | MVP         | Completed / accepted with verification follow-ups | [prd-mvp](../prd/prd-mvp/README.md)                 |
 | UI Refactor | Documentation placeholder; scope not yet defined  | [prd-ui-refactor](../prd/prd-ui-refactor/README.md) |
+| Member Management | Owner-approved and implemented; technical acceptance follow-ups remain | [prd-memebr-management](../prd/prd-memebr-management/README.md) |

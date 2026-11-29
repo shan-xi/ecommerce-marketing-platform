@@ -1,42 +1,28 @@
 # Documentation Review
 
-**Review date:** 2026-11-28  
-**Reviewed archive:** `ecommerce-marketing-platform-v0.1.0-docs-2.zip`
+**Review date:** 2026-11-29  
+**Reviewed archive:** `ecommerce-marketing-platform-v0.1.0-prd-member-management-ready-approved.zip`
 
 ## Scope
 
-Static review of the Markdown/YAML documentation, internal relative links, PRD folder references,
-architecture/module descriptions, API-spec formatting, and selected claims checked against the
-included source tree and phase records.
+Documentation-only alignment for the owner-approved Member Registration & Management initiative. Reviewed the initiative PRD set, current API/OpenAPI contract, database design/ERD, architecture/module/security documents, roadmap, navigation, and implementation evidence against the supplied source tree.
 
-## Corrections made
+## Updates made
 
-1. Updated documentation links that still pointed to the pre-restructure `docs/prd-mvp/` and
-   `docs/prd-ui-refactor/` locations.
-2. Updated documentation conventions and decision-record references to use
-   `docs/prd/prd-<initiative>/`.
-3. Corrected the living architecture document's implementation status. It now reflects the
-   delivered Phase 1–9 capabilities and owner-accepted Phase 10 hardening, while retaining the
-   documented environment-dependent verification follow-up.
-4. Corrected the living module design's backend package root and package layout to match
-   `com.example.marketingplatform` and the actual `message` package.
-5. Removed literal escaped newline characters from the API specification and its baseline copy.
-6. Updated the Phase 10 and phase navigation references without rewriting historical implementation
-   reports or changing their recorded decisions.
+1. Reclassified [`prd/prd-memebr-management/`](prd/prd-memebr-management/README.md) from planning-only/proposed to owner-approved and implemented, while preserving outstanding technical verification as a separate status.
+2. Updated the initiative README, PRD, implementation plan, acceptance criteria, technical design, API/database proposals, ADR, and development report to distinguish implemented code from unverified runtime checks.
+3. Updated the current API specification with registration, password-reset, and Admin member-management endpoints; the OpenAPI file already contained these paths and was retained as the machine-readable contract.
+4. Updated current database design and ERD for Flyway V3, normalized email uniqueness, `users.token_version`, and `password_reset_tokens`.
+5. Updated current module, architecture, and security documentation for registration, reset, Admin member operations, token-version enforcement, and the process-local throttling limitation.
+6. Added the initiative to the PRD index, documentation hub, product overview, and roadmap.
+7. Reran frontend static tests: **57 passed, 0 failed**.
 
-## Remaining items that are intentional or require owner action
+## Remaining verification items
 
-- **UI Refactor PRD:** remains a proposed documentation placeholder with scope not yet defined.
-  This is explicitly identified as such in its PRD and roadmap; no requirements were invented.
-- **Phase 10 verification:** remains open for the environment-dependent Maven, PostgreSQL/Testcontainers,
-  frontend dependency/build, and API/browser checks listed in the Phase 10 implementation report.
-  The review did not claim these checks passed.
-- **Historical records:** phase plans, implementation reports, and baseline snapshots retain their
-  historical scope and status rather than being silently rewritten to resemble current-state documents.
+- Frontend TypeScript typecheck and production build.
+- Backend Maven/unit/integration tests and PostgreSQL verification.
+- Browser end-to-end and responsive/accessibility QA.
+- Live Gmail SMTP delivery and complete password-reset flow.
+- Runtime verification of disabled-member login, refresh, and protected-request rejection.
 
-## Validation
-
-- ZIP archive integrity: passed.
-- Markdown local-link scan: all relative file and directory targets resolve after the corrections.
-- Old PRD-root references in active documentation and API test instructions: corrected.
-- Runtime/build tests: not run as part of this documentation-only review.
+These are intentionally not marked as passed. Owner approval of the PRD is not treated as evidence that these checks have run.

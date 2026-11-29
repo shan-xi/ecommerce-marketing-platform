@@ -1,7 +1,7 @@
 # System Architecture
 
-**Status:** Approved — part of the owner-approved v1.5.0 Development Baseline  
-**Applies to:** MVP described in `../prd/prd-mvp/PRD.md`  
+**Status:** Current architecture — owner-approved v1.5.0 baseline plus Member Registration & Management initiative  
+**Applies to:** MVP described in `../prd/prd-mvp/PRD.md` and owner-approved Member Registration & Management described in `../prd/prd-memebr-management/PRD.md`  
 **Implementation:** Phases 1–9 business capabilities are represented in the delivered source tree and have
 corresponding owner-accepted phase records; Phase 10 hardening is owner-accepted (2026-11-28). The Phase 10
 acceptance record still lists environment-dependent verification as open because Maven/PostgreSQL/frontend
@@ -43,6 +43,7 @@ flowchart TB
   Landing -->|HTTPS REST + cookies| API
   subgraph Backend[Modular Monolith]
     Identity[Identity]
+    BackendMember[Member Management]
     Campaign[Campaign]
     Audience[Audience]
     Messaging[Messaging]
@@ -51,6 +52,7 @@ flowchart TB
     Analytics[Analytics]
   end
   API --> Identity
+  API --> BackendMember
   API --> Campaign
   API --> Audience
   API --> Messaging
@@ -100,7 +102,16 @@ committed with publication and the single worker begins processing promptly; act
 asynchronously. Snapshot resolution itself remains part of the publication transaction in this simplified MVP. A
 separate snapshot job/state machine is a future scale-driven option, not part of the current design.
 
-### 4.2 Coupon claim
+### 4.2 Member registration, password reset, and account status
+
+1. A guest submits registration with display name, email, and password. The backend trims/lowercases email, validates the password, and transactionally creates an ACTIVE `MEMBER` identity plus a `STANDARD` profile; the client cannot choose role/status/IDs.
+2. Password-reset requests always return the same generic response. For an eligible ACTIVE MEMBER with SMTP configured, the backend stores only a SHA-256 hash of a random one-time token and sends a link based on `APP_PUBLIC_BASE_URL`.
+3. Reset confirmation validates the token hash and expiry, updates the password, consumes/revokes reset tokens, increments `token_version`, and revokes refresh sessions.
+4. Admin member-management APIs list/search/filter/detail only MEMBER accounts. Disabling increments `token_version` and revokes refresh sessions; access-token checks reject disabled or stale-version tokens. Re-enabling does not restore old sessions.
+
+The current throttles are process-local. A shared rate-limit store is required before horizontally scaling this capability.
+
+### 4.3 Coupon claim
 
 1. Member submits a claim request with an authenticated session and an idempotency key.
 2. Application first checks for an existing successful result by `(member_id, idempotency_key)` and returns it (or an
@@ -113,7 +124,7 @@ separate snapshot job/state machine is a future scale-driven option, not part of
 5. Any failure to insert the claim rolls back the inventory update.
 6. The response is derived from the committed claim record. Analytics events are not the source of truth for ownership.
 
-### 4.3 Engagement event
+### 4.4 Engagement event
 
 1. Client generates a UUID event ID and submits an impression, click, or landing-page-view event.
 2. Backend derives member identity from authentication and validates the campaign/message relationship. Impression/click
@@ -138,7 +149,7 @@ Dependencies point inward. Domain code must not import Spring MVC, Spring Data, 
 One SPA in `frontend/`:
 
 - `/admin/**`: campaign CRUD, audience segments, coupon configuration, campaign analytics.
-- `/member/**`: login, inbox, claimed coupons, member profile.
+- `/member/**`: login, registration, password recovery, inbox, claimed coupons, and member profile.
 - `/campaigns/:campaignId`: public campaign landing page within the same SPA; claim actions require member
   authentication.
 
@@ -159,6 +170,8 @@ frontend/src/
   app/                 # router, providers, app bootstrap
   features/
     auth/
+    member-auth/                 # Registration, forgot-password, reset-password
+    admin/member-management.tsx  # Admin list/detail/status workspace
     admin/campaigns/
     admin/audiences/
     admin/analytics/

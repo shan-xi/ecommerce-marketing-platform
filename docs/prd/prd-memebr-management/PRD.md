@@ -1,6 +1,6 @@
 # Product Requirements Document — Member Registration & Management
 
-**Document status:** Approved for implementation. See `development/IMPLEMENTATION_REPORT.md` for implementation and verification status.  
+**Document status:** Owner-approved; implementation delivered. Environment-dependent acceptance verification remains open; see `development/IMPLEMENTATION_REPORT.md`.  
 **Version:** 0.1.0  
 **Created:** 2026-11-29  
 **Basis:** `ecommerce-marketing-platform-v0.1.0-prd-memebr.zip` (MVP v1.5.0, UI Refactor 0.6.0)  

@@ -1,7 +1,6 @@
 # Entity Relationship Diagram
 
-**Status:** Approved — part of the owner-approved v1.5.0 Development Baseline; logical ERD, not a physical migration
-specification.
+**Status:** Current logical ERD for the owner-approved v1.5.0 baseline plus Member Registration & Management (Flyway V3); not a physical migration specification.
 
 ```mermaid
 erDiagram
@@ -153,6 +152,8 @@ erDiagram
 
 - `users` is the shared identity table for both administrators and members; `users.role` distinguishes `ADMIN` and
   `MEMBER`. Only member users have a one-to-one `members` profile containing member-specific attributes.
+- Flyway V3 adds `users.token_version`, a unique expression index on `lower(btrim(email))`, and `password_reset_tokens`. Registration creates the `users` and `members` rows in one transaction with role `MEMBER`, status `ACTIVE`, tier `STANDARD`, and zero order/spending metrics.
+- Password-reset tokens are opaque and single-use; only the SHA-256 token hash is persisted. Password reset increments `token_version` and revokes refresh sessions. Disabling a member also increments `token_version` and revokes refresh sessions; re-enabling does not restore prior sessions.
 - `campaign_coupons` is campaign-owned through `campaign_id`. The MVP has no separate global coupon master or reusable
   promotion-rule entity; supported discount metadata is `FIXED_AMOUNT` or `PERCENTAGE`. `PERCENTAGE` stores percentage
   points (for example, `10` means 10% off); monetary amounts are TWD.
