@@ -9,7 +9,7 @@
 
 The current Member homepage is functionally oriented and visually resembles a demo/feature entry page. Refine it into a credible, familiar ecommerce storefront inspired by the information hierarchy and shopping atmosphere of Taiwanese ecommerce sites such as momo, without copying its brand identity, proprietary assets, or exact layout.
 
-The goal is **visual credibility, not a functional commerce expansion**. The homepage should look like a storefront—with merchandising, categories, promotional banners, product cards, and a shopping-oriented header—while the actual platform remains the campaign marketing and member engagement MVP defined by `prd-mvp` and `prd-ui-refactor`.
+The goal is **visual credibility, not a functional commerce expansion**. The homepage should look like a storefront—with merchandising, categories, promotional banners, product cards, and a shopping-oriented header—while the actual platform remains the campaign marketing and member engagement MVP defined by `PRD-1 (prd-1-mvp)` and `PRD-2 (prd-2-ui-refactor)`.
 
 ## 2. Product-priority rule
 
@@ -202,6 +202,6 @@ The homepage refinement must not reduce coverage of any feature in the baseline 
 
 ## 11. Approval and change record
 
-- 2026-11-29: Owner agreed to ecommerce-inspired storefront direction and clarified that checkout is not required, while all features defined by `prd-mvp` and `prd-ui-refactor` remain the core and must be included.
+- 2026-11-29: Owner agreed to ecommerce-inspired storefront direction and clarified that checkout is not required, while all features defined by `PRD-1 (prd-1-mvp)` and `PRD-2 (prd-2-ui-refactor)` remain the core and must be included.
 - 2026-11-29: Owner explicitly approved the plan based on `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase3-refinement-plan-approved.zip` and authorized implementation strictly following this document.
 - Implementation delivered and subsequently accepted as part of the Phase 3 UI Refactor refinement package. User approval record: 2026-11-29, baseline `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase3-refinement-approved.zip`. H1–H4 implementation and source checks are recorded; dependency-backed typecheck/build and browser/manual regression QA remain unverified. Product approval does not imply technical QA passed.

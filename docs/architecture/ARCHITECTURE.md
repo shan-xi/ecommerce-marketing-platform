@@ -1,7 +1,7 @@
 # System Architecture
 
 **Status:** Current architecture — owner-approved v1.5.0 baseline plus Member Registration & Management initiative  
-**Applies to:** MVP described in `../prd/prd-mvp/PRD.md` and owner-approved Member Registration & Management described in `../prd/prd-memebr-management/PRD.md`  
+**Applies to:** MVP described in `../prd/prd-1-mvp/PRD.md` and owner-approved Member Registration & Management described in `../prd/prd-3-memebr-management/PRD.md`  
 **Implementation:** Phases 1–9 business capabilities are represented in the delivered source tree and have
 corresponding owner-accepted phase records; Phase 10 hardening is owner-accepted (2026-11-28). The Phase 10
 acceptance record still lists environment-dependent verification as open because Maven/PostgreSQL/frontend

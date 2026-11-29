@@ -9,7 +9,7 @@ Documentation-only alignment for the owner-approved Member Registration & Manage
 
 ## Updates made
 
-1. Reclassified [`prd/prd-memebr-management/`](prd/prd-memebr-management/README.md) from planning-only/proposed to owner-approved and implemented, while preserving outstanding technical verification as a separate status.
+1. Reclassified [`prd/prd-3-memebr-management/`](prd/prd-3-memebr-management/README.md) from planning-only/proposed to owner-approved and implemented, while preserving outstanding technical verification as a separate status.
 2. Updated the initiative README, PRD, implementation plan, acceptance criteria, technical design, API/database proposals, ADR, and development report to distinguish implemented code from unverified runtime checks.
 3. Updated the current API specification with registration, password-reset, and Admin member-management endpoints; the OpenAPI file already contained these paths and was retained as the machine-readable contract.
 4. Updated current database design and ERD for Flyway V3, normalized email uniqueness, `users.token_version`, and `password_reset_tokens`.

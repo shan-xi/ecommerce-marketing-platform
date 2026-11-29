@@ -1,17 +1,19 @@
 # Product Roadmap
 
-## Current baseline
+## Initiative evolution
 
-The MVP baseline and Phases 0–10 are recorded in [prd-mvp](../prd/prd-mvp/README.md). Phase 10 environment-dependent
-verification follow-ups remain explicitly documented in its acceptance and implementation records.
+The numbered PRD directories are the canonical history of the product. Follow them in order:
 
-## Future initiatives
+1. [PRD-1 — MVP](../prd/prd-1-mvp/README.md): campaign and coupon platform baseline, Phases 0–10.
+2. [PRD-2 — UI Refactor](../prd/prd-2-ui-refactor/README.md): Admin Portal and Member Storefront experience, including approved Phase 1–3/3R refinements.
+3. [PRD-3 — Member Management](../prd/prd-3-memebr-management/README.md): self-service member registration, password reset, and Admin member management.
 
-Future initiatives should be created as independent `prd/prd-xxx/` folders. Add a roadmap entry when an initiative is
-approved; do not treat ideas or unapproved work as committed delivery dates.
+## Current status
 
-| Initiative  | Status                                            | Documentation                                       |
-|-------------|---------------------------------------------------|-----------------------------------------------------|
-| MVP         | Completed / accepted with verification follow-ups | [prd-mvp](../prd/prd-mvp/README.md)                 |
-| UI Refactor | Documentation placeholder; scope not yet defined  | [prd-ui-refactor](../prd/prd-ui-refactor/README.md) |
-| Member Management | Owner-approved and implemented; technical acceptance follow-ups remain | [prd-memebr-management](../prd/prd-memebr-management/README.md) |
+| Order | Initiative | Status | Documentation |
+|---|---|---|---|
+| 1 | MVP | Owner-accepted; environment-dependent verification follow-ups remain | [PRD-1](../prd/prd-1-mvp/README.md) |
+| 2 | UI Refactor | Phases 1–3/3R user-approved; technical/manual verification follow-ups remain | [PRD-2](../prd/prd-2-ui-refactor/README.md) |
+| 3 | Member Management | Owner-approved and implemented; runtime/acceptance verification follow-ups remain | [PRD-3](../prd/prd-3-memebr-management/README.md) |
+
+Future initiatives should use the next numeric folder name (`prd-4-<initiative-name>`) and be added to the timeline only when their scope/status is established. Do not treat ideas or unapproved work as committed delivery dates.

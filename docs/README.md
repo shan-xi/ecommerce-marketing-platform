@@ -18,9 +18,9 @@ This documentation set separates **initiative history** from **current system sp
 | Product overview          | [Product Overview](product/PRODUCT_OVERVIEW.md)    |
 | Product roadmap           | [Product Roadmap](product/PRODUCT_ROADMAP.md)      |
 | Change process            | [Change Process](product/CHANGE_PROCESS.md)        |
-| MVP initiative history    | [PRD-MVP](prd/prd-mvp/README.md)                   |
-| UI refactor initiative    | [PRD-UI-Refactor](prd/prd-ui-refactor/README.md)   |
-| Member management initiative | [PRD-Member-Management](prd/prd-memebr-management/README.md) |
+| Initiative 1 — MVP       | [PRD-1 — MVP](prd/prd-1-mvp/README.md)                   |
+| Initiative 2 — UI Refactor | [PRD-2 — UI Refactor](prd/prd-2-ui-refactor/README.md)   |
+| Initiative 3 — Member Management | [PRD-3 — Member Management](prd/prd-3-memebr-management/README.md) |
 | Current architecture      | [Architecture](architecture/ARCHITECTURE.md)       |
 | Current module design     | [Module Design](architecture/MODULE_DESIGN.md)     |
 | Current security design   | [Security Design](architecture/SECURITY_DESIGN.md) |
@@ -35,16 +35,16 @@ This documentation set separates **initiative history** from **current system sp
 ## MVP current status
 
 The MVP PRD is v1.5.0. Phases 0–10 are recorded as owner-accepted. Phase 10 environment-dependent verification
-follow-ups remain explicitly open/unverified; see [MVP development records](prd/prd-mvp/development/README.md) and the
+follow-ups remain explicitly open/unverified; see [MVP development records](prd/prd-1-mvp/development/README.md) and the
 Phase
 10 reports.
 
 ## New initiative structure
 
-Create a `prd-<initiative-name>/` folder for each substantial feature or product change. Use the templates in
+Create the next numbered folder (`prd-4-<initiative-name>`, then `prd-5-<initiative-name>`, etc.) for each substantial feature or product change. Use the templates in
 `templates/` and scale the document set to the initiative's complexity. At minimum, retain the requirement, scope, key
 decisions, implementation boundary, and acceptance evidence.
 
 Do not move or rewrite current technical specifications merely to create historical copies. The MVP baseline snapshots
-under `prd/prd-mvp/` preserve initiative context; the shared specifications remain the source of truth for the current
+under `prd/prd-1-mvp/`, `prd/prd-2-ui-refactor/`, and `prd/prd-3-memebr-management/` preserve initiative context; the shared specifications remain the source of truth for the current
 system.

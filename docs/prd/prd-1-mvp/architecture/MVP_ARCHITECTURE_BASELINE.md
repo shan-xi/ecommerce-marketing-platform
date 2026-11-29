@@ -1,7 +1,7 @@
 # System Architecture
 
 **Status:** Approved — part of the owner-approved v1.5.0 Development Baseline  
-**Applies to:** MVP described in `../../prd-mvp/PRD.md`  
+**Applies to:** MVP described in `../PRD.md`  
 **Implementation:** Phase 1 repository foundation complete and owner-accepted (2026-11-26); business capabilities remain
 unimplemented pending their respective phase authorizations
 

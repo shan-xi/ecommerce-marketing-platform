@@ -41,7 +41,7 @@ The previously identified gaps have been implemented in the supplied `ready-appr
 - Do not add a second authentication/session system or frontend token storage.
 - Use current member profile schema; no unrelated commerce fields.
 - Existing campaign audience query reads member profile fields. New members use conservative defaults and are included only when rules match.
-- Keep initiative naming typo as requested folder `prd-memebr-management`; do not rename unless owner requests it.
+- Keep initiative naming typo as requested folder `PRD-3 (prd-3-memebr-management)`; do not rename unless owner requests it.
 
 ## 5. Approved product choices
 

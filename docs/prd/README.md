@@ -1,5 +1,24 @@
 # Product Requirements Initiatives
 
-- [`prd-mvp/`](prd-mvp/README.md) — E-commerce Campaign & Coupon Engagement Platform baseline
-- [`prd-ui-refactor/`](prd-ui-refactor/README.md) — Admin Portal + Member Storefront UI refactor
-- [`prd-memebr-management/`](prd-memebr-management/README.md) — owner-approved and implemented self-service member registration, password reset, and Admin member management (verification follow-ups documented)
+The numbered folders show the project's product evolution in chronological order. Read them from **1 → 2 → 3** to understand how the platform grew from its initial campaign/coupon MVP into a redesigned user experience and then member lifecycle management.
+
+## Initiative timeline
+
+| Order | Initiative | Evolution / purpose | Current status |
+|---|---|---|---|
+| **1** | [PRD-1 — MVP](prd-1-mvp/README.md) | Establishes the campaign and coupon engagement platform: repository and database foundations, identity/security, audience, campaign/coupon lifecycle, member engagement, and analytics (Phases 0–10). | Owner-accepted; environment-dependent verification follow-ups remain documented. |
+| **2** | [PRD-2 — UI Refactor](prd-2-ui-refactor/README.md) | Evolves the SPA into distinct Admin Portal and Member Storefront experiences, with navigation, page-level UX, responsive storefront refinements, and member-facing coupon presentation. | Phases 1–3/3R user-approved; remaining technical/manual verification is tracked separately. |
+| **3** | [PRD-3 — Member Management](prd-3-memebr-management/README.md) | Adds self-service MEMBER registration, password recovery, and Admin member account management while preserving ADMIN provisioning and login behavior. | Owner-approved and implemented; runtime/acceptance verification follow-ups remain open. |
+
+## How to read the history
+
+1. Start with each initiative's `README.md` for its scope, status, and document map.
+2. Read its `PRD.md` and requirements/design documents to understand the intent and approved boundaries.
+3. Review implementation plans/reports and acceptance checklists for delivery history and verification evidence.
+4. Use the shared `docs/architecture/`, `docs/database/`, and `docs/api/` documents for the current system contract. Initiative snapshots are historical records, not automatically the current source of truth.
+
+## Naming convention
+
+New initiatives should use the next available numeric prefix: `prd-4-<initiative-name>`, `prd-5-<initiative-name>`, and so on. Keep completed initiative folders in place so the sequence remains a stable project history.
+
+> The existing `memebr` spelling in `prd-3-memebr-management` is retained to match the initiative's established directory name and internal documentation; do not create a second alias folder.
