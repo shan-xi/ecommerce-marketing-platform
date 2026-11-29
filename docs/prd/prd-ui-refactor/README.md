@@ -1,6 +1,6 @@
 # PRD-UI-Refactor
 
-**Initiative status:** Phase 1 — **APPROVED**; Phase 2 — **APPROVED by user testing**; Phase 3 — **PLANNING**. **Version:** 0.4.0 **Updated:** 2026-11-29
+**Initiative status:** Phase 1 — **APPROVED**; Phase 2 — **APPROVED by user testing**; Phase 3 — **IMPLEMENTATION COMPLETE (QA pending)**. **Version:** 0.5.0 **Updated:** 2026-11-29
 
 This initiative refactors the existing SPA into separate Admin Portal and Member Storefront experiences. The Phase 1
 approved baseline is the user-provided `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase1-approved.zip`. Phase
@@ -18,7 +18,8 @@ command or every feature page has been independently verified in this environmen
   acceptance
 - [PHASE2_TEST_CHECKLIST.md](PHASE2_TEST_CHECKLIST.md) — Phase 2 user testing checklist and approval record
 - [PHASE3_PLAN.md](PHASE3_PLAN.md) — Member Storefront UX refinement scope, sequencing, and acceptance plan
-- [PHASE3_TEST_CHECKLIST.md](PHASE3_TEST_CHECKLIST.md) — Phase 3 manual QA checklist
+- [PHASE3_TEST_CHECKLIST.md](PHASE3_TEST_CHECKLIST.md) — Phase 3 QA checklist and test evidence
+- [PHASE3_IMPLEMENTATION_REPORT.md](PHASE3_IMPLEMENTATION_REPORT.md) — Phase 3 implementation summary and verification caveats
 - [OPEN_DESIGN_QUESTIONS.md](OPEN_DESIGN_QUESTIONS.md) — decisions and unresolved constraints
 - [decisions/](decisions/) — ADRs
 - [implementation/IMPLEMENTATION_REPORT.md](implementation/IMPLEMENTATION_REPORT.md) — delivery/verification record
@@ -41,4 +42,4 @@ command or every feature page has been independently verified in this environmen
 
 ## Current milestone
 
-Phase 2 Admin Feature UX refactor was explicitly approved by the user on 2026-11-29 based on `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase2-approved.zip`. Phase 3 Member Storefront UX refinement is planned only; implementation has not started or been approved. Automated tests were rerun against this baseline and passed 36/36. Typecheck/build remain unverified in this environment.
+Phase 2 Admin Feature UX refactor was explicitly approved by the user on 2026-11-29 based on `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase2-approved.zip`. The user authorized Phase 3 implementation on 2026-11-29. Phase 3 implementation is complete in a candidate ZIP; manual QA and user acceptance remain pending. Automated tests pass 43/43. Typecheck is blocked by missing dependencies after `npm ci` timed out; production build was not run.

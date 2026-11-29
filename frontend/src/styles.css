@@ -2468,3 +2468,135 @@ td small {
     outline: 3px solid #818cf8;
     outline-offset: 2px;
 }
+
+/* Phase 3 — Member Storefront UX refinement */
+.store-header nav a {
+    padding: 9px 11px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: color .15s ease, background .15s ease;
+}
+.store-header nav a:hover, .store-header nav a.is-active {
+    color: #2939a5;
+    background: #eef2ff;
+}
+.store-header nav a.is-active { box-shadow: inset 0 -2px #4f46e5; }
+.store-header a:focus-visible, .store-header button:focus-visible, .store-content a:focus-visible,
+.store-content button:focus-visible, .store-footer a:focus-visible, .profile-sensitive summary:focus-visible {
+    outline: 3px solid #818cf8;
+    outline-offset: 3px;
+}
+.store-account button { cursor: pointer; font-weight: 650; padding: 8px 10px; border-radius: 7px; }
+.store-account button:hover { background: #eef2ff; }
+.store-global-alert { width: min(1120px, 90%); margin: 12px auto 0; padding: 12px 16px; border-radius: 9px; background: #fff1f2; color: #9f1239; }
+.store-hero { isolation: isolate; }
+.store-hero .hero-actions { position: relative; z-index: 1; }
+.store-hero .primary-link { background: #fff; color: #27358f; box-shadow: 0 3px 12px rgb(5 10 35 / 12%); }
+.store-hero .primary-link:hover { background: #e9edff; }
+.store-hero .secondary-link { color: #fff; background: rgb(255 255 255 / 8%); }
+.store-hero .secondary-link:hover { background: rgb(255 255 255 / 18%); }
+.member-shortcuts a { display: flex; flex-direction: column; min-height: 184px; transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
+.member-shortcuts a:hover { transform: translateY(-2px); border-color: #c7d2fe; box-shadow: 0 10px 26px rgb(30 41 59 / 7%); }
+.member-shortcuts a b { margin-top: auto; padding-top: 18px; color: #353fc2; font-size: 13px; }
+.store-discovery-note { padding: 17px 20px; border: 1px solid #dbe4f0; border-radius: 12px; background: #f1f5f9; color: #334155; }
+.store-discovery-note strong { font-size: 13px; }
+.store-discovery-note p { margin: 6px 0 0; font-size: 13px; line-height: 1.65; }
+.profile-summary { margin-bottom: 18px; }
+.profile-summary .eyebrow { margin-bottom: 7px; }
+.profile-summary h2 { margin: 0; font-size: 25px; }
+.profile-summary > p:not(.eyebrow) { color: #64748b; margin: 7px 0 12px; }
+.profile-tier { display: inline-flex; border-radius: 999px; background: #eef2ff; color: #3730a3; padding: 6px 10px; font-size: 12px; font-weight: 700; }
+.profile-section h2 { margin: 0 0 8px; font-size: 18px; }
+.profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.profile-item { min-width: 0; padding: 16px 12px; }
+.profile-item strong { display: block; line-height: 1.55; }
+.profile-sensitive { margin-top: 16px; border: 1px solid var(--ui-border); border-radius: 12px; background: #fff; padding: 0 16px; }
+.profile-sensitive summary { padding: 15px 0; cursor: pointer; color: #526078; font-weight: 650; font-size: 13px; }
+.profile-sensitive .profile-grid { border-top: 1px solid var(--ui-border); }
+.wallet-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; margin-bottom: 16px; padding: 16px 20px; border: 1px solid #dbe4f0; border-radius: 12px; background: white; }
+.wallet-summary strong { color: #353fc2; font-size: 28px; }
+.wallet-summary span { font-weight: 700; }
+.wallet-summary small { width: 100%; color: #64748b; }
+.coupon-card { min-width: 0; }
+.coupon-tag { display: inline-block; }
+.wallet-status { display: inline-flex; margin-top: 8px; border-radius: 999px; padding: 5px 9px; font-size: 11px; font-weight: 700; }
+.wallet-status.current { background: #dcfce7; color: #166534; }
+.wallet-status.expired { background: #f1f5f9; color: #475569; }
+.wallet-status.pending { background: #fef3c7; color: #92400e; }
+.coupon-campaign { overflow-wrap: anywhere; }
+.coupon-card dl { grid-template-columns: minmax(88px, 110px) minmax(0, 1fr); }
+.coupon-card dd { overflow-wrap: anywhere; line-height: 1.5; }
+.wallet-empty-link { display: inline-flex; margin-top: 8px; padding: 9px 12px; border-radius: 8px; background: #eef2ff; color: #353fc2; font-weight: 700; text-decoration: none; }
+.inbox-shell { padding: clamp(18px, 3vw, 28px); }
+.inbox-shell .experience-heading { align-items: flex-end; }
+.inbox-shell .experience-heading .eyebrow { margin-bottom: 7px; }
+.inbox-subtitle { margin: 7px 0 0; color: #64748b; font-size: 13px; line-height: 1.6; }
+.inbox-list { display: grid; gap: 14px; }
+.inbox-card { margin: 0; padding: 20px; border-color: #dce4ef; background: #fff; box-shadow: 0 5px 18px rgb(15 23 42 / 3%); }
+.inbox-card-content { flex: 1; }
+.inbox-card .card-label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 12px; color: #667085; font-size: 12px; }
+.inbox-card h3 { font-size: 20px; line-height: 1.4; overflow-wrap: anywhere; }
+.inbox-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.inbox-card button { min-width: 116px; }
+.inbox-card button:hover, .coupon-card button:hover, .experience-shell > button:hover { background: #27358f; }
+.inbox-card button:disabled { cursor: wait; opacity: .7; }
+.inbox-empty, .landing-empty { padding: 26px 18px; border: 1px dashed #cbd5e1; border-radius: 12px; text-align: center; background: #f8fafc; }
+.inbox-empty h3 { margin: 8px 0; }
+.inbox-empty p { color: #64748b; }
+.inbox-empty a { display: inline-block; margin-top: 6px; }
+.inbox-error button { margin-top: 8px; }
+.campaign-landing-shell { overflow: hidden; }
+.campaign-landing-header { padding-bottom: 24px; border-bottom: 1px solid #e2e8f0; }
+.campaign-landing-header h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.25; overflow-wrap: anywhere; }
+.campaign-landing-header .eyebrow { margin-bottom: 8px; }
+.campaign-state-pill { display: inline-flex; margin: 0 0 14px; padding: 6px 10px; border-radius: 999px; background: #e0f2fe; color: #075985; font-size: 12px; font-weight: 750; }
+.campaign-state-pill.paused { background: #fef3c7; color: #92400e; }
+.campaign-state-pill.ended { background: #f1f5f9; color: #475569; }
+.campaign-landing-shell .landing-copy { border: 0; padding: 22px 0 0; }
+.campaign-landing-shell .landing-copy h2 { margin: 0 0 10px; font-size: clamp(20px, 3vw, 28px); }
+.campaign-landing-shell .landing-copy p { overflow-wrap: anywhere; }
+.landing-coupon-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-top: 14px; padding: 20px; border: 1px solid #dce4ef; border-radius: 14px; background: white; }
+.landing-coupon-main { min-width: 0; flex: 1; }
+.landing-coupon-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.landing-coupon-card h3 { margin: 12px 0 6px; font-size: 19px; overflow-wrap: anywhere; }
+.landing-coupon-card p { color: #475569; line-height: 1.65; overflow-wrap: anywhere; }
+.landing-coupon-card .coupon-value { margin: 14px 0; font-size: 22px; }
+.landing-coupon-details { display: grid; grid-template-columns: minmax(92px, 120px) minmax(0, 1fr); gap: 8px 12px; margin: 12px 0 0; font-size: 13px; }
+.landing-coupon-details dt { color: #64748b; }
+.landing-coupon-details dd { margin: 0; overflow-wrap: anywhere; }
+.coupon-unavailable-reason { margin: 12px 0 0; color: #92400e !important; font-size: 13px; }
+.landing-coupon-card .coupon-action { min-width: 124px; align-items: stretch; justify-content: center; }
+.landing-coupon-card .coupon-action button { min-height: 44px; white-space: nowrap; }
+.landing-coupon-card .coupon-action button:disabled { opacity: .7; cursor: wait; }
+@media (max-width: 767px) {
+    .store-header { align-items: center; }
+    .store-header nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+    .store-header nav a { text-align: center; padding: 9px 6px; font-size: 12px; }
+    .store-brand { font-size: 15px; white-space: nowrap; }
+    .store-account { gap: 4px; }
+    .store-account button, .store-account .button-link { padding: 8px 10px; }
+    .store-hero h1 { font-size: clamp(30px, 9vw, 40px); }
+    .hero-actions > a { text-align: center; flex: 1 1 140px; }
+    .member-shortcuts a { min-height: 0; }
+    .profile-grid { grid-template-columns: minmax(0, 1fr); }
+    .profile-summary h2 { font-size: 22px; }
+    .coupon-grid { grid-template-columns: minmax(0, 1fr); }
+    .coupon-card { padding: 18px; }
+    .coupon-card dl { grid-template-columns: 90px minmax(0, 1fr); }
+    .inbox-card { padding: 16px; }
+    .inbox-card button { width: 100%; }
+    .landing-coupon-card { flex-direction: column; }
+    .landing-coupon-card .coupon-action { width: 100%; }
+    .landing-coupon-card .coupon-action button { width: 100%; }
+    .landing-coupon-details { grid-template-columns: 88px minmax(0, 1fr); }
+    .campaign-period strong { overflow-wrap: anywhere; }
+}
+@media (max-width: 375px) {
+    .store-content { width: calc(100% - 24px); }
+    .store-header { padding: 12px; gap: 8px; }
+    .store-hero { padding: 28px 18px; }
+    .store-hero .hero-actions { gap: 8px; }
+    .store-hero .hero-actions a { padding: 10px 11px; font-size: 12px; }
+    .experience-shell { padding: 16px; }
+    .landing-coupon-card { padding: 14px; }
+}

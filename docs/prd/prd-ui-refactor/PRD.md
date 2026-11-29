@@ -382,5 +382,5 @@ API。
 
 - **Phase 1 — Portal Foundation / Routing / Auth / Shell: APPROVED.** User-tested and explicitly accepted.
 - **Phase 2 — Admin feature-level UX refactor: APPROVED (2026-11-29).** The user approved the baseline ZIP `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase2-approved.zip`. See `PHASE2_PLAN.md`, `PHASE2_TEST_CHECKLIST.md`, and `implementation/IMPLEMENTATION_REPORT.md` for approval and verification caveats.
-- **Phase 3 — Member Storefront UX refinement: PLANNING.** See `PHASE3_PLAN.md`; implementation is not yet authorized/started.
+- **Phase 3 — Member Storefront UX refinement: IMPLEMENTATION COMPLETE (candidate; manual QA/user acceptance pending).** See `PHASE3_PLAN.md`, `PHASE3_TEST_CHECKLIST.md`, and `PHASE3_IMPLEMENTATION_REPORT.md`. The user authorized implementation on 2026-11-29; this status is not user acceptance of the implementation.
 - Phase 2 approval does not add backend APIs, schema changes, fake metrics, public campaign discovery, profile mutation, message read/unread, coupon redemption, product catalog, cart, checkout, payment, or order functionality.

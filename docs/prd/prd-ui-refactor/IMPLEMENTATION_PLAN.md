@@ -1,6 +1,6 @@
 # Implementation Plan — UI Refactor
 
-**Status:** Phase 1 **APPROVED**; Phase 2 **APPROVED by user testing**; Phase 3 **PLANNING**. **Updated:** 2026-11-29
+**Status:** Phase 1 **APPROVED**; Phase 2 **APPROVED by user testing**; Phase 3 **IMPLEMENTATION COMPLETE (QA pending)**. **Updated:** 2026-11-29
 
 ## Phase 0 — Decisions / Baseline (complete)
 
@@ -34,9 +34,9 @@ Proposed scope and acceptance criteria: [`PHASE2_PLAN.md`](PHASE2_PLAN.md). Prop
 
 **Exit:** Phase 2 user acceptance recorded; remaining technical verification is tracked separately.
 
-## Phase 3 — Member Storefront UX refinement (PLANNING)
+## Phase 3 — Member Storefront UX refinement (IMPLEMENTATION COMPLETE; QA pending)
 
-Detailed scope, sequence, non-goals, and acceptance criteria are in [`PHASE3_PLAN.md`](PHASE3_PLAN.md). The phase targets the Member Home/Overview, Profile presentation, Inbox, Coupon Wallet, and public Campaign Landing Page UX. It is planning only; implementation is not authorized by this document. Preserve actual API limitations, personal-data minimization, claim idempotency, and event semantics.
+The user authorized implementation on 2026-11-29. Scope from [`PHASE3_PLAN.md`](PHASE3_PLAN.md) was implemented across Member Home/navigation, Profile, Inbox, Coupon Wallet, Campaign Landing Page, and cross-page responsive/accessibility polish. Candidate code and QA evidence are in `PHASE3_IMPLEMENTATION_REPORT.md` and `PHASE3_TEST_CHECKLIST.md`. Automated tests pass 43/43; npm dependency install timed out, Typecheck is blocked by missing packages, Build not run, and manual/browser/live API QA is pending. This is not yet Phase 3 user acceptance.
 
 ## Cross-phase verification gates
 

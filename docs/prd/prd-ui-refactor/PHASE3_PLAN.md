@@ -1,6 +1,8 @@
 # UI Refactor Phase 3 — Member Storefront UX Refinement
 
-**Status:** PLANNING — implementation not started / not yet authorized  
+**Status:** IMPLEMENTATION COMPLETE — manual QA and user acceptance pending
+**Implementation ZIP baseline:** `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase3-read-to-develop.zip`
+**Implementation completion:** 2026-11-29  
 **Planning date:** 2026-11-29  
 **Baseline:** Phase 2 user-approved ZIP `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase2-approved.zip`
 
@@ -120,11 +122,13 @@ These observations are a baseline, not a presumption that every behavior needs r
 | Coupon card implies redemption | Label as claimed coupon; state platform does not support redemption/checkout |
 | Responsive layout breaks | Test agreed viewport matrix; use contained overflow for long content |
 
-## 8. Decisions for approval before implementation
+## 8. Implementation decisions and status
 
-1. Confirm Phase 3 scope and order (recommended 3A→3F).
-2. Confirm whether profile fields birth date/age/gender should remain visible on Profile, be hidden, or be collapsed/secondary; recommendation: keep API-backed, Profile-only, secondary presentation until product policy is decided.
-3. Confirm that public campaign discovery and member profile editing remain out of scope.
-4. Confirm no API/backend changes are authorized in Phase 3.
+User approved the Phase 3 plan and strict document-based implementation on 2026-11-29.
 
-**Planning exit:** User confirms Phase 3 scope/priorities. This document alone does not authorize implementation.
+1. Scope/order: implemented in the planned order 3A→3F.
+2. Birth date/age/gender: retained API-backed on Profile only, placed in a collapsed secondary disclosure; not shown on Home.
+3. Public campaign discovery and profile editing: remain out of scope.
+4. Backend/API changes: none authorized or made.
+
+**Implementation exit:** Frontend changes and automated regression checks are complete in this candidate ZIP. Manual/live API QA and owner acceptance remain pending; completion of implementation is not Phase 3 approval.

@@ -115,6 +115,6 @@ auth/cookie/CSRF/refresh/idempotency/event contracts.
 
 **Overall acceptance: APPROVED by user.** Baseline: `ecommerce-marketing-platform-v0.1.0-prd-ui-refactor-phase2-approved.zip`. The user tested the changes and explicitly approved Phase 2. The automated suite rerun against the approved baseline passed **36/36**. Typecheck/build remain not verified in this environment. Individual checklist items/screenshots were not included; do not treat them as separate evidence-backed passes.
 
-## Phase 3 — Member Storefront UX Refinement (Planning)
+## Phase 3 — Member Storefront UX Refinement (Implementation Candidate)
 
-See `PHASE3_PLAN.md` and `PHASE3_TEST_CHECKLIST.md`. This is not yet an approved implementation scope.
+User authorized implementation of the planned scope on 2026-11-29. The implementation candidate is delivered, but manual QA and user acceptance remain pending. See `PHASE3_PLAN.md`, `PHASE3_TEST_CHECKLIST.md`, and `PHASE3_IMPLEMENTATION_REPORT.md`. Automated source regression tests pass 43/43; Typecheck is blocked by unavailable dependencies, Build not run, and live API/browser checks remain NOT TESTED.
