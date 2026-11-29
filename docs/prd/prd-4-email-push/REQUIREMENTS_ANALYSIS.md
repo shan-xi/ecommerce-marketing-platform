@@ -1,8 +1,8 @@
 # Requirements Analysis — Campaign Email Push
 
-**Status:** Proposed; decisions pending owner approval.
+**Status:** Owner-approved design baseline; feature not implemented.
 
-## 1. Existing Baseline (source-code and documentation inspection)
+## 1. Existing Baseline
 
 - Phase 7 configures one `campaign_messages` record per campaign with title/body.
 - Publishing resolves the effective audience and writes `campaign_audience_members` in the publication transaction.
@@ -10,73 +10,79 @@
 - The existing job and worker support restart recovery, persisted cursor progress, bounded retries, and manual retry of failed jobs.
 - Phase 8 provides the public campaign landing page used as the intended destination.
 - Member accounts store email in `users.email`; the member profile is linked through `members.user_id`.
-- `spring-boot-starter-mail` and `spring.mail.*` configuration already exist. `.env.example` documents Gmail SMTP settings used by the PRD-3 password-reset flow.
-- PRD-3 describes the current password-reset email adapter as optional when SMTP is incompletely configured. This is not yet a marketing-email subsystem.
+- `spring-boot-starter-mail` and `spring.mail.*` configuration exist for the PRD-3 password-reset flow. This is not a campaign marketing-email subsystem.
 
-## 2. Gap Analysis
+## 2. Approved Gap Resolution
 
-| Capability | Current baseline | PRD-4 proposal |
+| Capability | Current baseline | Approved PRD-4 design |
 |---|---|---|
 | In-app campaign message | Implemented | Preserve unchanged |
 | Audience snapshot | Implemented, immutable | Reuse as source population |
-| In-app delivery job | Implemented | Independent from email job |
-| Email campaign copy | Not implemented | Subject, preheader, headline/body, CTA |
-| Campaign link | Public campaign page exists | Generate from trusted public base URL |
-| Email job and recipient idempotency | Not implemented for campaign email | Durable independent job and unique recipient delivery |
-| Marketing consent / suppression | Not documented as implemented | Define preference/consent model before sending |
-| Unsubscribe | Not documented as implemented | Secure unsubscribe flow and suppression |
-| Email delivery status | Not implemented for campaign email | Separate aggregate and recipient-level state |
-| Retry and operations | In-app worker only | Email-specific bounded retry and safe manual retry |
-| SMTP configuration | Present for password reset | Reuse provider adapter only after volume/sender review |
+| In-app delivery job | Implemented | Independent from Email job |
+| Email campaign copy | Not implemented | Separate subject, preheader, headline, body, CTA |
+| Campaign link | Public campaign page exists | Backend-generated trusted public URL |
+| Email job/recipient idempotency | Not implemented | Durable independent job and unique campaign/member/channel delivery |
+| Marketing consent | Not implemented as a campaign-email preference | Explicit opt-in, default off, auditable history |
+| Unsubscribe | Not implemented for marketing email | Opaque token, visible preference link, one-click POST |
+| Email status | Not implemented | Aggregate-only Admin status; SMTP acceptance distinguished from delivery |
+| Retry/operations | In-app worker only | Independent Email worker, bounded retries, UNKNOWN reconciliation |
+| SMTP configuration | Present for password reset | Reuse provider infrastructure only without changing reset semantics |
 
-## 3. Core Design Constraints
+## 3. Core Approved Constraints
 
-1. **Do not couple the channels.** A single SMTP outage must not stop or roll back inbox creation.
-2. **Do not change audience semantics.** Delivery uses the existing publication-time snapshot; do not re-run segment rules.
-3. **Separate job lifecycle.** Email-specific rate limiting, retry, and provider failures should not mutate `campaign_delivery_jobs`.
-4. **Consent at send time.** Re-check current suppression immediately before sending to honor an unsubscribe submitted after campaign publication.
-5. **Exactly-once cannot be guaranteed by SMTP.** The platform can guarantee one logical recipient delivery record and avoid resending after a confirmed provider acceptance. A process crash after provider acceptance but before DB commit creates an ambiguous outcome; choose an explicit at-most-once/at-least-once reconciliation policy and document it.
-6. **Do not conflate accepted with delivered.** SMTP acceptance is the observable outcome unless a provider webhook is later implemented.
-7. **Trust campaign URLs.** Compose links from configured public origin and campaign ID/path; do not accept arbitrary Admin-supplied URLs.
-8. **Keep password reset isolated.** Marketing unsubscribe must not suppress password-reset messages.
+1. **Channel isolation:** SMTP failure cannot stop or roll back Inbox creation.
+2. **Audience consistency:** use the exact publication-time snapshot; do not re-run segment rules.
+3. **Separate lifecycle:** Email jobs, worker, retry, and provider errors do not mutate `campaign_delivery_jobs`.
+4. **Consent at send time:** default is not opted in; re-check current suppression immediately before provider submission.
+5. **Ambiguous SMTP outcome:** use `UNKNOWN`, no automatic resend, audited reconciliation; exactly-once delivery is not promised.
+6. **Acceptance semantics:** provider acceptance is not proof of inbox placement, delivery, or reading.
+7. **Trusted links:** build from `CAMPAIGN_PUBLIC_BASE_URL` and canonical campaign route.
+8. **Transactional isolation:** marketing preferences never suppress password-reset or other strictly transactional email.
+9. **Safe content:** multipart plain text + restricted HTML; English-only, no personalization or arbitrary template expressions in v1.
+10. **Deployment:** single backend instance in v1; multi-instance worker ownership deferred.
 
-## 4. Proposed Domain Concepts
+## 4. Approved Domain Concepts
 
-- `campaign_email_settings`: one optional DRAFT-only email content configuration per campaign.
-- `campaign_email_delivery_jobs`: independent campaign-level queue/progress record.
-- `campaign_email_deliveries`: one logical recipient outcome per campaign/member, with status, attempts, timestamps and sanitized error.
-- `member_marketing_preferences` or equivalent consent record: member/channel subscription state, source, timestamp and evidence.
-- An unsubscribe token store or signed opaque token mechanism with revocation/expiry policy.
+Names remain conceptual until schema design/implementation:
 
-Names are illustrative, not approved schema names. Final schema and whether a generic channel-preference model is warranted must be decided during technical design.
+- Campaign-specific DRAFT email settings.
+- Independent campaign Email delivery job.
+- One recipient delivery outcome per campaign/member/channel.
+- Member marketing-email consent/preference history.
+- Opaque unsubscribe token or equivalent secure revocable mechanism.
 
-## 5. Proposed State Model
+The technical design may choose concrete table and column names while preserving the approved semantics.
 
-Campaign-level job (candidate):
-`PENDING → PROCESSING → COMPLETED | PARTIALLY_FAILED | FAILED`
+## 5. Approved State Model
 
-Recipient-level delivery (candidate):
-`PENDING → PROCESSING → SENT | SKIPPED | FAILED`
+Recipient delivery:
 
-`SENT` means accepted by SMTP. `SKIPPED` includes opted-out, missing/invalid email, or other policy suppression with a reason code. `FAILED` is terminal after retry exhaustion or a permanent provider/content error.
+`PENDING → PROCESSING → ACCEPTED | SKIPPED | FAILED | UNKNOWN`
+
+- `ACCEPTED`: accepted by configured SMTP/provider; not a delivery/read receipt.
+- `SKIPPED`: suppressed or invalid destination with a reason.
+- `FAILED`: known permanent failure or exhausted known-safe retries.
+- `UNKNOWN`: provider may have accepted the message, but the platform cannot prove the outcome; no automatic retry.
+
+Campaign Email job:
+
+`PENDING → PROCESSING → COMPLETED | COMPLETED_WITH_ERRORS`
+
+A job completes only after all recipient rows are terminal. Any failed or unknown rows result in `COMPLETED_WITH_ERRORS`; skipped rows are terminal and separately counted.
 
 ## 6. Risks and Mitigations
 
-| Risk | Mitigation |
+| Risk | Approved mitigation |
 |---|---|
-| Sending to members without valid marketing permission | Block release until consent and default-state policy are approved |
-| Duplicate sends after timeout/crash | Persist recipient state and provider message ID when available; document ambiguous acceptance recovery |
-| SMTP throughput / provider throttling | Bounded batches, configurable rate limit, backoff, sender/provider limits |
-| Email outage delays inbox delivery | Separate jobs and worker execution paths |
-| Unsafe HTML or malicious links | Plain-text-first content or restricted sanitized markup; trusted generated campaign URL |
-| Unsubscribe race | Check suppression immediately before provider call; define serialization/guarantee boundary |
-| Existing Gmail test credentials unsuitable for production | Separate local testing from production provider/sender readiness; secrets managed outside repository |
-| Confusing delivery metrics | Label SMTP acceptance distinctly from inbox placement, open, or click |
+| Sending without permission | Affirmative opt-in only; default suppression; legal release gate |
+| Duplicate after timeout/crash | `UNKNOWN` state; no automatic resend; explicit reconciliation |
+| Provider throttling | Bounded batches, configurable rate limit, provider-specific capacity test |
+| Email outage delays Inbox | Separate job and worker |
+| Unsafe HTML/link | Restricted safe HTML, escaping, trusted campaign URL |
+| Unsubscribe scanner | GET is non-mutating; one-click unsubscribe uses POST |
+| Password reset regression | Separate marketing preference domain and tests |
+| Misleading metrics | Show Accepted by provider, never Delivered/Read |
 
-## 7. Recommended Release Gates
+## 7. Remaining Release Gates
 
-- Owner approval of scope, default enablement, email fields, and channel behavior.
-- Legal/compliance review of marketing consent, unsubscribe, sender identity, and retention for target markets.
-- Technical approval of schema, worker ownership, retry semantics and ambiguous SMTP outcomes.
-- SMTP sandbox/test account verification and production sender-domain readiness.
-- End-to-end tests for inbox/email isolation, suppression, idempotency, retries, unsubscribe, and restart recovery.
+See [Remaining Release Gates](OPEN_DESIGN_QUESTIONS.md). Product direction is closed; target-market legal review, sender identity, retention duration, production provider, numeric capacity target, and operational evidence must be completed before production sends.

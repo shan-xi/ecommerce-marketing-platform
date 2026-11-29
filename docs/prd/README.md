@@ -1,6 +1,6 @@
 # Product Requirements Initiatives
 
-The numbered folders show the project's product evolution in chronological order. Read them from **1 → 2 → 3 → 4** to understand how the platform grew from its initial campaign/coupon MVP into a redesigned user experience and then member lifecycle management.
+The numbered folders show the project's product evolution in chronological order. Read them from **1 → 2 → 3 → 4** to understand how the platform grew from its initial campaign/coupon MVP into a redesigned user experience, member lifecycle management, and the approved campaign email design.
 
 ## Initiative timeline
 
@@ -9,7 +9,7 @@ The numbered folders show the project's product evolution in chronological order
 | **1** | [PRD-1 — MVP](prd-1-mvp/README.md) | Establishes the campaign and coupon engagement platform: repository and database foundations, identity/security, audience, campaign/coupon lifecycle, member engagement, and analytics (Phases 0–10). | Owner-accepted; environment-dependent verification follow-ups remain documented. |
 | **2** | [PRD-2 — UI Refactor](prd-2-ui-refactor/README.md) | Evolves the SPA into distinct Admin Portal and Member Storefront experiences, with navigation, page-level UX, responsive storefront refinements, and member-facing coupon presentation. | Phases 1–3/3R user-approved; remaining technical/manual verification is tracked separately. |
 | **3** | [PRD-3 — Member Management](prd-3-memebr-management/README.md) | Adds self-service MEMBER registration, password recovery, and Admin member account management while preserving ADMIN provisioning and login behavior. | Owner-approved and implemented; runtime/acceptance verification follow-ups remain open. |
-| **4** | [PRD-4 — Campaign Email Push](prd-4-email-push/README.md) | Proposes an optional email channel alongside the existing campaign inbox message, with campaign-specific marketing copy, a public campaign link, consent controls, and independent delivery operations. | Proposed only; owner approval and consent/unsubscribe decisions are pending. Not implemented. |
+| **4** | [PRD-4 — Campaign Email Push](prd-4-email-push/README.md) | Adds an approved design for optional campaign-specific marketing email alongside Inbox delivery, with explicit opt-in, unsubscribe, and independent delivery operations. | Owner-approved design; not implemented. Production sending remains subject to legal/provider/operational release gates. |
 
 ## How to read the history
 

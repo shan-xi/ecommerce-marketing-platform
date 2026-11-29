@@ -1,14 +1,32 @@
 # PRD-4 — Campaign Email Push
 
-**Status:** PROPOSED — planning baseline only; not owner-approved and not implemented.  
-**Initiative type:** New outbound engagement channel  
-**Predecessor:** [PRD-1 — MVP](../prd-1-mvp/README.md), [PRD-2 — UI Refactor](../prd-2-ui-refactor/README.md), and [PRD-3 — Member Management](../prd-3-memebr-management/README.md).
+**Status:** OWNER-APPROVED DESIGN — implementation not started. This approval establishes the product and architecture decisions below; it does not authorize code changes in this documentation update.  
+**Version:** 1.0.0  
+**Initiative:** PRD-4 — Campaign Email Push  
+**Predecessors:** [PRD-1 — MVP](../prd-1-mvp/README.md), [PRD-2 — UI Refactor](../prd-2-ui-refactor/README.md), and [PRD-3 — Member Management](../prd-3-memebr-management/README.md).
 
 ## Purpose
 
-Extend the existing campaign publication flow so that a campaign can reach eligible members through both the existing in-app inbox and an optional marketing email. The email should contain campaign-specific marketing wording and a direct link to the public campaign landing page.
+Add an optional campaign marketing-email channel alongside the existing in-app campaign inbox delivery. When enabled for a campaign, eligible and explicitly opted-in members receive a campaign-specific marketing email containing a link to the public campaign landing page.
 
-This folder is a proposal. It does not change the current implementation, API contract, database schema, or operational behavior.
+PRD-4 is approved as a design baseline. The application behavior, API, database schema, workers, UI, and deployment configuration have **not** been changed. The feature remains unimplemented until a separate implementation task is approved and completed.
+
+## Approved product decisions
+
+- Email is optional per campaign and disabled by default.
+- Admin authors email-specific subject, preheader, headline, body, and CTA label; in-app copy is not silently reused.
+- First release has no member/campaign personalization placeholders and no test-email send action; Admin receives an in-app preview only.
+- Email uses the same immutable publication-time audience snapshot as Inbox delivery. Current consent is rechecked immediately before each send.
+- Only members with an affirmative, recorded marketing-email opt-in may receive campaign email. Existing members and newly registered members start unsubscribed unless they explicitly opt in.
+- Every marketing email includes an unsubscribe mechanism. One-click unsubscribe is supported through a deliberate POST action; ordinary link scanners must not unsubscribe a member merely by fetching a URL.
+- Email and Inbox use independent jobs/workers/status. Email failure never blocks Inbox delivery, publication, coupon claims, or password reset.
+- SMTP acceptance is reported as **Accepted by email provider**, not delivered or read. No open/click tracking or provider bounce/complaint webhooks in the first release.
+- Email is plain-text plus restricted, safely rendered HTML. Arbitrary HTML and general-purpose template expressions are prohibited.
+- Local Gmail SMTP is for development/testing only. Production requires an approved provider/sender configuration and legal/compliance readiness.
+- The first release assumes one backend instance, matching the current Phase 7 worker deployment constraint.
+- An SMTP outcome that is ambiguous after a timeout/crash is held for reconciliation and is not automatically resent; this favors avoiding duplicate marketing email over automatic recovery from possible loss.
+
+See [Approved Decisions](APPROVED_DECISIONS.md) for the complete decision register and [ADR-EMAIL-001](decisions/ADR-EMAIL-001-independent-email-delivery.md) for the architecture decision.
 
 ## Document map
 
@@ -16,13 +34,14 @@ This folder is a proposal. It does not change the current implementation, API co
 - [Requirements Analysis](REQUIREMENTS_ANALYSIS.md)
 - [Acceptance Criteria](ACCEPTANCE_CRITERIA.md)
 - [Implementation Plan](IMPLEMENTATION_PLAN.md)
-- [Technical Design Proposal](TECHNICAL_DESIGN.md)
-- [Open Design Questions](OPEN_DESIGN_QUESTIONS.md)
-- [ADR-EMAIL-001 — Independent email delivery channel](decisions/ADR-EMAIL-001-independent-email-delivery.md)
+- [Technical Design](TECHNICAL_DESIGN.md)
+- [Approved Decisions](APPROVED_DECISIONS.md)
+- [Remaining Release Gates](OPEN_DESIGN_QUESTIONS.md)
+- [ADR-EMAIL-001 — Independent email delivery](decisions/ADR-EMAIL-001-independent-email-delivery.md)
 
-## Current behavior and proposed evolution
+## Current behavior and approved evolution
 
-Today, successful campaign publication creates an immutable audience snapshot and a database-backed in-app delivery job. The existing worker creates member inbox records asynchronously. PRD-4 proposes a second, independently observable email-delivery channel that uses the same publication-time audience snapshot.
+Today, successful campaign publication creates an immutable audience snapshot and a database-backed in-app delivery job. The existing worker creates member inbox records asynchronously. The approved design adds a second, independently observable email-delivery channel using the same publication-time audience snapshot.
 
 ```text
 Campaign configured
@@ -42,8 +61,8 @@ Email delivery must not delay, block, or roll back successful in-app delivery.
 
 ## Important boundary
 
-The existing Gmail SMTP configuration was introduced for password-reset emails. PRD-4 proposes reusing the configured SMTP infrastructure/provider adapter where appropriate, but marketing email requires separate content, consent/preference, unsubscribe, delivery tracking, retry, and operational controls. Password-reset email behavior must remain unchanged.
+The existing Gmail SMTP configuration was introduced for password-reset emails. The implementation may reuse the configured SMTP infrastructure/provider adapter, but marketing email has separate content, consent/preferences, unsubscribe, delivery tracking, retry, and operational controls. Password-reset email behavior and eligibility must remain unchanged by marketing preferences.
 
-## Approval gate
+## Approval and implementation boundary
 
-Before implementation, the owner must resolve the questions in [Open Design Questions](OPEN_DESIGN_QUESTIONS.md), especially marketing-email consent/unsubscribe policy, whether email is enabled per campaign or globally, and the exact campaign email content fields. Until then, treat this initiative as a proposal only.
+The owner has approved the proposed product and architecture decisions. The following remain mandatory before production marketing sends: jurisdiction-specific legal/compliance review; approved sender identity/contact details; retention schedule; production email provider and sending limits; and operational capacity/load validation. Those release gates do not reverse the design approval, but they must be satisfied before production enablement.

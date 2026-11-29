@@ -1,77 +1,71 @@
 # Implementation Plan — Campaign Email Push
 
-**Status:** Proposed sequence; implementation not authorized until PRD-4 decisions are approved.
+**Status:** Owner-approved plan; implementation has not started.  
+**Scope:** Delivery sequence for a future, separately authorized implementation task.
 
-## Phase 0 — Resolve Product and Compliance Decisions
+## Phase 0 — Pre-implementation readiness
 
-1. Decide per-campaign vs global email enablement and default state.
-2. Approve email content fields, defaults, placeholders, preview behavior and content restrictions.
-3. Approve marketing consent model, default state for existing members, unsubscribe behavior, and target-market compliance review.
-4. Decide whether campaign email is sent to the complete Phase 7 snapshot with send-time suppression, or a separate eligibility snapshot.
-5. Approve sender identity, provider, rate limits, expected volume, retention, and SMTP ambiguity policy.
+- Complete target-market legal/compliance review.
+- Approve sender identity, contact/footer details, and retention schedule.
+- Select production provider and verify sender domain, quotas, and rate limits.
+- Define audience/throughput target and test environment.
+- Confirm current Phase 7 single-backend-instance deployment constraint.
 
-**Exit:** PRD and ADR approved; no unresolved blocker for consent/unsubscribe or recipient eligibility.
+**Exit criteria:** All production-readiness decisions are documented. Local-only implementation may proceed earlier with test recipients and explicit test opt-in fixtures, but production sending remains disabled.
 
-## Phase 1 — Data Model and API
+## Phase 1 — Consent and member preferences
 
-1. Add a new Flyway migration; never edit V1–V4 migrations already applied.
-2. Add campaign email settings with DRAFT-only mutation rules.
-3. Add member marketing preference/consent and unsubscribe persistence.
-4. Add independent campaign email job and recipient delivery records with unique campaign/member constraints.
-5. Add Admin APIs for settings, preview data, aggregate status and safe retry.
-6. Add public unsubscribe endpoint with opaque token protection and rate limiting.
-7. Update OpenAPI, API specification, database design, ERD and security design after approval.
+- Add marketing-email preference/consent history with explicit opt-in and withdrawal evidence.
+- Existing members and new registrations default to not opted in.
+- Add member-facing preference controls; registration remains independent of opt-in.
+- Implement opaque unsubscribe tokens, preference page, and one-click POST endpoint/headers.
+- Ensure password-reset and transactional email remain independent.
 
-**Exit:** migration, repository, service and API integration tests pass.
+**Exit criteria:** Consent audit, default suppression, opt-in, withdrawal, unsubscribe, replay/scanner safety, and transactional-email isolation tests pass.
 
-## Phase 2 — Admin Campaign Workspace
+## Phase 2 — Campaign email authoring
 
-1. Add email-channel enablement and content editor to DRAFT campaign workspace.
-2. Add email preview and generated campaign URL.
-3. Validate required fields and content limits.
-4. Show email status separately after publication.
-5. Add safe retry interaction for eligible failures.
+- Add DRAFT-only email enablement (default off).
+- Add separately authored subject, preheader, headline, body, and CTA label.
+- Validate lengths and restricted-safe content; no personalization placeholders.
+- Generate campaign link from trusted `CAMPAIGN_PUBLIC_BASE_URL`.
+- Add in-app preview only; no test-send action in v1.
 
-**Exit:** frontend tests cover validation, preview, status, retry and responsive behavior.
+**Exit criteria:** Admin can save, edit, validate, and preview email settings without changing existing Inbox content or sending mail.
 
-## Phase 3 — Asynchronous Email Delivery
+## Phase 3 — Durable email delivery
 
-1. Implement email job creation in the publication transaction.
-2. Implement independent worker/transaction boundary and bounded batches.
-3. Resolve recipients from the immutable audience snapshot and current suppression state.
-4. Send multipart plain-text/HTML email through a provider adapter using configured SMTP.
-5. Persist recipient state, sanitized errors, attempt counts and provider message ID where available.
-6. Implement retry/backoff, restart recovery and manual retry.
-7. Ensure inbox delivery and email delivery cannot block one another.
+- Add independent campaign Email job and recipient-delivery persistence.
+- Create Email job in the publication transaction only when enabled; reuse the immutable audience snapshot.
+- Add independent single-instance worker, bounded batches, configurable rate limit, idempotency, and restart recovery.
+- Re-check consent immediately before provider submission.
+- Implement five-attempt default backoff for known transient failures and `UNKNOWN` reconciliation for ambiguous provider outcomes.
+- Reuse provider adapter infrastructure without changing password-reset semantics.
 
-**Exit:** integration tests cover success, transient/permanent failures, provider timeout ambiguity, restart, duplicates and cross-channel isolation.
+**Exit criteria:** Publish transaction, disabled-channel behavior, isolation, retry, idempotency, restart recovery, skip reasons, and ambiguous outcome tests pass.
 
-## Phase 4 — Consent, Unsubscribe and Operational Readiness
+## Phase 4 — Admin operations and observability
 
-1. Implement approved consent capture/update workflow.
-2. Implement unsubscribe link and confirmation experience.
-3. Verify suppression immediately before send.
-4. Add structured metrics, logs and operational runbook.
-5. Verify sender authentication/domain setup and provider sending limits in a non-production environment.
-6. Complete legal/compliance and security review.
+- Display aggregate Email delivery status separately from Inbox status.
+- Include audience/eligible/skipped/accepted/pending/failed/unknown counts and sanitized errors.
+- Support retry only for known-not-accepted retryable failures; require explicit reconciliation for `UNKNOWN`.
+- Add queue, age, accepted, skipped, retry, unknown, failure, and worker-health metrics.
 
-**Exit:** all acceptance criteria pass; production readiness explicitly approved.
+**Exit criteria:** Admin authorization/CSRF, aggregate privacy, manual retry audit, and operational alert tests pass.
 
-## Phase 5 — End-to-End Acceptance
+## Phase 5 — End-to-end and production readiness
 
-- Test campaign with email disabled: inbox only.
-- Test campaign with email enabled and eligible recipients: inbox plus email.
-- Test opted-out, missing-email and invalid-email cases.
-- Test partial SMTP outage while inbox delivery succeeds.
-- Test retries and process restart without duplicate sends.
-- Test unsubscribe followed by a later campaign.
-- Verify campaign URL and content in desktop/mobile email clients.
-- Confirm password-reset email remains unaffected.
+- Test desktop/mobile multipart rendering, campaign destination, unsubscribe, suppression races, provider failures, and cross-channel isolation.
+- Run security checks for HTML injection, token leakage/replay, Host-header poisoning, log redaction, and authorization.
+- Complete provider capacity/load test against the approved numeric target.
+- Verify production sender configuration and legal/compliance release evidence.
 
-## Delivery Rules
+**Exit criteria:** All [acceptance criteria](ACCEPTANCE_CRITERIA.md) pass and every production release gate in [Remaining Release Gates](OPEN_DESIGN_QUESTIONS.md) is closed.
 
-- Keep existing Phase 7 in-app job schema and behavior intact unless a separately approved migration explicitly extends it.
-- Do not send SMTP synchronously from Publish.
-- Do not use the in-app message body as email copy without an explicit approved mapping.
-- Do not introduce open/click tracking as an implicit side effect.
-- Keep one-backend-instance Phase 7 constraint in force until the email worker ownership model is separately designed for horizontal scale.
+## Implementation guardrails
+
+- Do not change the existing Inbox job/state machine unless a separately reviewed compatibility requirement demands it.
+- Do not call SMTP inside the Publish HTTP request or database transaction.
+- Do not automatically resend `ACCEPTED` or `UNKNOWN` records.
+- Do not enable production marketing sends without affirmative consent and completed release gates.
+- Keep the first release single-backend-instance; multi-instance worker coordination is out of scope.

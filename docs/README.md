@@ -40,12 +40,16 @@ follow-ups remain explicitly open/unverified; see [MVP development records](prd/
 Phase
 10 reports.
 
-## Proposed initiative note\n\n[PRD-4 — Campaign Email Push](prd/prd-4-email-push/README.md) is a planning proposal only. It does not describe current implemented behavior; shared API, database, architecture, and security specifications remain unchanged until the feature is approved, implemented, and accepted.\n\n## New initiative structure
+## PRD-4 approval boundary
+
+[PRD-4 — Campaign Email Push](prd/prd-4-email-push/README.md) has an owner-approved product and architecture design, but it is **not implemented**. It does not describe current runtime behavior; shared API, database, architecture, and security specifications remain unchanged until implementation is separately completed and accepted. Production marketing sends also require the release gates documented in PRD-4.
+
+## New initiative structure
 
 Create the next numbered folder (`prd-5-<initiative-name>`, then `prd-6-<initiative-name>`, etc.) for each substantial feature or product change. Use the templates in
 `templates/` and scale the document set to the initiative's complexity. At minimum, retain the requirement, scope, key
 decisions, implementation boundary, and acceptance evidence.
 
 Do not move or rewrite current technical specifications merely to create historical copies. The MVP baseline snapshots
-under `prd/prd-1-mvp/`, `prd/prd-2-ui-refactor/`, and `prd/prd-3-memebr-management/`, and `prd/prd-4-email-push/` preserve initiative context; the shared specifications remain the source of truth for the current
+under `prd/prd-1-mvp/`, `prd/prd-2-ui-refactor/`, `prd/prd-3-memebr-management/`, and `prd/prd-4-email-push/` preserve initiative context; the shared specifications remain the source of truth for the current
 system.
