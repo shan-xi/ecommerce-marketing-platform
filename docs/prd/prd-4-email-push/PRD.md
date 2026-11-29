@@ -1,6 +1,6 @@
 # Product Requirements Document — Campaign Email Push
 
-**Status:** OWNER-APPROVED REQUIREMENTS — implementation evidence is tracked in IMPLEMENTATION_REPORT.md.  
+**Status:** IMPLEMENTED — OWNER-APPROVED; Email Push tests passed. Production release gates remain open.  
 **Version:** 1.0.0  
 **Initiative:** PRD-4 — Campaign Email Push  
 **Predecessors:** PRD-1 MVP, PRD-2 UI Refactor, PRD-3 Member Management.

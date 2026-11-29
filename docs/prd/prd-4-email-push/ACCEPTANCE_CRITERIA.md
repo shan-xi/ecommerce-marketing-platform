@@ -1,6 +1,6 @@
 # Acceptance Criteria — Campaign Email Push
 
-**Status:** Approved acceptance baseline. Checkboxes remain unchecked until the corresponding automated and end-to-end evidence has been executed; see IMPLEMENTATION_REPORT.md for the verified scope and remaining release gates.
+**Status:** Owner-approved implementation accepted after Email Push testing. The frontend regression suite passed 62/62 tests. These results do not constitute full backend/provider end-to-end or production-readiness evidence; see IMPLEMENTATION_REPORT.md. Criteria are not individually checked off without mapped evidence.
 
 ## A. Campaign authoring
 

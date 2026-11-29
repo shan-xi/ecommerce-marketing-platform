@@ -1,7 +1,8 @@
 # PRD-4 Campaign Email Push — Implementation Report
 
 **Baseline:** `PRD.md`, `IMPLEMENTATION_PLAN.md`, `TECHNICAL_DESIGN.md`, `ACCEPTANCE_CRITERIA.md`, and `ADR-EMAIL-001` in this directory.  
-**Implementation status:** Code and UI implementation added to the supplied `ready-to-dev` project baseline.  
+**Implementation status:** Implemented and owner-approved following Email Push testing.  
+**Acceptance status:** Frontend Node test suite verified in this review: **PASS — 62/62 tests** (`npm test`).  
 **Production status:** Marketing sending remains disabled by default and production release gates remain open.
 
 ## Implemented
@@ -85,3 +86,11 @@ For non-local environments, the worker also requires the explicit `CAMPAIGN_EMAI
 - Current affirmative marketing consent remains mandatory. A valid email address alone does not override missing/withdrawn consent or unsubscribe.
 - The Admin Email Delivery status response now extends the originally approved aggregate-only view with per-recipient results containing masked email addresses, status, skip reason, and sanitized provider error where applicable. This is an intentional Admin diagnostic enhancement for the requested skip transparency.
 - The UI explains why each recipient was skipped or failed, rather than showing only an aggregate skipped/failed count.
+
+
+## Owner acceptance update
+
+- Owner confirmed Email Push testing passed and approved the implementation changes.
+- Documentation status updated to record implementation acceptance.
+- Verified during this documentation update: `npm test` in `frontend/` — **62 passed, 0 failed**.
+- This frontend test result does not replace backend compilation/integration, SMTP-provider E2E, security, load, legal/compliance, or production configuration evidence. Those remain as listed above and in `OPEN_DESIGN_QUESTIONS.md`.

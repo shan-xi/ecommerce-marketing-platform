@@ -40,9 +40,9 @@ follow-ups remain explicitly open/unverified; see [MVP development records](prd/
 Phase
 10 reports.
 
-## PRD-4 approval boundary
+## PRD-4 implementation and approval boundary
 
-[PRD-4 — Campaign Email Push](prd/prd-4-email-push/README.md) has an owner-approved product and architecture design, but it is **not implemented**. It does not describe current runtime behavior; shared API, database, architecture, and security specifications remain unchanged until implementation is separately completed and accepted. Production marketing sends also require the release gates documented in PRD-4.
+[PRD-4 — Campaign Email Push](prd/prd-4-email-push/README.md) is implemented and owner-approved; Email Push tests passed. Implementation details and verification limitations are recorded in its implementation report. Production marketing sending remains disabled pending legal/compliance, provider, sender, retention, capacity, and operational release gates. Update shared API, database, architecture, and security specifications only when accepted implementation changes warrant it.
 
 ## New initiative structure
 

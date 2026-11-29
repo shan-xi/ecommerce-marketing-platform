@@ -1,6 +1,6 @@
 # PRD-4 — Campaign Email Push
 
-**Status:** OWNER-APPROVED DESIGN — implementation not started. This approval establishes the product and architecture decisions below; it does not authorize code changes in this documentation update.  
+**Status:** IMPLEMENTED — OWNER-APPROVED. Email Push tests passed and implementation changes are accepted. Production marketing sends remain disabled pending release gates.  
 **Version:** 1.0.0  
 **Initiative:** PRD-4 — Campaign Email Push  
 **Predecessors:** [PRD-1 — MVP](../prd-1-mvp/README.md), [PRD-2 — UI Refactor](../prd-2-ui-refactor/README.md), and [PRD-3 — Member Management](../prd-3-memebr-management/README.md).
@@ -9,7 +9,7 @@
 
 Add an optional campaign marketing-email channel alongside the existing in-app campaign inbox delivery. When enabled for a campaign, eligible and explicitly opted-in members receive a campaign-specific marketing email containing a link to the public campaign landing page.
 
-PRD-4 is approved as a design baseline. The product design and implementation plan remain the approved baseline. Code implementation is tracked separately in [Implementation Report](IMPLEMENTATION_REPORT.md); production sending remains blocked by the release gates below.
+PRD-4 design and implementation are owner-approved. The implementation and test evidence are recorded in [Implementation Report](IMPLEMENTATION_REPORT.md). Production sending remains blocked by the release gates below.
 
 ## Approved product decisions
 
@@ -67,4 +67,4 @@ The existing Gmail SMTP configuration was introduced for password-reset emails. 
 
 ## Approval and implementation boundary
 
-The owner has approved the proposed product and architecture decisions. The implementation report records code changes and verification limits. The following remain mandatory before production marketing sends: jurisdiction-specific legal/compliance review; approved sender identity/contact details; retention schedule; production email provider and sending limits; and operational capacity/load validation. Those release gates do not reverse the design approval, but they must be satisfied before production enablement.
+The owner has approved the product design and implemented changes after Email Push testing passed. The implementation report records code changes and verification evidence/limits. The following remain mandatory before production marketing sends: jurisdiction-specific legal/compliance review; approved sender identity/contact details; retention schedule; production email provider and sending limits; and operational capacity/load validation. Those release gates do not reverse the design approval, but they must be satisfied before production enablement.
