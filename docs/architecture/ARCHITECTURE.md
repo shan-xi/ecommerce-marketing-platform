@@ -1,11 +1,8 @@
 # System Architecture
 
-**Status:** Current architecture — application baseline plus PRD-6 integrated local Docker runtime  
-**Applies to:** MVP described in `../prd/prd-1-mvp/PRD.md` and owner-approved Member Registration & Management described in `../prd/prd-3-memebr-management/PRD.md`  
-**Implementation:** Phases 1–9 business capabilities are represented in the delivered source tree and have
-corresponding owner-accepted phase records; Phase 10 hardening is owner-accepted (2026-11-28). The Phase 10
-acceptance record still lists environment-dependent verification as open because Maven/PostgreSQL/frontend
-verification could not run in that implementation environment.
+**Status:** Current architecture — implemented application capabilities and PRD-6 integrated local Docker runtime  
+**Applies to:** PRD-1 through PRD-6, including member management, optional campaign email, security/reliability refinements, and the integrated local runtime.  
+**Verification note:** PRD-6 is owner-approved and accepted. PRD-5 implementation is present in the source tree, but its backend verification remains pending in the initiative implementation report. Earlier MVP and member-management environment-dependent follow-ups remain documented in their historical acceptance records.
 
 ## 1. Goals
 
@@ -14,7 +11,7 @@ verification could not run in that implementation environment.
 - Provide explicit boundaries between Admin and Member capabilities.
 - Protect coupon inventory and claim uniqueness under concurrent requests.
 - Make message delivery and event ingestion retryable and idempotent.
-- Leave extension seams for future channels without implementing a generic plugin framework.
+- Support distinct in-app and optional campaign-email delivery channels without introducing a generic plugin framework.
 
 ## 2. Architecture decisions
 
@@ -26,6 +23,7 @@ verification could not run in that implementation environment.
 | Database           | PostgreSQL                                                      | Transactions, unique constraints, conditional updates, JSONB rules, and relational reporting            |
 | Authentication     | Spring Security + JWT access/refresh tokens in HttpOnly cookies | Browser-oriented authentication with refresh/revocation support                                         |
 | Message delivery   | Database-backed asynchronous worker/outbox pattern              | Retryable delivery without requiring Kafka for the MVP                                                  |
+| Campaign email     | Independent database-backed delivery and consent lifecycle      | Email delivery must not block or change Inbox delivery; sending remains opt-in and release-gated          |
 | Event ingestion    | REST endpoint + PostgreSQL persistence                          | Sufficient for MVP volume; idempotency enforced in DB                                                   |
 | Deployment         | Nginx-served React SPA + one Spring Boot Backend + PostgreSQL in Docker Compose; Vite remains available for development | One-origin integrated local runtime without changing the modular-monolith or single-Backend model |
 
@@ -49,6 +47,7 @@ flowchart TB
     Messaging[Messaging]
     Coupon[Coupon]
     Engagement[Engagement]
+    Email[Campaign Email]
     Analytics[Analytics]
   end
   API --> Identity
@@ -58,6 +57,7 @@ flowchart TB
   API --> Messaging
   API --> Coupon
   API --> Engagement
+  API --> Email
   API --> Analytics
   Identity --> DB[(PostgreSQL)]
   Campaign --> DB
@@ -65,13 +65,16 @@ flowchart TB
   Messaging --> DB
   Coupon --> DB
   Engagement --> DB
+  Email --> DB
   Analytics --> DB
-  Worker[Delivery worker] --> DB
+  Worker[Database-backed workers] --> DB
   Worker -->|creates inbox rows in batches| Messaging
+  Worker -->|processes independent email jobs| Email
 ```
 
 The diagram above is logical, not a deployment topology. Modules share one application process and one PostgreSQL database,
-but must not bypass one another's public application interfaces to manipulate another module's tables.
+but must not bypass one another's public application interfaces to manipulate another module's tables. Campaign email has
+its own consent, unsubscribe, delivery, and provider-outcome lifecycle; it is independent of the member Inbox channel.
 
 ### 3.1 Integrated local Docker runtime
 
@@ -133,11 +136,11 @@ separate snapshot job/state machine is a future scale-driven option, not part of
 ### 4.2 Member registration, password reset, and account status
 
 1. A guest submits registration with display name, email, and password. The backend trims/lowercases email, validates the password, and transactionally creates an ACTIVE `MEMBER` identity plus a `STANDARD` profile; the client cannot choose role/status/IDs.
-2. Password-reset requests always return the same generic response. For an eligible ACTIVE MEMBER with SMTP configured, the backend stores only a SHA-256 hash of a random one-time token and sends a link based on `APP_PUBLIC_BASE_URL`.
+2. Password-reset requests always return the same generic response. For an eligible ACTIVE MEMBER, the backend stores a hashed one-time token and enqueues a durable password-reset email job; the token payload is encrypted for asynchronous delivery and cleared on terminal job status. SMTP configuration is required for actual email delivery.
 3. Reset confirmation validates the token hash and expiry, updates the password, consumes/revokes reset tokens, increments `token_version`, and revokes refresh sessions.
 4. Admin member-management APIs list/search/filter/detail only MEMBER accounts. Disabling increments `token_version` and revokes refresh sessions; access-token checks reject disabled or stale-version tokens. Re-enabling does not restore old sessions.
 
-The current throttles are process-local. A shared rate-limit store is required before horizontally scaling this capability.
+PRD-5 adds database-backed fixed-window rate limits for login, registration, and password-reset endpoints. Rate-limit storage failure is fail-closed; forwarded client IP information is trusted only from configured proxy ranges. PRD-5 backend verification remains pending, as recorded in its implementation report.
 
 ### 4.3 Coupon claim
 
@@ -162,6 +165,16 @@ The current throttles are process-local. A shared rate-limit store is required b
    server-generated per authenticated claim request; successful audit is in the claim transaction and failed audit is
    written after rollback in a separate short transaction.
 4. Analytics reads persisted events and business claim records.
+
+### 4.5 Campaign marketing email
+
+1. Admin configures campaign-specific email content and explicitly enables the optional channel for a campaign.
+2. Publication creates an independent email-delivery job alongside the in-app delivery job, using the same persisted publication-time audience snapshot.
+3. Before each provider submission, the email workflow checks the member's current affirmative marketing consent. Unsubscribed or otherwise ineligible members are skipped.
+4. Email delivery records its own progress and provider outcomes. Inbox delivery continues independently; email failure does not roll back publication, Inbox delivery, or coupon claims.
+5. Provider acceptance is reported as acceptance by the provider, not proof of inbox delivery or that the member opened the message. Ambiguous provider outcomes require the documented reconciliation path rather than blind automatic resend.
+
+Campaign email sending is disabled by default. Production sending remains subject to the legal, sender, retention, provider, capacity, and operational release gates documented in PRD-4.
 
 ## 5. Backend layering
 

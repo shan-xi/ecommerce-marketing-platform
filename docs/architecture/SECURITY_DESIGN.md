@@ -1,6 +1,6 @@
 # Security Design
 
-**Status:** Current security contract — owner-approved v1.5.0 baseline plus Member Registration & Management
+**Status:** Current security contract — implemented authentication/member controls plus PRD-5 rate-limit and password-reset refinements. PRD-5 backend verification remains pending; see its [implementation report](../prd/prd-5-security-reliability-refinement/IMPLEMENTATION_REPORT.md).
 
 ## 1. Security objectives
 

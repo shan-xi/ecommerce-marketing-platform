@@ -1,6 +1,6 @@
 # Backend Module Design
 
-**Status:** Current module design — owner-approved v1.5.0 baseline plus Member Registration & Management
+**Status:** Current module design — implemented campaign, member, engagement, analytics, and optional campaign-email capabilities
 
 ## 1. Module map
 
@@ -13,6 +13,7 @@
 | `message`    | One campaign message, member inbox, delivery jobs and retry state         | Configure campaign message, list inbox, inspect delivery, initiate delivery, retry a failed job | Campaign audience rule evaluation            |
 | `coupon`     | Campaign coupon configuration, inventory, claims                          | Add/update coupons, claim coupon, list member claims                                            | Analytics event counts as ownership truth    |
 | `engagement` | Client event validation/deduplication and server-side claim audit records | Record impression/click/page-view events and claim-attempt audit                                | Coupon claim transaction and claim ownership |
+| `email`      | Campaign marketing-email preferences, consent/unsubscribe, delivery jobs and provider outcomes | Configure campaign email, manage member preferences, enqueue/process deliveries, inspect email status | In-app Inbox delivery and password-reset identity lifecycle |
 | `analytics`  | Read models and metric aggregation                                        | Campaign and coupon reports                                                                     | Write-side ownership of campaign/claim data  |
 
 ## 2. Dependency rules
@@ -83,6 +84,16 @@
 - `RecordClaimAttemptAudit` (invoked by coupon claim orchestration; server-side only)
 - `GetCampaignAnalytics` (returns campaign summary and its coupon-level summaries in one bounded read model)
 
+### Campaign email
+
+- Configure campaign-specific email content and channel enablement.
+- Manage member marketing-email preference and unsubscribe.
+- Create and process independent campaign-email delivery jobs.
+- Re-check consent before provider submission and record provider outcomes separately from Inbox delivery.
+- Expose aggregate delivery status to Admin; provider acceptance is not represented as delivery or read confirmation.
+
+Password-reset email remains part of the identity/member recovery workflow and is separate from campaign marketing-email consent and delivery.
+
 ## 4. Publication orchestration
 
 `PublishCampaign` is an application use case coordinating campaign, audience, and messaging capabilities. It should not
@@ -131,6 +142,9 @@ serializing pause against in-flight claims. Lock order is campaign row before co
 - Engagement exposes validated event records and a `ClaimAttemptAuditPort`; analytics reads event records through query
   ports. Coupon owns the claim transaction and invokes the audit port in the same transaction for a successful claim;
   after a failed claim rolls back, it invokes the audit port in a separate short transaction.
+- Email delivery uses the campaign's persisted publication-time audience snapshot, but owns its consent checks,
+  unsubscribe handling, delivery records, and provider outcome lifecycle independently of the Inbox channel.
+- Password-reset email jobs are separate from campaign marketing-email jobs and do not depend on marketing consent.
 
 ## 7. Suggested package layout
 
@@ -150,6 +164,8 @@ com.example.marketingplatform/
     application/ infrastructure/ presentation/
   engagement/
     application/ presentation/
+  email/
+    application/ infrastructure/ presentation/
   analytics/
     application/ infrastructure/ presentation/
   config/

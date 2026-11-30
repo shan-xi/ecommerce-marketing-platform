@@ -41,9 +41,9 @@ See [Approved Decisions](APPROVED_DECISIONS.md) for the complete decision regist
 - [Remaining Release Gates](OPEN_DESIGN_QUESTIONS.md)
 - [ADR-EMAIL-001 — Independent email delivery](decisions/ADR-EMAIL-001-independent-email-delivery.md)
 
-## Current behavior and approved evolution
+## Implemented behavior
 
-Today, successful campaign publication creates an immutable audience snapshot and a database-backed in-app delivery job. The existing worker creates member inbox records asynchronously. The approved design adds a second, independently observable email-delivery channel using the same publication-time audience snapshot.
+Successful campaign publication creates an immutable audience snapshot and an independent database-backed delivery job for each enabled channel. The in-app worker creates member inbox records asynchronously. When campaign email is enabled, the email worker uses the same publication-time audience snapshot while applying its own current-consent check, unsubscribe rules, delivery records, and provider outcome handling.
 
 ```text
 Campaign configured
