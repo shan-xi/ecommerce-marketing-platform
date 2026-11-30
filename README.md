@@ -48,8 +48,8 @@ The project is documented as a sequence of product initiatives. Each PRD folder 
 | [PRD-2 — UI Refactor](docs/prd/prd-2-ui-refactor/README.md) | Evolved the single-page application into distinct Admin Portal and Member Storefront experiences, with navigation and usability refinements. |
 | [PRD-3 — Member Management](docs/prd/prd-3-memebr-management/README.md) | Added member self-registration, password recovery, profile capabilities, and Admin member management. |
 | [PRD-4 — Campaign Email Push](docs/prd/prd-4-email-push/README.md) | Added an optional campaign marketing-email channel alongside Inbox delivery, with consent, unsubscribe, independent delivery operations, and status reporting. Production sending remains gated. |
-| [PRD-5 — Security & Reliability Refinement](docs/prd/prd-5-security-reliability-refinement/README.md) | Added focused protections and reliability work, including database-backed rate limiting, asynchronous password-reset email delivery, and campaign-email consent/send coordination. Automated test gate passed on 2026-11-30 (5 PASS, 0 FAIL, 0 BLOCKED, 1 optional Live API SKIP). |
-| [PRD-6 — Project Refactoring](docs/prd/prd-6-project-refactor/README.md) | Consolidated the local runtime into Docker Compose with Nginx routing, preserved the Vite hot-reload workflow, improved project documentation, and added isolated Docker runtime smoke automation. Owner-approved and accepted. |
+| [PRD-5 — Security & Reliability Refinement](docs/prd/prd-5-security-reliability-refinement/README.md) | Added focused protections and reliability work, including database-backed rate limiting, asynchronous password-reset email delivery, and campaign-email consent/send coordination. |
+| [PRD-6 — Project Refactoring](docs/prd/prd-6-project-refactor/README.md) | Consolidated the local runtime into Docker Compose with Nginx routing, preserved the Vite hot-reload workflow, improved project documentation, and added isolated Docker runtime smoke automation. |
 
 For the full history and status, see the [PRD index](docs/prd/README.md) and [Product Roadmap](docs/product/PRODUCT_ROADMAP.md).
 
@@ -304,7 +304,6 @@ Test orchestration writes its summary and individual logs under `test-results/au
 - The Docker runtime smoke suite exercises HTTP behavior through Nginx, but it is not a browser E2E suite.
 - PRD-4's recorded verification includes 62/62 frontend Node tests, but its backend integration tests, SMTP/provider end-to-end checks, and production release gates are not recorded as completed in the implementation report.
 - SMTP/provider delivery, responsive visual QA, keyboard/accessibility review, and production readiness require separate manual or environment-specific verification.
-- PRD-5 automated test gate passed on 2026-11-30: frontend Node tests, frontend typecheck/build, focused backend tests, backend Maven `clean verify`, and security log scan all passed. Optional Live API suites were skipped; live SMTP-provider deliverability and production readiness are not implied.
 - Production campaign email remains gated and disabled by default.
 
 See the [Automation Test Strategy](docs/testing/AUTOMATION_TEST_STRATEGY.md) for the full coverage matrix and limitations.
