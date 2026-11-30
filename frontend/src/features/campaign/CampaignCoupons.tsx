@@ -106,7 +106,7 @@ export function CampaignCoupons({campaignId, editable}: { campaignId: string; ed
 
     return <section className="audience-shell" style={{marginTop: 20}}>
         <div className="audience-heading">
-            <div><p className="eyebrow">PHASE 6 · COUPON CONFIGURATION</p><h2>Campaign Coupons</h2><p
+            <div><h2>Campaign Coupons</h2><p
                 className="status-detail">Manage coupons, discounts, quantities, and validity periods for this campaign.</p></div>
             {editable && <button type="button" onClick={clear}>Add Coupon</button>}</div>
         {error && <p className="error-message" role="alert">{error}</p>}{notice &&

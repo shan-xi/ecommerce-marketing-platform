@@ -1,6 +1,6 @@
 # Product Requirements Document — Project Refactoring
 
-**Status:** PROPOSED — pending owner approval  
+**Status:** OWNER-AUTHORIZED — implementation delivered; runtime acceptance verification pending  
 **Version:** 0.1.0  
 **Owner:** Product Owner  
 **Baseline:** `ecommerce-marketing-platform-v0.1.0-project-refactor.zip`

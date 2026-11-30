@@ -1,16 +1,16 @@
 # Implementation Plan — Project Refactoring
 
-**Status:** Proposed; implementation starts only after owner approval.
+**Status:** Owner-authorized; implementation delivered; verification evidence recorded in `IMPLEMENTATION_REPORT.md`.
 
 ## Objective
 Deliver an integrated Docker runtime, remove obsolete phase labels from the product UI, and align project documentation and automated checks.
 
 ## Prerequisites
-- Owner approval of this PRD and acceptance criteria.
-- Confirm host app port (proposed 8088).
-- Docker Engine and Docker Compose available for implementation verification.
-- Inspect actual backend Java/runtime version, profiles, health endpoints, cookie/CSRF settings, and migration startup behavior before finalizing image/config.
-- Review and preserve existing named PostgreSQL volume.
+- Owner authorization: satisfied by the explicit implementation request.
+- Host app port: selected as 8088, configurable through `APP_PORT`.
+- Docker Engine and Docker Compose are required for runtime verification; unavailable in the implementation environment.
+- Backend Java/runtime version, profiles, health endpoints, cookie/CSRF settings, and migration startup behavior were inspected before image/config implementation.
+- Existing Compose volume key and project name are preserved.
 
 ## Phases
 | Phase | Scope | Deliverables | Verification | Exit criteria |
@@ -62,5 +62,5 @@ Deliver an integrated Docker runtime, remove obsolete phase labels from the prod
 - Smoke tests may be destructive if not isolated.
 - UI strings are covered by tests or may be coupled to selectors; update tests carefully.
 
-## Approval
-Pending owner approval. Do not implement phases until approval is explicitly given.
+## Approval and delivery status
+Owner authorization was explicitly provided with the implementation request. All three implementation scopes have been delivered. Final acceptance remains pending the unexecuted Docker runtime, dependency-backed frontend build, and Maven verification checks documented in `IMPLEMENTATION_REPORT.md`.

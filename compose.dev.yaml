@@ -1,0 +1,6 @@
+# Optional host-side PostgreSQL access for the Vite + locally running Backend workflow.
+# The default compose.yaml intentionally does not publish PostgreSQL.
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"

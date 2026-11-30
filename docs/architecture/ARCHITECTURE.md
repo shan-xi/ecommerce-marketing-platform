@@ -1,6 +1,6 @@
 # System Architecture
 
-**Status:** Current architecture — owner-approved v1.5.0 baseline plus Member Registration & Management initiative  
+**Status:** Current architecture — application baseline plus PRD-6 integrated local Docker runtime  
 **Applies to:** MVP described in `../prd/prd-1-mvp/PRD.md` and owner-approved Member Registration & Management described in `../prd/prd-3-memebr-management/PRD.md`  
 **Implementation:** Phases 1–9 business capabilities are represented in the delivered source tree and have
 corresponding owner-accepted phase records; Phase 10 hardening is owner-accepted (2026-11-28). The Phase 10
@@ -27,7 +27,7 @@ verification could not run in that implementation environment.
 | Authentication     | Spring Security + JWT access/refresh tokens in HttpOnly cookies | Browser-oriented authentication with refresh/revocation support                                         |
 | Message delivery   | Database-backed asynchronous worker/outbox pattern              | Retryable delivery without requiring Kafka for the MVP                                                  |
 | Event ingestion    | REST endpoint + PostgreSQL persistence                          | Sufficient for MVP volume; idempotency enforced in DB                                                   |
-| Deployment         | Backend and frontend built separately; PostgreSQL service       | Simple local and demo deployment                                                                        |
+| Deployment         | Nginx-served React SPA + one Spring Boot Backend + PostgreSQL in Docker Compose; Vite remains available for development | One-origin integrated local runtime without changing the modular-monolith or single-Backend model |
 
 ## 3. High-level component view
 
@@ -70,8 +70,36 @@ flowchart TB
   Worker -->|creates inbox rows in batches| Messaging
 ```
 
-The diagram is logical, not a deployment topology. Modules share one application process and one PostgreSQL database,
+The diagram above is logical, not a deployment topology. Modules share one application process and one PostgreSQL database,
 but must not bypass one another's public application interfaces to manipulate another module's tables.
+
+### 3.1 Integrated local Docker runtime
+
+```mermaid
+flowchart TB
+  Browser[Browser : http://localhost:8088]
+  subgraph Compose[Docker Compose private network]
+    Nginx[Nginx / Frontend :8080
+React production build + SPA fallback]
+    Backend[Spring Boot Backend :8080
+Single application instance]
+    DB[(PostgreSQL 18.7
+Named persistent volume)]
+    Nginx -->|/api/*, /readyz, /livez| Backend
+    Backend -->|JDBC| DB
+  end
+  Browser -->|Only published host port| Nginx
+```
+
+Nginx is the only host-published application entry point (default host port `8088`). Backend and PostgreSQL are
+reachable only on the Compose network; the Backend exposes internal port `8080` and PostgreSQL internal port `5432`.
+The Compose project retains the `marketing-platform-postgres-data` volume key and project name so ordinary container
+recreation and `docker compose down` preserve database data. `docker compose down -v` is destructive.
+
+The integrated runtime uses the same-origin `/api` path, forwards cookies and CSRF headers, and proxies verified
+Actuator readiness/liveness routes. The default `local` Spring profile is used for HTTP localhost demonstrations and
+sets non-Secure cookies; an HTTPS deployment must use a separately configured secure profile and secrets. Vite remains
+the supported hot-reload workflow and uses its existing `/api` proxy to the host Backend.
 
 ## 4. Runtime flows
 
@@ -193,6 +221,12 @@ need.
 
 ## 8. Operational baseline
 
+- Docker Compose local topology: Nginx-served Frontend, one Spring Boot Backend, and PostgreSQL on a private Compose
+  network. Only Nginx publishes a host port; Backend and PostgreSQL are not host-published by default.
+- Nginx serves the production SPA build with history fallback and proxies `/api/`, `/readyz`, `/livez`, and the
+  verified `/actuator/health` endpoint to Backend.
+- PostgreSQL uses the existing `marketing-platform-postgres-data` Compose volume key. Normal `down` preserves data;
+  `down -v` removes it.
 - Exactly one Spring Boot backend instance/replica is supported for the Phase 7 MVP worker model; design must remain
   stateless at the web tier except for persisted refresh-token state. Do not horizontally scale the backend until a
   separately approved worker-ownership/recovery design is implemented.

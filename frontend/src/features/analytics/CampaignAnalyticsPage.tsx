@@ -64,7 +64,7 @@ export function CampaignAnalyticsPage({campaignId}: { campaignId: string }) {
 
     return <section className="analytics-shell">
         <div className="analytics-heading">
-            <div><p className="eyebrow">PHASE 9 · CAMPAIGN ANALYTICS</p>
+            <div>
                 <h2>Campaign Analytics</h2><p className="muted">Cumulative campaign lifecycle metrics; event counts and unique member counts are shown separately.</p>
             </div>
             <a className="secondary-link" href="/admin/campaigns">Back to Campaigns</a></div>

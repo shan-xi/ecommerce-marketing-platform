@@ -118,7 +118,7 @@ export function CampaignLifecycle({campaignId, campaignStatus, onUpdated}: Props
     }
 
     return <section className="campaign-lifecycle">
-        <div className="editor-title"><h3>Phase 7 · Message & Publication</h3><span
+        <div className="editor-title"><h3>Message & Publication</h3><span
             className="muted">{campaignStatus}</span></div>
         {error && <p className="error-message" role="alert">{error}</p>}{notice &&
         <p className="success-message" role="status">{notice}</p>}
@@ -159,6 +159,6 @@ export function CampaignLifecycle({campaignId, campaignStatus, onUpdated}: Props
                 <p className="muted">Delivery uses an immutable audience snapshot. Pausing does not cancel submitted delivery jobs.</p>
             </div>}
         {campaignStatus !== 'DRAFT' && campaignStatus !== 'ACTIVE' && campaignStatus !== 'PAUSED' &&
-            <p className="muted">Phase 7 actions are not supported for this campaign.</p>}
+            <p className="muted">Message and publication controls are unavailable for this campaign status.</p>}
     </section>;
 }

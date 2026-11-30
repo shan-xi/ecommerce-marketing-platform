@@ -1,6 +1,6 @@
 # Product Requirements Initiatives
 
-The numbered folders show the project's product evolution in chronological order. Read them from **1 → 2 → 3 → 4** to understand how the platform grew from its initial campaign/coupon MVP into a redesigned user experience, member lifecycle management, and the approved campaign email design.
+The numbered folders show the project's product evolution in chronological order. Read them from **1 → 2 → 3 → 4 → 5 → 6** to understand how the platform grew from its initial campaign/coupon MVP into a redesigned user experience, member lifecycle management, and the approved campaign email design.
 
 ## Initiative timeline
 
@@ -11,7 +11,7 @@ The numbered folders show the project's product evolution in chronological order
 | **3** | [PRD-3 — Member Management](prd-3-memebr-management/README.md) | Adds self-service MEMBER registration, password recovery, and Admin member account management while preserving ADMIN provisioning and login behavior. | Owner-approved and implemented; runtime/acceptance verification follow-ups remain open. |
 | **4** | [PRD-4 — Campaign Email Push](prd-4-email-push/README.md) | Adds optional campaign-specific marketing email alongside Inbox delivery, with explicit opt-in, unsubscribe, and independent delivery operations. | Implemented and owner-approved; Email Push tests passed. Production sending remains subject to legal/provider/operational release gates. |
 | **5** | [PRD-5 — Security & Reliability Refinement](prd-5-security-reliability-refinement/README.md) | Focused remediation for login throttling, shared/bounded rate limits, async password-reset email, and marketing-email consent/send concurrency. | Owner-approved; implementation delivered for verification. |
-| **6** | [PRD-6 — Project Refactoring](prd-6-project-refactor/README.md) | Proposed Docker Compose runtime (Nginx + Frontend + Backend + PostgreSQL), product UI phase-label cleanup, documentation and runtime smoke verification. | Proposed; pending owner approval; implementation not started. |
+| **6** | [PRD-6 — Project Refactoring](prd-6-project-refactor/README.md) | Integrated Docker Compose runtime (Nginx + Frontend + Backend + PostgreSQL), product UI phase-label cleanup, documentation and isolated runtime smoke verification. | Owner-authorized; implementation delivered; Docker runtime acceptance verification pending. |
 
 ## How to read the history
 
@@ -30,6 +30,6 @@ New initiatives should use the next available numeric prefix: `prd-6-<initiative
 
 The current PRD 2–5 test orchestration and coverage matrix is documented in [`docs/testing/AUTOMATION_TEST_STRATEGY.md`](../testing/AUTOMATION_TEST_STRATEGY.md). Entrypoints live in `scripts/test/`; the existing HTTP suites remain under `scripts/api-tests/`.
 
-## Proposed Project Refactoring
+## Project Refactoring
 
-The proposed project refactoring initiative is documented in [`prd-6-project-refactor/README.md`](prd-6-project-refactor/README.md). It is pending owner approval and is planning-only in the current baseline.
+The PRD-6 project refactoring implementation and its verification evidence are documented in [`prd-6-project-refactor/README.md`](prd-6-project-refactor/README.md).

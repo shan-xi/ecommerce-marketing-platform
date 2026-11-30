@@ -32,9 +32,9 @@ All services share a Compose network. Only Nginx publishes the app port by defau
 - Nginx configuration supplies SPA fallback, API proxy, cache policy, security headers, and a container health endpoint.
 
 ### Backend image
-- Multi-stage Maven build and Java 21 runtime (verify project POM version before implementation).
+- `backend/Dockerfile`: Maven + Java 21 build stage and Java 21 JRE runtime.
 - Copy only packaged artifact and required runtime files.
-- Run as a non-root user.
+- Run as UID/GID 10001 (non-root).
 - Configure DB URL, credentials, profile, secrets, and operational settings via environment.
 - Use verified application health/readiness endpoints.
 - Graceful shutdown and bounded startup health-check timing.
@@ -45,12 +45,13 @@ All services share a Compose network. Only Nginx publishes the app port by defau
 - Internal port only by default; optional developer override can be documented if needed.
 
 ### Compose
-- `postgres`, `backend`, `frontend` services.
-- Backend depends on PostgreSQL healthy. Frontend depends on Backend healthy if proxy startup semantics require it; Nginx can start before Backend, but smoke-test readiness should verify end-to-end.
-- Restart policy suitable for local use.
-- Health checks and dependency conditions.
-- `.env.example` tracks non-secret keys and development-safe placeholders; `.env` is ignored.
-- Use a stable Compose project/service naming approach without overriding user-supplied Compose project names unnecessarily.
+- `postgres`, `backend`, `frontend` services in `compose.yaml`.
+- Backend depends on PostgreSQL healthy; Frontend depends on Backend healthy.
+- Restart policy, health checks, bounded startup grace periods, and graceful stop periods.
+- Only Frontend publishes `${APP_PORT:-8088}:8080`; Backend and PostgreSQL have no host port mappings.
+- `compose.dev.yaml` is an explicit PostgreSQL loopback port override for the host-side Vite development workflow.
+- `.env.example` tracks configuration keys and development-only placeholders; `.env` is ignored.
+- Compose project name remains `ecommerce-marketing-platform`, preserving the existing project-scoped volume identity.
 
 ## Components and responsibilities
 | Component | Responsibility | Network exposure |
@@ -72,7 +73,7 @@ No API contract changes planned. Docker Nginx shall forward request paths, relev
 - Backend and DB are not published by default.
 - Configure proxy headers only as trusted for the Compose network; verify Spring forwarded-header behavior.
 - Review Nginx security headers and static asset caching. Avoid long-lived caching of `index.html`; hashed assets may use immutable caching.
-- Cookie Secure behavior must be configurable by runtime environment: local HTTP Docker mode should work, while HTTPS deployments require Secure cookies. Do not weaken production settings.
+- Cookie Secure behavior is controlled by the existing Spring profile: Compose defaults to the existing `local` profile for HTTP localhost; the base application setting remains Secure. Do not use the local profile for HTTPS/shared deployments.
 - Verify SameSite, Path, CSRF, Origin, login, refresh, and logout through the Nginx origin.
 - Health checks must distinguish process liveness from readiness if the app supports it. Do not invent endpoints; inspect current backend endpoints first.
 - On shutdown, stop accepting requests and allow application-managed workers to terminate within a bounded grace period.
@@ -97,4 +98,4 @@ No API contract changes planned. Docker Nginx shall forward request paths, relev
 - Initial startup runs existing migrations through the application startup mechanism.
 - No destructive database commands are part of the default smoke test.
 - Document `docker compose down` as preserving data and `down -v` as destructive.
-- Docker smoke tests should prefer an isolated Compose project and disposable test data.
+- `scripts/test/project-refactor.zsh` uses an isolated Compose project and its own disposable volume, performs auth and DB restart checks, and cleans up only that isolated project.

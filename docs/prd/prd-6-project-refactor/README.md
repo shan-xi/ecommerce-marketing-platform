@@ -1,10 +1,10 @@
 # PRD — Project Refactoring
 
-**Status:** PROPOSED — pending owner approval  
+**Status:** OWNER-AUTHORIZED — implementation delivered; runtime acceptance verification pending  
 **Version:** 0.1.0  
 **Created:** 2026-11-30  
 **Baseline:** `ecommerce-marketing-platform-v0.1.0-project-refactor.zip`  
-**Implementation:** Not started; planning documents only.
+**Implementation:** Delivered; see [Implementation Report](IMPLEMENTATION_REPORT.md) for changes and verification limitations.
 
 ## Purpose
 Prepare the existing E-commerce Marketing Platform for repeatable, production-like local runtime and continued development by adding a Docker Compose deployment mode and removing completed development-phase labels from user-facing UI. This initiative is deliberately a refactoring and developer-experience improvement, not a business-feature initiative.
@@ -28,6 +28,7 @@ Prepare the existing E-commerce Marketing Platform for repeatable, production-li
 - [Technical Design](TECHNICAL_DESIGN.md) — proposed runtime topology and design choices
 - [Implementation Plan](IMPLEMENTATION_PLAN.md) — phased work and sequencing
 - [Acceptance Criteria](ACCEPTANCE_CRITERIA.md) — verifiable acceptance checklist
+- [Implementation Report](IMPLEMENTATION_REPORT.md) — delivered changes, executed checks, and verification limitations
 
-## Approval boundary
-This folder records a proposal only. No code changes, Docker implementation, UI cleanup, or test automation are authorized by this document alone. Owner approval is required before implementation begins.
+## Implementation status
+The owner explicitly authorized implementation. Docker runtime, UI copy cleanup, smoke automation, and documentation updates are delivered. Docker-based acceptance remains unverified in environments without Docker Engine; consult the implementation report and acceptance checklist before treating the initiative as fully accepted.

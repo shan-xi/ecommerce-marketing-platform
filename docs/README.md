@@ -23,6 +23,8 @@ This documentation set separates **initiative history** from **current system sp
 | Initiative 3 — Member Management | [PRD-3 — Member Management](prd/prd-3-memebr-management/README.md) |
 | Initiative 4 — Campaign Email Push | [PRD-4 — Campaign Email Push](prd/prd-4-email-push/README.md) |
 | Initiative 5 — Security & Reliability Refinement | [PRD-5 — Security & Reliability Refinement](prd/prd-5-security-reliability-refinement/README.md) |
+| Initiative 6 — Project Refactoring | [PRD-6 — Project Refactoring](prd/prd-6-project-refactor/README.md) |
+| Docker local runtime     | [Docker Local Runtime Guide](operations/DOCKER_LOCAL_RUNTIME.md) |
 | Current architecture      | [Architecture](architecture/ARCHITECTURE.md)       |
 | Current module design     | [Module Design](architecture/MODULE_DESIGN.md)     |
 | Current security design   | [Security Design](architecture/SECURITY_DESIGN.md) |
@@ -44,6 +46,10 @@ Phase
 ## PRD-4 implementation and approval boundary
 
 [PRD-4 — Campaign Email Push](prd/prd-4-email-push/README.md) is implemented and owner-approved; Email Push tests passed. Implementation details and verification limitations are recorded in its implementation report. Production marketing sending remains disabled pending legal/compliance, provider, sender, retention, capacity, and operational release gates. Update shared API, database, architecture, and security specifications only when accepted implementation changes warrant it.
+
+## PRD-6 implementation status
+
+[PRD-6 — Project Refactoring](prd/prd-6-project-refactor/README.md) has been owner-authorized and implemented in source: integrated Docker Compose runtime, Nginx SPA/API routing, preserved Vite workflow, product UI copy cleanup, and isolated Docker smoke automation. Docker-based acceptance remains pending where Docker Engine is unavailable; see its [implementation report](prd/prd-6-project-refactor/IMPLEMENTATION_REPORT.md) for executed checks and limitations.
 
 ## PRD-5 implementation status
 

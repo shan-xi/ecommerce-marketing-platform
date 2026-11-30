@@ -3,23 +3,106 @@ name: ecommerce-marketing-platform
 services:
   postgres:
     image: postgres:18.7
-    container_name: ecommerce-marketing-platform-postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-marketing_platform}
       POSTGRES_USER: ${POSTGRES_USER:-marketing_app}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_dev_only_change_me}
       TZ: UTC
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - marketing-platform-postgres-data:/var/lib/postgresql
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
-      retries: 10
+      retries: 20
       start_period: 10s
+    networks:
+      - platform
+    stop_grace_period: 30s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL_DOCKER:-jdbc:postgresql://postgres:5432/marketing_platform}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-marketing_app}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-local_dev_only_change_me}
+      SPRING_PROFILES_ACTIVE: ${DOCKER_SPRING_PROFILES_ACTIVE:-local}
+      SERVER_PORT: 8080
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      JWT_SECRET_BASE64: ${JWT_SECRET_BASE64:-AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=}
+      JWT_ISSUER: ${JWT_ISSUER:-ecommerce-marketing-platform}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-ecommerce-marketing-platform-web}
+      ACCESS_TOKEN_TTL: ${ACCESS_TOKEN_TTL:-PT15M}
+      REFRESH_TOKEN_TTL: ${REFRESH_TOKEN_TTL:-P7D}
+      FRONTEND_ORIGIN: ${DOCKER_FRONTEND_ORIGIN:-http://localhost:8088}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-10}
+      DB_MIN_IDLE: ${DB_MIN_IDLE:-2}
+      RATE_LIMIT_CLEANUP_MS: ${RATE_LIMIT_CLEANUP_MS:-600000}
+      PASSWORD_RESET_EMAIL_POLL_DELAY_MS: ${PASSWORD_RESET_EMAIL_POLL_DELAY_MS:-1500}
+      DEMO_SEED_PASSWORD: ${DEMO_SEED_PASSWORD:-}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      APP_PUBLIC_BASE_URL: ${APP_PUBLIC_BASE_URL_DOCKER:-http://localhost:8088}
+      PASSWORD_RESET_TOKEN_TTL_MINUTES: ${PASSWORD_RESET_TOKEN_TTL_MINUTES:-30}
+      CAMPAIGN_PUBLIC_BASE_URL: ${CAMPAIGN_PUBLIC_BASE_URL_DOCKER:-http://localhost:8088}
+      CAMPAIGN_EMAIL_FROM: ${CAMPAIGN_EMAIL_FROM:-}
+      CAMPAIGN_EMAIL_SENDER_NAME: ${CAMPAIGN_EMAIL_SENDER_NAME:-MarketFlow}
+      CAMPAIGN_EMAIL_REPLY_TO: ${CAMPAIGN_EMAIL_REPLY_TO:-}
+      CAMPAIGN_EMAIL_CONTACT_FOOTER: ${CAMPAIGN_EMAIL_CONTACT_FOOTER:-}
+      CAMPAIGN_EMAIL_BATCH_SIZE: ${CAMPAIGN_EMAIL_BATCH_SIZE:-20}
+      CAMPAIGN_EMAIL_SEND_DELAY_MS: ${CAMPAIGN_EMAIL_SEND_DELAY_MS:-1000}
+      CAMPAIGN_EMAIL_POLL_DELAY_MS: ${CAMPAIGN_EMAIL_POLL_DELAY_MS:-1000}
+      CAMPAIGN_EMAIL_BACKOFF_SECONDS: ${CAMPAIGN_EMAIL_BACKOFF_SECONDS:-60,300,900,3600,21600}
+      CAMPAIGN_EMAIL_BACKOFF_JITTER_PERCENT: ${CAMPAIGN_EMAIL_BACKOFF_JITTER_PERCENT:-20}
+      CAMPAIGN_EMAIL_SENDING_ENABLED: ${CAMPAIGN_EMAIL_SENDING_ENABLED:-false}
+      CAMPAIGN_EMAIL_PRODUCTION_READY: ${CAMPAIGN_EMAIL_PRODUCTION_READY:-false}
+      TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS:-172.16.0.0/12}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent http://127.0.0.1:8080/readyz >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 45s
+    networks:
+      - platform
+    stop_grace_period: 30s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ""
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8088}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/nginx-health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    networks:
+      - platform
+
+networks:
+  platform:
+    driver: bridge
 
 volumes:
   marketing-platform-postgres-data:

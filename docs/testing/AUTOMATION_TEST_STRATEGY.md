@@ -16,6 +16,7 @@ zsh scripts/test/prd-2.zsh
 zsh scripts/test/prd-3.zsh
 zsh scripts/test/prd-4.zsh
 zsh scripts/test/prd-5.zsh
+zsh scripts/test/project-refactor.zsh
 ```
 
 Add `--api` to run available safe live API suites. Use `--destructive-api` and/or `--fixture-api` only with test fixtures and after reviewing the warnings. Reports are written to `test-results/automation/`.
@@ -30,6 +31,7 @@ Add `--api` to run available safe live API suites. Use `--destructive-api` and/o
 | PRD-4 Email authoring, publication, delivery, member experience, analytics | Frontend email/analytics tests; backend campaign email, publication/delivery, experience and analytics integration tests; Phase 8 live API optional | `scripts/test/prd-4.zsh`; optional Phase 8 | SMTP provider E2E, restart recovery, deterministic provider failure injection and full browser journey require further dedicated tests |
 | PRD-5 Security and reliability | Focused backend security/rate-limit/reset/email/schema tests plus full backend verification; privacy scan | `scripts/test/prd-5.zsh` | Live multi-instance/rate-limit concurrency, reset-job SMTP outcome matrix, restart recovery, deterministic consent concurrency, metric cardinality need dedicated tests/evidence |
 | Cross-system regression | Frontend Node suite; Maven `clean verify`; TypeScript/Vite build when dependencies installed | `scripts/test/all.zsh` | Browser-based end-to-end across UI and backend is not yet implemented |
+| PRD-6 integrated Docker runtime | Isolated Compose build/start, container health, Nginx SPA/history fallback, `/api` proxy, CSRF, seeded admin login, auth cookie attributes, authenticated `/me`, refresh-token rotation, logout, and PostgreSQL restart plus ordinary `compose down`/`up` persistence | `zsh scripts/test/project-refactor.zsh` | Requires Docker Compose, curl, and Node.js; this is a runtime smoke suite, not browser E2E or the later PRD-5 Live API suite |
 
 ## Test layers
 
@@ -38,7 +40,8 @@ Add `--api` to run available safe live API suites. Use `--destructive-api` and/o
 - **Backend integration tests:** Spring/Testcontainers integration tests against PostgreSQL, including database constraints and concurrency where implemented.
 - **Live API tests:** curl-based suites that exercise a running local backend and cookie/CSRF/auth boundaries.
 - **Build gates:** TypeScript and Vite production build, Maven clean verify.
-- **Manual/browser/provider QA:** UI layout/responsive/accessibility, actual SMTP/Gmail delivery, external provider behavior, and any release/compliance checks.
+- **Docker runtime smoke:** `scripts/test/project-refactor.zsh` creates a unique Compose project and its own disposable named volume, overrides the demo password, checks integrated HTTP/auth behavior and DB restart plus ordinary `compose down`/`up` persistence, then removes only that isolated project. It defaults to host port `18088`; set `PROJECT_REFRACTOR_SMOKE_PORT` if needed. It does not use the developer's persistent Compose project/volume.
+- **Manual/browser/provider QA:** UI layout/responsive/accessibility, actual SMTP/Gmail delivery, external provider behavior, and any release/compliance checks. Docker smoke is not a substitute for browser E2E.
 
 ## Report semantics
 

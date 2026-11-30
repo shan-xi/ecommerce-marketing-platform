@@ -142,3 +142,12 @@ an anonymous visitor is redirected to sign in and then returned to the intended 
 - Password-reset requests enqueue durable jobs and return a generic response. Reset token material is AES-GCM encrypted in the database and cleared on terminal job status. Production must configure `PASSWORD_RESET_EMAIL_ENCRYPTION_KEY` with a high-entropy 32+ character value.
 - Password-reset email is asynchronous with bounded retry (up to five attempts). Before sending, the worker confirms that the token remains active. The same token is reused for retries.
 - Marketing consent checkpoint and unsubscribe serialize on the preference row. Withdrawal committed before checkpoint blocks delivery; withdrawal after checkpoint is considered in-flight. Provider submission runs outside the lock.
+
+
+## 11. Local Docker proxy boundary
+
+- In the integrated Compose runtime, Nginx is the only host-published application entry point and forwards `/api/` requests to the Backend over the private Compose network. Backend and PostgreSQL are not host-published by default.
+- Nginx forwards the original host, scheme, client address, cookies, and request headers. Spring's forwarded-header strategy is enabled for this Docker service; the Backend must remain private to the Compose network.
+- `TRUSTED_PROXY_CIDRS` must match the Docker bridge subnet so the rate limiter trusts `X-Forwarded-For` only from the Nginx peer. Adjust the documented local default if the Docker daemon uses another address range.
+- The Docker local profile sets cookie `Secure=false` only for plain-HTTP localhost testing. Do not reuse that profile for HTTPS/shared deployments; configure secure cookies and a trusted HTTPS origin there.
+- The same-origin frontend uses `/api` and does not require credentialed cross-origin requests in Docker mode. Existing CSRF enforcement and cookie paths are unchanged.

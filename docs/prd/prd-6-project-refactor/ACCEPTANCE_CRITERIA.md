@@ -1,6 +1,6 @@
 # Acceptance Criteria — Project Refactoring
 
-**Status:** Proposed checklist; not yet verified.
+**Status:** Implementation delivered; checklist records executed evidence; owner acceptance pending.
 
 ## Phase 1 — Docker Deployment Foundation
 - [ ] **REF-1-01** `docker compose config` succeeds with documented configuration.
@@ -26,30 +26,38 @@
 - [ ] **REF-1-21** Existing Vite development workflow still works.
 
 ## Phase 2 — Product UI Cleanup
-- [ ] **REF-2-01** No completed development Phase numbers/labels remain visible in product UI.
-- [ ] **REF-2-02** Campaign Coupons copy no longer shows Phase 6.
-- [ ] **REF-2-03** Campaign Message/Publication copy no longer shows Phase 7.
-- [ ] **REF-2-04** Campaign Analytics copy no longer shows Phase 9.
-- [ ] **REF-2-05** Phase-specific unsupported-action text is replaced with accurate product wording.
-- [ ] **REF-2-06** Broader copy audit finds no other development-progress labels in user-facing screens.
-- [ ] **REF-2-07** Empty/loading/error/success states remain accurate and understandable.
-- [ ] **REF-2-08** Routes, business behavior, API contract and authorization are unchanged.
-- [ ] **REF-2-09** Frontend tests pass.
+- [x] **REF-2-01** No completed development Phase numbers/labels remain visible in product UI.
+- [x] **REF-2-02** Campaign Coupons copy no longer shows Phase 6.
+- [x] **REF-2-03** Campaign Message/Publication copy no longer shows Phase 7.
+- [x] **REF-2-04** Campaign Analytics copy no longer shows Phase 9.
+- [x] **REF-2-05** Phase-specific unsupported-action text is replaced with accurate product wording.
+- [x] **REF-2-06** Broader copy audit finds no other development-progress labels in user-facing screens.
+- [x] **REF-2-07** Empty/loading/error/success states remain accurate and understandable.
+- [x] **REF-2-08** Routes, business behavior, API contract and authorization are unchanged.
+- [x] **REF-2-09** Frontend tests pass.
 - [ ] **REF-2-10** Typecheck and production build pass.
 
 ## Phase 3 — Documentation & Developer Experience
-- [ ] **REF-3-01** Root README puts Docker quick start first.
-- [ ] **REF-3-02** Vite development setup remains documented.
-- [ ] **REF-3-03** Docker start/stop/reset, ports, volumes, configuration and troubleshooting are documented.
-- [ ] **REF-3-04** Architecture docs reflect Nginx, Backend and PostgreSQL container topology.
-- [ ] **REF-3-05** Testing strategy distinguishes Docker smoke, Live API and browser E2E tests.
+- [x] **REF-3-01** Root README puts Docker quick start first.
+- [x] **REF-3-02** Vite development setup remains documented.
+- [x] **REF-3-03** Docker start/stop/reset, ports, volumes, configuration and troubleshooting are documented.
+- [x] **REF-3-04** Architecture docs reflect Nginx, Backend and PostgreSQL container topology.
+- [x] **REF-3-05** Testing strategy distinguishes Docker smoke, Live API and browser E2E tests.
 - [ ] **REF-3-06** Smoke test is runnable and reports actionable PASS/FAIL.
 - [ ] **REF-3-07** Smoke test uses safe isolation and does not delete developer data by default.
 - [ ] **REF-3-08** Documentation links and commands are verified.
 - [ ] **REF-3-09** Existing PRD 2–5 regression tests pass.
 
-## Test evidence
-Evidence will be added after implementation: commands, result summaries, generated report locations, manual verification notes, and any limitations. No acceptance item is considered passed based solely on planned behavior.
+## Test evidence (2026-11-30)
+- Frontend Node regression suite: `cd frontend && npm test` — **66 passed, 0 failed**. Includes the new PRD-6 product-copy checks.
+- Compose YAML syntax and static topology assertions: PyYAML parsed `compose.yaml` and `compose.dev.yaml`; static assertions confirm only Frontend publishes a port and health dependencies/volume key are present. This is not equivalent to Docker Compose interpolation/config validation.
+- Updated documentation local links resolve. `bash -n` accepts the smoke script's Bash-compatible syntax; native zsh parsing/execution remains pending because zsh is unavailable.
+- Docker CLI and Docker Compose are unavailable in the implementation environment; all Docker runtime, container health, proxy/auth, migration, volume, and smoke criteria remain unchecked.
+- `npm ci` exceeded the available 120-second execution window. Typecheck consequently reported absent React/Node packages; production build was not run.
+- Maven wrapper could not download Maven 3.10.2 because `dlcdn.apache.org` DNS/network access was unavailable; backend tests were not run.
+- zsh is unavailable, so the smoke script could not be syntax-checked or executed in this environment.
+
+Only criteria supported by executed evidence are checked. See `IMPLEMENTATION_REPORT.md` for details and owner-run commands.
 
 ## Known limitations / follow-ups
 - Live API testing is planned as a separate subsequent initiative after this refactor.
