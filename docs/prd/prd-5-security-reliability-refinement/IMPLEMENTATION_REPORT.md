@@ -75,7 +75,7 @@ No MFA, CAPTCHA, role changes, auth architecture rewrite, campaign-email provide
 - Fixed PostgreSQL timestamp type inference in the password-reset outbox `finish()` update. The `completed_at` CASE expression now explicitly casts the bound timestamp to `TIMESTAMPTZ` and the null branch to `NULL::TIMESTAMPTZ`, avoiding PostgreSQL's inference of an untyped CASE result.
 - Added PostgreSQL integration coverage for SENT, FAILED, and retry-to-PENDING lifecycle updates: terminal states populate `completed_at` and clear encrypted payload; retry state leaves completion null, schedules `next_attempt_at`, and retains payload.
 - Extended the automation security/log scan to flag the known class of password-reset outbox SQL grammar/type errors in captured runtime logs.
-- Verification status: source and test changes reviewed; automated execution is pending in an environment with Java/Maven dependencies and Docker/Testcontainers available. Do not mark PRD-5 fully verified until `zsh scripts/test/prd-5.zsh` completes successfully.
+- Historical verification note from this earlier delivery attempt: source and test changes had been reviewed, but automated execution was then pending in an environment with Java/Maven dependencies and Docker/Testcontainers. This interim status is superseded by the final owner-run pass recorded below.
 
 
 ## Test5 execution follow-up — test assertion correction (2026-11-30)
@@ -117,7 +117,7 @@ No MFA, CAPTCHA, role changes, auth architecture rewrite, campaign-email provide
 
 This delivery environment has Java 21 and Node.js, but does not have Docker, zsh, a local Maven executable, or a cached Maven Wrapper distribution. Maven Wrapper attempted to download Maven and failed because DNS/network access is unavailable. PostgreSQL Testcontainers therefore cannot start here. The frontend Node suite passed 66/66 in this delivery environment. The backend integration suite must still be run on the owner's macOS/Docker environment with `zsh scripts/test/prd-5.zsh`.
 
-Do not mark PRD-5 fully verified or accepted until that command completes with zero failures and its summary is reviewed. The fake SMTP tests verify application behavior against a controlled JavaMailSender mock; they are not a live SMTP-provider deliverability test.
+Historical gate instruction from the earlier attempt; it was satisfied by the owner's subsequent successful run recorded below. The fake SMTP tests verify application behavior against a controlled JavaMailSender mock; they are not a live SMTP-provider deliverability test.
 
 
 ## Delivery-environment verification (2026-11-30)
@@ -143,7 +143,7 @@ The new backend tests are delivered but have **not** been executed in this envir
 - Changed the automation runner to write numbered, bounded-length log filenames while retaining the full test-step description in `summary.txt`. This avoids macOS filename-length failures for long focused-test selectors.
 - Narrowed the default security scan roots to project `logs/` and `test-results/`; unrelated `/tmp` API-test scratch data is no longer swept into the project scan. Explicit paths can still be supplied to `scan-logs.zsh` when they should be audited.
 - The email detector continues to flag ordinary full email addresses but ignores reserved test/example domains (`.test`, `.invalid`, `.example`, `.localhost`, and `example.com/.org/.net`) used by deterministic fixtures. Token, credential, reset-link and outbox SQL error patterns remain enabled.
-- Verification status for this delivery: scanner pattern fixtures and source-level checks are run where available; a full Maven/Testcontainers run must still be confirmed on the owner's macOS/Docker environment. Do not mark PRD-5 accepted based on static checks alone.
+- Historical verification status for that delivery attempt: scanner pattern fixtures and source-level checks were run where available, and the full Maven/Testcontainers run still needed owner confirmation. The owner subsequently completed that run successfully; see the final closure record below.
 
 - Fixed three `NamedParameterJdbcTemplate` calls in `CampaignEmailIntegrationTest`: they now use named `:id` placeholders with `Map.of("id", delivery)` and the supported `(sql, params, requiredType)` overload. This resolves the test-compilation errors reported by the PRD-5 run.
 - Tightened the email detector's final domain label to alphabetic characters (2–63 chars). This prevents npm package/version text such as `frontend@0.1.0` from being misclassified as an email address while preserving detection of normal email domains.
@@ -167,3 +167,29 @@ The existing registration normalization/rate-limit integration test is the regre
 - Security log scanner: **PASS** (1 file scanned in this clean delivery workspace).
 - Shell parser check: **PASS** (`bash -n` for the two test scripts; the runner still needs to be executed with zsh on macOS).
 - Modified Java files: `javac` syntax parsing found no syntax diagnostics. Full type checking and Spring/Testcontainers execution were not possible here because Maven, Docker, and the Maven Wrapper distribution are unavailable.
+
+
+## Final automated verification and closure — 2026-11-30
+
+**Initiative status: CLOSED — AUTOMATED TEST PASSED.**
+
+The owner ran the delivered PRD-5 automation suite locally and provided this recorded summary (`test-results/automation/summary.txt`, 2026-11-30 12:24:11 CST):
+
+| Check | Result |
+|---|---|
+| Frontend Node test suite | **PASS** |
+| Frontend typecheck and production build | **PASS** |
+| Focused backend tests — authentication/security, refresh rotation, registration, rate-limit service/concurrency, campaign email, database schema, password-reset outbox/delivery | **PASS** |
+| Backend Maven `clean verify` | **PASS** |
+| Security log scan | **PASS** |
+| Live API suites | **SKIP** — opt-in; fixture-dependent suites require separate opt-ins |
+
+**Overall result: 5 PASS · 0 FAIL · 0 BLOCKED · 1 SKIP.**
+
+This successful owner-environment run supersedes the earlier delivery-environment notes in this report that said backend/Testcontainers execution was pending or blocked. Those notes are retained above as historical records of earlier attempts; they are not the final verification status.
+
+### Closure boundaries
+
+- The optional Live API suites were not run in this invocation.
+- Fake SMTP tests validate application behavior using a controlled test sender; real SMTP-provider deliverability was not tested.
+- Production provider configuration/deliverability, proxy topology/failover, and production readiness remain separate operational checks and are not claimed as passed by this automated test result.

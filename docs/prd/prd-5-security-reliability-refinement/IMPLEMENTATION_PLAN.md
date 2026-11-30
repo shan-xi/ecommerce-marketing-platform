@@ -1,6 +1,7 @@
 # Implementation Plan — Security & Reliability Refinement
 
-**Status:** OWNER-APPROVED — implementation and automated coverage expanded; backend execution pending  
+**Status:** CLOSED — implementation complete; automated test gate passed (2026-11-30)
+**Verification result:** 5 PASS · 0 FAIL · 0 BLOCKED · 1 SKIP (optional Live API suites)  
 **Scope:** Targeted remediation of code-review findings.
 
 ## Phase 0 — Approved technical decisions
@@ -16,11 +17,11 @@
 | Phase | Status |
 |---|---|
 | Phase 0 — Decisions | Approved and documented |
-| Phase 1 — Login rate limiting | Implemented; unit and shared-store concurrency tests added; execution pending |
-| Phase 2 — Registration/reset throttling | Implemented; normalized-key and fail-closed tests added; execution pending |
-| Phase 3 — Async reset email | Implemented; fake SMTP success/retry/permanent/ambiguous/recovery tests added; execution pending |
-| Phase 4 — Consent checkpoint | Implemented; concurrent withdrawal/checkpoint and skip-state tests added; execution pending |
-| Phase 5 — Verification/docs | Expanded automation and docs delivered; backend/Testcontainers execution remains blocked in this build environment |
+| Phase 1 — Login rate limiting | Implemented; focused and shared-store concurrency tests passed |
+| Phase 2 — Registration/reset throttling | Implemented; normalized-key and fail-closed tests passed |
+| Phase 3 — Async reset email | Implemented; fake SMTP success/retry/permanent/ambiguous/recovery tests passed |
+| Phase 4 — Consent checkpoint | Implemented; concurrent withdrawal/checkpoint and skip-state tests passed |
+| Phase 5 — Verification/docs | Completed; frontend, focused backend, full Maven verification, and security log scan passed |
 
 
 ## Phase 0 — Decisions & technical baseline (completed)
@@ -100,3 +101,10 @@
 - No automatic resend of accepted or ambiguous campaign-email submissions. Password-reset SMTP ambiguity follows the same conservative rule: mark `UNKNOWN` and require a fresh user request rather than automatically resend.
 - No secrets or raw tokens in repository, ZIP, logs, metrics, or public API.
 - Avoid DB locks across SMTP calls unless the approved design demonstrates necessity and safe behavior.
+
+
+## Closure record — 2026-11-30
+
+The owner-provided PRD-5 automation summary records **5 PASS, 0 FAIL, 0 BLOCKED, and 1 SKIP**. The five passing steps are frontend Node tests, frontend typecheck/production build, focused backend tests, backend Maven `clean verify`, and security log scan. The optional Live API suites were skipped by their opt-in configuration. PRD-5 is therefore closed with the status **Automated Test Passed**.
+
+This closure does not claim live SMTP-provider deliverability or production deployment readiness; those remain separate environment-specific verification activities.

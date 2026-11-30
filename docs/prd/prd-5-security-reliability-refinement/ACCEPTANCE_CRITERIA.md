@@ -1,6 +1,9 @@
 # Acceptance Criteria — Security & Reliability Refinement
 
-**Status:** Implementation and automated coverage expanded; execution pending. Checkboxes represent verified outcomes, not merely the presence of test code.
+**Status:** AUTOMATED TEST PASSED — CLOSED (2026-11-30)
+**Recorded gate:** 5 PASS · 0 FAIL · 0 BLOCKED · 1 SKIP (optional Live API suites)
+
+Checkboxes below retain the criterion-level verification record; the overall automated gate passed as recorded in the closure section. An unchecked criterion must not be interpreted as a failed automated test without checking its verification method and the test evidence.
 
 ## A. Login rate limiting
 - [ ] Under configured limits, valid credentials authenticate normally.
@@ -81,3 +84,25 @@ zsh scripts/test/prd-5.zsh
 ```
 
 The script runs frontend Node tests and the production typecheck/build (when dependencies are installed), focused PRD-5 backend tests, the complete backend `clean verify` suite (including Flyway migrations and PostgreSQL Testcontainers), and the security log scan. Build/typecheck also requires `npm ci` in `frontend`; SMTP provider E2E remains a separate environment-specific check.
+
+
+## Automated gate closure record — 2026-11-30
+
+The owner ran the PRD-5 automation suite and supplied the following result:
+
+| Automated step | Result |
+|---|---|
+| Frontend Node test suite | PASS |
+| Frontend typecheck and production build | PASS |
+| Focused backend tests (authentication/security, refresh rotation, registration, rate limiting/concurrency, campaign email, database schema, password-reset outbox/delivery) | PASS |
+| Backend Maven `clean verify` | PASS |
+| Security log scan | PASS |
+| Live API suites | SKIP — opt-in; fixture-dependent suites require separate opt-ins |
+
+**Overall: 5 PASS, 0 FAIL, 0 BLOCKED, 1 SKIP.** PRD-5's automated test gate is passed and the initiative is closed for its approved scope.
+
+### Explicit verification boundaries
+
+- Live API suites were not run in this recorded invocation.
+- Fake SMTP tests are controlled application tests; they do not establish real SMTP-provider deliverability.
+- Production deployment readiness, provider configuration/deliverability, and production proxy/failover behavior are separate operational gates.

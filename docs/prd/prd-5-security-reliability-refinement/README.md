@@ -1,6 +1,7 @@
 # PRD-5 — Security & Reliability Refinement
 
-**Initiative status:** OWNER-APPROVED — implementation in progress; code changes delivered for review  
+**Initiative status:** CLOSED — AUTOMATED TEST PASSED (2026-11-30)
+**Verification:** 5 PASS · 0 FAIL · 0 BLOCKED · 1 SKIP (optional Live API suites)  
 **Version:** 0.1.0  
 **Created:** 2026-11-30  
 **Baseline:** `ecommerce-marketing-platform-v0.1.0-code-review-plan.zip`  
@@ -25,9 +26,20 @@ Owner approval was recorded on 2026-11-30. Implementation follows the approved P
 
 ## Automated regression testing
 
-Project-wide test coverage and commands are maintained in [`docs/testing/AUTOMATION_TEST_STRATEGY.md`](../../testing/AUTOMATION_TEST_STRATEGY.md). Run the corresponding scope from `scripts/test/` before acceptance.
+Project-wide test coverage and commands are maintained in [`docs/testing/AUTOMATION_TEST_STRATEGY.md`](../../testing/AUTOMATION_TEST_STRATEGY.md). The PRD-5 automated gate was run successfully on the owner's macOS environment on 2026-11-30.
 
+## Closure and verification result
 
-## Current verification status
+**PRD-5 status: CLOSED — Automated Test Passed.**
 
-The implementation now includes automated PostgreSQL/Testcontainers coverage for shared rate-limit concurrency, fake SMTP delivery outcomes, password-reset recovery, and campaign consent concurrency. Run `zsh scripts/test/prd-5.zsh` on macOS with Java 21 and Docker Desktop. The checklist remains open until that full command passes; a fake SMTP test is not a live provider deliverability test.
+Recorded run (`test-results/automation/summary.txt`):
+- Frontend Node test suite — PASS
+- Frontend typecheck and production build — PASS
+- Focused backend security, authentication, rate-limit, password-reset outbox, campaign-email, and database-schema tests — PASS
+- Backend Maven `clean verify` — PASS
+- Security log scan — PASS
+- Live API suites — SKIP (opt-in; fixture-dependent suites require separate opt-ins)
+
+The automated acceptance gate is complete with **5 PASS, 0 FAIL, 0 BLOCKED, 1 SKIP**. The SKIP is an optional live-API layer, not a failed automated-gate step.
+
+**Verification boundaries:** fake SMTP tests validate application behavior against a controlled test mail sender; they do not prove delivery through a real SMTP provider. Production proxy topology/failover and production readiness remain environment-specific concerns. These limitations do not change the recorded PRD-5 automated test result.

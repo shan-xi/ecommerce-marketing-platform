@@ -1,6 +1,7 @@
 # Product Requirements Document — Security & Reliability Refinement
 
-**Status:** PROPOSED — PLAN ONLY; pending owner approval  
+**Status:** OWNER-APPROVED — IMPLEMENTED; AUTOMATED TEST PASSED; CLOSED (2026-11-30)
+**Verification result:** 5 PASS · 0 FAIL · 0 BLOCKED · 1 SKIP (optional Live API suites)  
 **Version:** 0.1.0  
 **Initiative:** PRD-5 — Security & Reliability Refinement  
 **Predecessors:** PRD-1 MVP, PRD-2 UI Refactor, PRD-3 Member Management, PRD-4 Campaign Email Push.
@@ -131,4 +132,4 @@ Phase 0 must document:
 
 ## 10. Delivery
 
-Implementation is split into phases in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Acceptance is measured against [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md). This PRD remains proposed until owner approval.
+Implementation is split into phases in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Acceptance is measured against [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md). Owner approval was recorded on 2026-11-30. The approved scope has been implemented and its automated test gate passed on 2026-11-30; see [README](README.md) and [Implementation Report](IMPLEMENTATION_REPORT.md) for closure evidence and verification boundaries.

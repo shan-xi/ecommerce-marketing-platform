@@ -2,7 +2,8 @@
 
 **Review baseline:** `ecommerce-marketing-platform-v0.1.0-code-review-plan.zip`  
 **Review date:** 2026-11-30  
-**Status:** Findings documented; plan pending approval.
+**Status:** Findings remediated under PRD-5; automated test gate passed (2026-11-30).
+**Closure evidence:** See [PRD-5 Implementation Report](IMPLEMENTATION_REPORT.md).
 
 ## Finding 1 — Login endpoint lacks visible rate limiting
 - **Location:** `backend/src/main/java/com/example/marketingplatform/identity/presentation/AuthController.java`, `POST /api/v1/auth/login`

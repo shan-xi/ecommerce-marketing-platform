@@ -43,4 +43,9 @@ The original implementation report's environment limitations were retained as hi
 
 Expanded PRD-5 automated coverage for rate-limit IP/account dimensions, shared PostgreSQL enforcement, fixed-window rollover/expiry, fail-closed behavior, password-reset fake SMTP outcomes and recovery, and campaign consent concurrency. Corrected password-reset outbox handling so ambiguous SMTP outcomes and interrupted `PROCESSING` jobs become terminal `UNKNOWN` rather than being automatically resent; added Flyway V7 for the new state. Updated the PRD-5 acceptance map, implementation report, architecture/security/database documentation, test orchestration, and privacy scanner.
 
-The frontend Node suite passed **66/66** in this delivery environment. Backend/Testcontainers execution remains pending because Docker, zsh, and a cached Maven distribution are unavailable here; the Maven Wrapper download was blocked by DNS/network access. No PRD-5 acceptance checkboxes are marked complete until the owner runs `zsh scripts/test/prd-5.zsh` successfully.
+At the time of this documentation review, the frontend Node suite passed **66/66** in the delivery environment, while backend/Testcontainers execution remained pending because Docker, zsh, and a cached Maven distribution were unavailable there. This was an interim environment limitation, not the final PRD-5 verification result. The owner's successful run on 2026-11-30 is recorded in the PRD-5 implementation report.
+
+
+## PRD-5 final verification follow-up — 2026-11-30
+
+The owner subsequently ran the PRD-5 automation suite successfully: **5 PASS, 0 FAIL, 0 BLOCKED, 1 SKIP**. Frontend tests/build, focused backend tests, full Maven `clean verify`, and security log scan passed. Only the opt-in Live API suites were skipped. The PRD-5 initiative is closed as **Automated Test Passed**; real SMTP-provider deliverability and production readiness remain separate checks.

@@ -2,7 +2,7 @@
 
 **Status:** Current architecture — implemented application capabilities and PRD-6 integrated local Docker runtime  
 **Applies to:** PRD-1 through PRD-6, including member management, optional campaign email, security/reliability refinements, and the integrated local runtime.  
-**Verification note:** PRD-6 is owner-approved and accepted. PRD-5 implementation and expanded automated coverage are present; backend/Testcontainers execution remains pending in the initiative implementation report. Earlier MVP and member-management environment-dependent follow-ups remain documented in their historical acceptance records.
+**Verification note:** PRD-6 is owner-approved and accepted. PRD-5 is closed with its automated test gate passed (2026-11-30); see the PRD-5 implementation report for the 5 PASS / 0 FAIL / 0 BLOCKED / 1 optional SKIP result and remaining environment-specific boundaries. Earlier MVP and member-management environment-dependent follow-ups remain documented in their historical acceptance records.
 
 ## 1. Goals
 

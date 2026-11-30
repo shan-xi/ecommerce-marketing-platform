@@ -1,6 +1,6 @@
 # Security Design
 
-**Status:** Current security contract — implemented authentication/member controls plus PRD-5 rate-limit and password-reset refinements. PRD-5 automated coverage is expanded, while backend/Testcontainers execution remains pending; see its [implementation report](../prd/prd-5-security-reliability-refinement/IMPLEMENTATION_REPORT.md).
+**Status:** Current security contract — implemented authentication/member controls plus PRD-5 rate-limit and password-reset refinements. PRD-5 automated test gate passed and the initiative closed on 2026-11-30; see its [implementation report](../prd/prd-5-security-reliability-refinement/IMPLEMENTATION_REPORT.md) for evidence and verification boundaries.
 
 ## 1. Security objectives
 
