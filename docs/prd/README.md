@@ -11,7 +11,7 @@ The numbered folders show the project's product evolution in chronological order
 | **3** | [PRD-3 — Member Management](prd-3-memebr-management/README.md) | Adds self-service MEMBER registration, password recovery, and Admin member account management while preserving ADMIN provisioning and login behavior. | Owner-approved and implemented; runtime/acceptance verification follow-ups remain open. |
 | **4** | [PRD-4 — Campaign Email Push](prd-4-email-push/README.md) | Adds optional campaign-specific marketing email alongside Inbox delivery, with explicit opt-in, unsubscribe, and independent delivery operations. | Implemented and owner-approved; Email Push tests passed. Production sending remains subject to legal/provider/operational release gates. |
 | **5** | [PRD-5 — Security & Reliability Refinement](prd-5-security-reliability-refinement/README.md) | Focused remediation for login throttling, shared/bounded rate limits, async password-reset email, and marketing-email consent/send concurrency. | Owner-approved; implementation delivered for verification. |
-| **6** | [PRD-6 — Project Refactoring](prd-6-project-refactor/README.md) | Integrated Docker Compose runtime (Nginx + Frontend + Backend + PostgreSQL), product UI phase-label cleanup, documentation and isolated runtime smoke verification. | Owner-authorized; implementation delivered; Docker runtime acceptance verification pending. |
+| **6** | [PRD-6 — Project Refactoring](prd-6-project-refactor/README.md) | Integrated Docker Compose runtime (Nginx + Frontend + Backend + PostgreSQL), product UI phase-label cleanup, documentation and isolated runtime smoke verification. | Owner-approved; PRD-6 tests passed; accepted and complete (2026-11-30). |
 
 ## How to read the history
 
@@ -22,7 +22,7 @@ The numbered folders show the project's product evolution in chronological order
 
 ## Naming convention
 
-New initiatives should use the next available numeric prefix: `prd-6-<initiative-name>`, `prd-7-<initiative-name>`, and so on. Keep completed initiative folders in place so the sequence remains a stable project history.
+New initiatives should use the next available numeric prefix: `prd-7-<initiative-name>`, `prd-8-<initiative-name>`, and so on. Keep completed initiative folders in place so the sequence remains a stable project history.
 
 > The existing `memebr` spelling in `prd-3-memebr-management` is retained to match the initiative's established directory name and internal documentation; do not create a second alias folder.
 

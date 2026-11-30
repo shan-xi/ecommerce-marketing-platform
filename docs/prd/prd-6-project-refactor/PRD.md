@@ -1,9 +1,9 @@
 # Product Requirements Document — Project Refactoring
 
-**Status:** OWNER-AUTHORIZED — implementation delivered; runtime acceptance verification pending  
+**Status:** OWNER-APPROVED — implementation and PRD-6 verification accepted (2026-11-30)  
 **Version:** 0.1.0  
 **Owner:** Product Owner  
-**Baseline:** `ecommerce-marketing-platform-v0.1.0-project-refactor.zip`
+**Baseline:** `ecommerce-marketing-platform-v0.1.0-prd-project-refactor-test-pass.zip`
 
 ## Problem and context
 The project currently runs the PostgreSQL service in Docker Compose, while the React/Vite frontend and Spring Boot backend are started separately in local development. This is useful for development but does not provide a single-command, production-like local runtime. The product UI also contains a few completed implementation phase labels and phase-specific wording that are no longer meaningful to end users.
@@ -83,3 +83,8 @@ See [Acceptance Criteria](ACCEPTANCE_CRITERIA.md).
 2. Decide whether PostgreSQL host-port exposure is disabled by default (recommended) with an optional override for local tooling.
 3. Confirm whether a local SMTP test service such as Mailpit is wanted now or deferred; it is not required for this proposal.
 4. Confirm whether the smoke suite should use a disposable Compose project/database or the developer's local Compose volume. A disposable isolated environment is recommended for destructive tests.
+
+
+## Approval and completion
+
+The owner confirmed PRD-6 project-refactor tests passed and approved the delivered changes on 2026-11-30. The initiative is complete and accepted. See `ACCEPTANCE_CRITERIA.md` and `IMPLEMENTATION_REPORT.md` for the acceptance record and verification history.

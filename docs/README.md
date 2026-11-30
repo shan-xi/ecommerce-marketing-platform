@@ -49,7 +49,7 @@ Phase
 
 ## PRD-6 implementation status
 
-[PRD-6 — Project Refactoring](prd/prd-6-project-refactor/README.md) has been owner-authorized and implemented in source: integrated Docker Compose runtime, Nginx SPA/API routing, preserved Vite workflow, product UI copy cleanup, and isolated Docker smoke automation. Docker-based acceptance remains pending where Docker Engine is unavailable; see its [implementation report](prd/prd-6-project-refactor/IMPLEMENTATION_REPORT.md) for executed checks and limitations.
+[PRD-6 — Project Refactoring](prd/prd-6-project-refactor/README.md) is **owner-approved and accepted**. The owner confirmed the PRD-6 project-refactor test pass and approved the delivered integrated Docker Compose runtime, Nginx SPA/API routing, preserved Vite workflow, product UI copy cleanup, documentation, and isolated Docker smoke automation on 2026-11-30. The original implementation-environment limitations remain in its [implementation report](prd/prd-6-project-refactor/IMPLEMENTATION_REPORT.md) as historical context.
 
 ## PRD-5 implementation status
 
@@ -57,7 +57,7 @@ Phase
 
 ## New initiative structure
 
-Create the next numbered folder (`prd-6-<initiative-name>`, then `prd-7-<initiative-name>`, etc.) for each substantial feature or product change. Use the templates in
+Create the next numbered folder (`prd-7-<initiative-name>`, then `prd-8-<initiative-name>`, etc.) for each substantial feature or product change. Use the templates in
 `templates/` and scale the document set to the initiative's complexity. At minimum, retain the requirement, scope, key
 decisions, implementation boundary, and acceptance evidence.
 

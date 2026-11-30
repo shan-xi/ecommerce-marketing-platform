@@ -26,3 +26,12 @@ Documentation-only alignment for the owner-approved Member Registration & Manage
 - Runtime verification of disabled-member login, refresh, and protected-request rejection.
 
 These are intentionally not marked as passed. Owner approval of the PRD is not treated as evidence that these checks have run.
+
+
+## PRD-6 status update — 2026-11-30
+
+**Baseline:** `ecommerce-marketing-platform-v0.1.0-prd-project-refactor-test-pass.zip`
+
+The owner confirmed that PRD-6 project-refactor testing passed and explicitly approved the delivered changes. Updated the PRD-6 README, PRD, implementation plan, acceptance criteria, implementation report, PRD index, documentation hub, and product roadmap to record the initiative as **owner-approved, accepted, and complete**.
+
+The original implementation report's environment limitations were retained as historical context. This documentation-only update does not invent command-level logs or claim that those earlier blocked checks were run in the implementation environment; it records the owner's subsequent test-pass confirmation as the acceptance basis.

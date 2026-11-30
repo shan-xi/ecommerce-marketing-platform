@@ -172,6 +172,6 @@ docs/                     PRDs, architecture, database, API and testing document
 - [API specification](docs/api/API_SPECIFICATION.md) and [OpenAPI](docs/api/openapi.yaml)
 - [Automation test strategy](docs/testing/AUTOMATION_TEST_STRATEGY.md)
 - [PRD initiative index](docs/prd/README.md)
-- [PRD-6 Project Refactoring](docs/prd/prd-6-project-refactor/README.md) and [implementation report](docs/prd/prd-6-project-refactor/IMPLEMENTATION_REPORT.md)
+- [PRD-6 Project Refactoring](docs/prd/prd-6-project-refactor/README.md) — owner-approved and accepted after the PRD-6 test pass (2026-11-30); see its [implementation report](docs/prd/prd-6-project-refactor/IMPLEMENTATION_REPORT.md)
 
 Historical Phase 0–10 implementation records remain under `docs/prd/prd-1-mvp/development/`; they are engineering history, not product-facing UI copy. The platform remains a single-backend modular monolith. Kubernetes, cloud deployment, TLS provisioning, CI/CD, horizontal scaling, Live API Testing expansion, and browser E2E automation are outside PRD-6 scope.

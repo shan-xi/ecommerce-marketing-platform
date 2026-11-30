@@ -33,6 +33,10 @@ Add `--api` to run available safe live API suites. Use `--destructive-api` and/o
 | Cross-system regression | Frontend Node suite; Maven `clean verify`; TypeScript/Vite build when dependencies installed | `scripts/test/all.zsh` | Browser-based end-to-end across UI and backend is not yet implemented |
 | PRD-6 integrated Docker runtime | Isolated Compose build/start, container health, Nginx SPA/history fallback, `/api` proxy, CSRF, seeded admin login, auth cookie attributes, authenticated `/me`, refresh-token rotation, logout, and PostgreSQL restart plus ordinary `compose down`/`up` persistence | `zsh scripts/test/project-refactor.zsh` | Requires Docker Compose, curl, and Node.js; this is a runtime smoke suite, not browser E2E or the later PRD-5 Live API suite |
 
+## PRD-6 acceptance status
+
+The owner confirmed the PRD-6 project-refactor test pass and approved the delivered changes on 2026-11-30. The initiative's acceptance record is in [`docs/prd/prd-6-project-refactor/ACCEPTANCE_CRITERIA.md`](../prd/prd-6-project-refactor/ACCEPTANCE_CRITERIA.md). This approval does not imply that browser E2E automation or out-of-scope production deployment checks exist.
+
 ## Test layers
 
 - **Frontend tests:** existing Node `node:test` scripts; these are primarily source/contract/regression checks, not browser interaction tests.

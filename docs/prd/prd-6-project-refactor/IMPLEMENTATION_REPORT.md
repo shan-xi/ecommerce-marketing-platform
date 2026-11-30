@@ -1,8 +1,8 @@
 # PRD-6 Implementation Report — Project Refactoring
 
-**Status:** Implementation delivered; Docker runtime acceptance verification pending  
+**Status:** COMPLETE — owner confirmed PRD-6 test pass and approved changes (2026-11-30)  
 **Date:** 2026-11-30  
-**Baseline:** `ecommerce-marketing-platform-v0.1.0-prd-project-refactor-implement.zip`
+**Baseline:** `ecommerce-marketing-platform-v0.1.0-prd-project-refactor-test-pass.zip`
 
 ## 1. Scope delivered
 
@@ -110,3 +110,12 @@ The smoke script's own isolated project is automatically removed with its own vo
 The backend image build now matches the Compose build context (`./backend`). The Dockerfile uses the Maven executable supplied by the `maven:3.9.9-eclipse-temurin-21` builder image and copies `pom.xml` and `src/` from that context. It no longer attempts to copy the root-level `.mvn/` directory or `mvnw`, which are outside the backend build context.
 
 Validation: Dockerfile and Compose paths were inspected and aligned. A Docker image build still needs to be run in an environment with Docker Engine and registry access.
+
+
+## 6. Subsequent owner verification and acceptance (2026-11-30)
+
+After the implementation report above was prepared, the owner tested the `prd-6-project-refactor` delivery, confirmed **test pass**, and explicitly approved the changes. This subsequent owner confirmation closes the PRD-6 acceptance gate and supersedes the earlier pending-acceptance status.
+
+The implementation environment's original limitations in Section 3 are retained as historical evidence: Docker, zsh, dependency installation, and Maven verification were unavailable or blocked in that environment at the time. The owner-confirmed test pass was performed subsequently; detailed terminal output was not supplied with this documentation update, so no additional command-by-command results are fabricated here.
+
+**Final decision:** PRD-6 Project Refactoring is **OWNER-APPROVED / ACCEPTED / COMPLETE** as of 2026-11-30.
