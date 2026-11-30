@@ -274,7 +274,7 @@ public class CampaignEmailService {
                 (r,n)->new DeliveryTask(r.getObject("id",UUID.class),r.getObject("campaign_id",UUID.class),r.getObject("member_id",UUID.class),r.getInt("attempt_count")));
     }
 
-    private void process(DeliveryTask task) {
+    void process(DeliveryTask task) {
         Recipient recipient=jdbc.query("SELECT u.email,p.subscribed,p.withdrawn_at FROM members m LEFT JOIN users u ON u.id=m.user_id LEFT JOIN member_marketing_email_preferences p ON p.member_id=m.id WHERE m.id=:id",Map.of("id",task.memberId()),(r,n)->new Recipient(r.getString(1),r.getObject(2)!=null&&r.getBoolean(2),r.getTimestamp(3)!=null)).stream().findFirst().orElse(null);
         if(recipient==null) { terminal(task,"SKIPPED","MEMBER_NOT_FOUND",null); return; }
         String recipientEmail=normalizeEmail(recipient.email());
@@ -461,5 +461,5 @@ public class CampaignEmailService {
     public record UnsubscribeView(boolean valid,boolean subscribed,String message){}
     public static class Conflict extends RuntimeException { public final String code; public Conflict(String m,String c){super(m);code=c;} }
     public static class NotFound extends RuntimeException{}
-    private record DeliveryTask(UUID id,UUID campaignId,UUID memberId,int attempt){} private record Recipient(String email,boolean subscribed,boolean withdrawn){} private record CampaignCopy(UUID campaignId,String subject,String preheader,String headline,String body,String cta){}
+    record DeliveryTask(UUID id,UUID campaignId,UUID memberId,int attempt){} private record Recipient(String email,boolean subscribed,boolean withdrawn){} private record CampaignCopy(UUID campaignId,String subject,String preheader,String headline,String body,String cta){}
 }

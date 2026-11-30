@@ -41,7 +41,7 @@ class DatabaseSchemaIntegrationTest extends AbstractPostgresIntegrationTest {
 
         Integer appliedMigrations = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM flyway_schema_history WHERE success = TRUE", Integer.class);
-        assertThat(appliedMigrations).isEqualTo(6);
+        assertThat(appliedMigrations).isEqualTo(7);
     }
 
     @Test

@@ -1,6 +1,6 @@
 # Security Design
 
-**Status:** Current security contract — implemented authentication/member controls plus PRD-5 rate-limit and password-reset refinements. PRD-5 backend verification remains pending; see its [implementation report](../prd/prd-5-security-reliability-refinement/IMPLEMENTATION_REPORT.md).
+**Status:** Current security contract — implemented authentication/member controls plus PRD-5 rate-limit and password-reset refinements. PRD-5 automated coverage is expanded, while backend/Testcontainers execution remains pending; see its [implementation report](../prd/prd-5-security-reliability-refinement/IMPLEMENTATION_REPORT.md).
 
 ## 1. Security objectives
 
@@ -140,8 +140,10 @@ an anonymous visitor is redirected to sign in and then returned to the intended 
 - Throttled requests return HTTP 429 and `Retry-After`.
 - Trust `X-Forwarded-For` only when the immediate remote peer matches configured `TRUSTED_PROXY_CIDRS`; parse from the trusted side. Proxies must sanitize/append the client address. Direct requests ignore forwarded headers.
 - Password-reset requests enqueue durable jobs and return a generic response. Reset token material is AES-GCM encrypted in the database and cleared on terminal job status. Production must configure `PASSWORD_RESET_EMAIL_ENCRYPTION_KEY` with a high-entropy 32+ character value.
-- Password-reset email is asynchronous with bounded retry (up to five attempts). Before sending, the worker confirms that the token remains active. The same token is reused for retries.
+- Password-reset email is asynchronous with up to five total provider attempts. Before sending, the worker confirms that the token remains active. The same token is reused only for known transient failures where the provider has explicitly rejected the submission (for example, a connection failure before SMTP submission or a 4xx SMTP response). Known permanent failures become `FAILED`. Timeouts and other ambiguous outcomes become `UNKNOWN` and are never automatically retried. A `PROCESSING` job found during restart recovery also becomes `UNKNOWN`, because the provider may already have accepted it. The encrypted payload is cleared for `SENT`, `FAILED`, and `UNKNOWN` jobs.
+- The password-reset outbox does not yet persist worker ownership leases/heartbeats. Its current recovery policy is conservative, but multi-scheduler production operation requires lease-based claim ownership and stale-claim recovery; rate-limit multi-instance coverage does not establish that capability.
 - Marketing consent checkpoint and unsubscribe serialize on the preference row. Withdrawal committed before checkpoint blocks delivery; withdrawal after checkpoint is considered in-flight. Provider submission runs outside the lock.
+- Rate-limit decisions emit `security.rate_limit.decisions` with only the fixed endpoint scope and outcome labels. Password-reset outbox metrics expose pending/processing depth, oldest pending age, and bounded outcome counters; raw IP, account, email, token, and message-body values are never metric labels.
 
 
 ## 11. Local Docker proxy boundary

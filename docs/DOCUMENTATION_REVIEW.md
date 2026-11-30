@@ -35,3 +35,12 @@ These are intentionally not marked as passed. Owner approval of the PRD is not t
 The owner confirmed that PRD-6 project-refactor testing passed and explicitly approved the delivered changes. Updated the PRD-6 README, PRD, implementation plan, acceptance criteria, implementation report, PRD index, documentation hub, and product roadmap to record the initiative as **owner-approved, accepted, and complete**.
 
 The original implementation report's environment limitations were retained as historical context. This documentation-only update does not invent command-level logs or claim that those earlier blocked checks were run in the implementation environment; it records the owner's subsequent test-pass confirmation as the acceptance basis.
+
+
+## PRD-5 automated verification expansion — 2026-11-30
+
+**Baseline:** `ecommerce-marketing-platform-v0.1.0-prd-5-full-test.zip`
+
+Expanded PRD-5 automated coverage for rate-limit IP/account dimensions, shared PostgreSQL enforcement, fixed-window rollover/expiry, fail-closed behavior, password-reset fake SMTP outcomes and recovery, and campaign consent concurrency. Corrected password-reset outbox handling so ambiguous SMTP outcomes and interrupted `PROCESSING` jobs become terminal `UNKNOWN` rather than being automatically resent; added Flyway V7 for the new state. Updated the PRD-5 acceptance map, implementation report, architecture/security/database documentation, test orchestration, and privacy scanner.
+
+The frontend Node suite passed **66/66** in this delivery environment. Backend/Testcontainers execution remains pending because Docker, zsh, and a cached Maven distribution are unavailable here; the Maven Wrapper download was blocked by DNS/network access. No PRD-5 acceptance checkboxes are marked complete until the owner runs `zsh scripts/test/prd-5.zsh` successfully.

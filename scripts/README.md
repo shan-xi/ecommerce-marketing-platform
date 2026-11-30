@@ -10,7 +10,7 @@ Scripts are grouped by purpose. Run from the project root; all test scripts use 
 | `zsh scripts/test/prd-2.zsh` | UI refactor regressions: frontend tests/build + auth/routing-related backend and API contract tests |
 | `zsh scripts/test/prd-3.zsh` | Member registration/profile/management frontend and backend tests |
 | `zsh scripts/test/prd-4.zsh` | Campaign Email/Push frontend, delivery, publication, engagement, analytics backend tests |
-| `zsh scripts/test/prd-5.zsh` | Security/reliability focused backend tests, full backend verification and security log scan |
+| `zsh scripts/test/prd-5.zsh` | Frontend tests/build, focused security/reliability backend tests, full backend verification and security log scan |
 
 Run safe local API suites in addition to a PRD scope:
 
@@ -45,4 +45,4 @@ zsh scripts/test/all.zsh --api --destructive-api --fixture-api
 
 ### Security log scan notes
 
-The security scanner scans repository `logs/`, `test-results/`, and the local API-test scratch directory. It excludes `.headers` and `.cookies` files because these are intentional API-test session artifacts (cookie jars/response headers) stored with restrictive local permissions; they are credentials, not application logs. Do not share these files. Application logs and test reports remain scanned.
+The security scanner scans repository `logs/` and `test-results/` by default. It does not sweep unrelated `/tmp` API-test scratch data; pass an explicit path to `zsh scripts/test/scan-logs.zsh /path/to/audit` when that data should be audited. It excludes `.headers` and `.cookies` files because these are intentional API-test session artifacts (cookie jars/response headers) stored with restrictive local permissions; these are credentials, not application logs. Do not share these files. Reserved test/example email domains (`.test`, `.invalid`, `.example`, `.localhost`, and `example.com/.org/.net`) are not treated as real-address findings; ordinary email domains remain scanned.

@@ -1,6 +1,6 @@
 # Acceptance Criteria — Security & Reliability Refinement
 
-**Status:** Implemented in code; verification pending. Checklist reflects current verification state.
+**Status:** Implementation and automated coverage expanded; execution pending. Checkboxes represent verified outcomes, not merely the presence of test code.
 
 ## A. Login rate limiting
 - [ ] Under configured limits, valid credentials authenticate normally.
@@ -56,3 +56,28 @@
 - [ ] Phase deliverables and implementation report reviewed.
 - [ ] No unrelated changes included.
 - [ ] Owner approval recorded before marking initiative accepted.
+
+
+## Automated verification map
+
+| Concern | Automated coverage |
+|---|---|
+| Shared fixed-window concurrency across application instances | `RateLimitConcurrencyIntegrationTest` (client-IP threshold, persisted bucket across service recreation, concurrent shared-store limit, fixed-window rollover and expiry cleanup) |
+| Rate-limit backend outage / fail-closed response and bounded metric labels | `RateLimitServiceTest` |
+| Login account-key throttling and normalized registration/reset email keys | `AuthFlowIntegrationTest`, `MemberRegistrationIntegrationTest` |
+| Email normalization and generic reset response | `MemberRegistrationIntegrationTest` |
+| Reset-token single use and session invalidation | `MemberRegistrationIntegrationTest` |
+| Reset request does not synchronously call SMTP; a newer request revokes the previous token | `PasswordResetEmailOutboxDeliveryIntegrationTest` |
+| Fake SMTP success, connection/SMTP 4xx retry, SMTP 5xx/auth permanent failure, ambiguous timeout, retry exhaustion and restart recovery | `PasswordResetEmailOutboxDeliveryIntegrationTest` |
+| Outbox terminal timestamps, retry scheduling and payload cleanup | `PasswordResetEmailOutboxIntegrationTest` and `PasswordResetEmailOutboxDeliveryIntegrationTest` |
+| Consent withdrawal/checkpoint concurrency, skipped reason and interrupted-send recovery | `CampaignEmailIntegrationTest` |
+| Authentication, CSRF, CORS, role boundary and refresh rotation | `AuthSecurityIntegrationTest`, `RefreshRotationIntegrationTest`, `MemberRegistrationIntegrationTest` |
+| Sensitive-data and SQL-error log scanning | `scripts/test/scan-logs.zsh` |
+
+Run the full PRD-5 gate from the repository root on macOS with Docker Desktop and Java 21:
+
+```zsh
+zsh scripts/test/prd-5.zsh
+```
+
+The script runs frontend Node tests and the production typecheck/build (when dependencies are installed), focused PRD-5 backend tests, the complete backend `clean verify` suite (including Flyway migrations and PostgreSQL Testcontainers), and the security log scan. Build/typecheck also requires `npm ci` in `frontend`; SMTP provider E2E remains a separate environment-specific check.

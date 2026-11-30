@@ -1,104 +1,64 @@
 package com.example.marketingplatform.member.presentation;
 
+import com.example.marketingplatform.member.application.MemberAuthService;
+import com.example.marketingplatform.security.ratelimit.RateLimitService;
 import jakarta.servlet.http.HttpServletRequest;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
-import com.example.marketingplatform.security.ratelimit.RateLimitService;
-import com.example.marketingplatform.member.application.PasswordResetEmailOutboxService;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.SecureRandom;
-import java.time.Instant;
 import java.sql.Timestamp;
-import java.time.temporal.ChronoUnit;
+import java.time.Instant;
 import java.util.*;
 
 @RestController
 public class MemberManagementController {
-    private static final Logger log = LoggerFactory.getLogger(MemberManagementController.class);
-    private static final SecureRandom RANDOM = new SecureRandom();
     private final NamedParameterJdbcTemplate jdbc;
-    private final PasswordEncoder passwords;
-    private final String mailFrom;
-    private final int tokenTtl;
     private final RateLimitService rateLimits;
-    private final PasswordResetEmailOutboxService resetOutbox;
+    private final MemberAuthService memberAuth;
 
-    public MemberManagementController(NamedParameterJdbcTemplate jdbc, PasswordEncoder passwords,
-            RateLimitService rateLimits, PasswordResetEmailOutboxService resetOutbox,
-            @Value("${MAIL_FROM:}") String mailFrom,
-            @Value("${PASSWORD_RESET_TOKEN_TTL_MINUTES:30}") int tokenTtl) {
-        this.jdbc=jdbc; this.passwords=passwords; this.mailFrom=mailFrom;
-        this.tokenTtl=Math.max(5, Math.min(tokenTtl, 120)); this.rateLimits=rateLimits; this.resetOutbox=resetOutbox;
-        if (mailFrom.isBlank()) log.warn("Password reset email is disabled: SMTP sender configuration is incomplete.");
+    public MemberManagementController(NamedParameterJdbcTemplate jdbc, RateLimitService rateLimits,
+            MemberAuthService memberAuth) {
+        this.jdbc = jdbc;
+        this.rateLimits = rateLimits;
+        this.memberAuth = memberAuth;
     }
 
     @PostMapping("/api/v1/auth/register")
     @ResponseStatus(HttpStatus.CREATED)
-    @Transactional
     public Map<String,Object> register(@RequestBody RegisterRequest req, HttpServletRequest http) {
         rateLimits.check("register-ip", rateLimits.clientIp(http), 10, 3600);
         String email = req.email()==null ? "" : req.email().trim().toLowerCase(Locale.ROOT);
         String name = req.displayName()==null ? "" : req.displayName().trim();
-        validateEmail(email); validatePassword(req.password());
+        validateEmail(email);
+        validatePassword(req.password());
         rateLimits.check("register-email", sha256(email), 5, 3600);
-        if (name.isBlank() || name.length()>120) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Display name must be 1-120 characters.");
-        Instant now=Instant.now(); UUID userId=UUID.randomUUID(), memberId=UUID.randomUUID();
-        try {
-            jdbc.update("INSERT INTO users(id,email,password_hash,role,status,created_at,updated_at) VALUES(:id,:email,:hash,'MEMBER','ACTIVE',:now,:now)",
-                    Map.of("id",userId,"email",email,"hash",passwords.encode(req.password()),"now",Timestamp.from(now)));
-            jdbc.update("INSERT INTO members(id,user_id,display_name,registered_at,membership_tier,order_count,total_spending,created_at,updated_at) VALUES(:id,:uid,:name,:now,'STANDARD',0,0,:now,:now)",
-                    Map.of("id",memberId,"uid",userId,"name",name,"now",Timestamp.from(now)));
-        } catch (DuplicateKeyException ex) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"EMAIL_ALREADY_REGISTERED");
+        if (name.isBlank() || name.length()>120) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Display name must be 1-120 characters.");
         }
-        return Map.of("data",Map.of("userId",userId,"memberId",memberId,"email",email,"displayName",name,"role","MEMBER","status","ACTIVE"));
+        return memberAuth.register(email, name, req.password());
     }
 
     @PostMapping("/api/v1/auth/password-reset/request")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    @Transactional
     public Map<String,Object> requestReset(@RequestBody ResetRequest req, HttpServletRequest http) {
         String email=req.email()==null?"":req.email().trim().toLowerCase(Locale.ROOT);
         rateLimits.check("reset-request-ip", rateLimits.clientIp(http), 5, 3600);
         rateLimits.check("reset-request-email", sha256(email), 3, 3600);
-        var rows=jdbc.query("SELECT id FROM users WHERE lower(btrim(email))=:email AND role='MEMBER' AND status='ACTIVE'",Map.of("email",email),(rs,n)->rs.getObject(1,UUID.class));
-        if (!rows.isEmpty() && !mailFrom.isBlank()) {
-            UUID userId=rows.get(0); String token=randomToken(); Instant now=Instant.now();
-            jdbc.update("UPDATE password_reset_tokens SET revoked_at=:now WHERE user_id=:uid AND consumed_at IS NULL AND revoked_at IS NULL",Map.of("now",Timestamp.from(now),"uid",userId));
-            jdbc.update("INSERT INTO password_reset_tokens(id,user_id,token_hash,created_at,expires_at) VALUES(:id,:uid,:hash,:now,:expires)",
-                    Map.of("id",UUID.randomUUID(),"uid",userId,"hash",sha256(token),"now",Timestamp.from(now),"expires",Timestamp.from(now.plus(tokenTtl,ChronoUnit.MINUTES))));
-            resetOutbox.enqueue(userId, token);
-        }
-        return Map.of("data",Map.of("message","If this email belongs to an eligible member account, a password reset link will be sent."));
+        return memberAuth.requestReset(email);
     }
 
     @PostMapping("/api/v1/auth/password-reset/confirm")
-    @Transactional
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void confirmReset(@RequestBody ConfirmResetRequest req, HttpServletRequest http) {
         rateLimits.check("reset-confirm-ip", rateLimits.clientIp(http), 10, 3600);
         if(req.token()==null || req.token().length()>256) throw resetInvalid();
         validatePassword(req.newPassword());
         rateLimits.check("reset-confirm-token", sha256(req.token()), 5, 3600);
-        String hash=sha256(req.token()); Instant now=Instant.now();
-        var rows=jdbc.query("SELECT id,user_id FROM password_reset_tokens WHERE token_hash=:hash AND consumed_at IS NULL AND revoked_at IS NULL AND expires_at>:now FOR UPDATE",Map.of("hash",hash,"now",Timestamp.from(now)),(rs,n)->Map.of("id",rs.getObject("id",UUID.class),"userId",rs.getObject("user_id",UUID.class)));
-        if(rows.isEmpty()) throw resetInvalid();
-        UUID tokenId=(UUID)rows.get(0).get("id"), userId=(UUID)rows.get(0).get("userId");
-        int changed=jdbc.update("UPDATE users SET password_hash=:password,token_version=token_version+1,updated_at=:now WHERE id=:uid AND role='MEMBER' AND status='ACTIVE'",Map.of("password",passwords.encode(req.newPassword()),"now",Timestamp.from(now),"uid",userId));
-        if(changed!=1) throw resetInvalid();
-        jdbc.update("UPDATE password_reset_tokens SET consumed_at=:now WHERE id=:id",Map.of("now",Timestamp.from(now),"id",tokenId));
-        jdbc.update("UPDATE password_reset_tokens SET revoked_at=:now WHERE user_id=:uid AND id<>:id AND consumed_at IS NULL AND revoked_at IS NULL",Map.of("now",Timestamp.from(now),"uid",userId,"id",tokenId));
-        jdbc.update("UPDATE refresh_token_sessions SET revoked_at=:now WHERE user_id=:uid AND revoked_at IS NULL",Map.of("now",Timestamp.from(now),"uid",userId));
+        memberAuth.confirmReset(req.token(), req.newPassword());
     }
 
     @GetMapping("/api/v1/admin/members")
@@ -135,8 +95,7 @@ public class MemberManagementController {
         return Map.of("data",Map.of("memberId",memberId,"status",req.status()));
     }
 
-    private String randomToken(){byte[] b=new byte[32];RANDOM.nextBytes(b);return Base64.getUrlEncoder().withoutPadding().encodeToString(b);}
-    private static String sha256(String s){try{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8)));}catch(Exception e){throw new IllegalStateException(e);}}
+    private static String sha256(String s){try{return HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8)));}catch(Exception e){throw new IllegalStateException(e);}}
     private ResponseStatusException resetInvalid(){return new ResponseStatusException(HttpStatus.BAD_REQUEST,"PASSWORD_RESET_INVALID");}
     private void validateEmail(String e){if(e.length()>320 || !e.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid email address.");}
     private void validatePassword(String p){if(p==null || p.length()<10 || p.getBytes(StandardCharsets.UTF_8).length>72 || !p.matches("(?s).*[A-Za-z].*") || !p.matches("(?s).*\\d.*")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Password must be at least 10 characters and include a letter and a number (maximum 72 UTF-8 bytes).");}

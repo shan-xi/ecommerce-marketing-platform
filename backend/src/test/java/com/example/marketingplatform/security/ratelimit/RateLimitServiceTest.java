@@ -2,9 +2,46 @@ package com.example.marketingplatform.security.ratelimit;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.web.server.ResponseStatusException;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import java.util.Map;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RateLimitServiceTest {
+    @Test void databaseFailureFailsClosedWithServiceUnavailable() {
+        NamedParameterJdbcTemplate jdbc = mock(NamedParameterJdbcTemplate.class);
+        when(jdbc.queryForObject(anyString(), any(Map.class), eq(Integer.class)))
+                .thenThrow(new DataAccessResourceFailureException("database unavailable"));
+        RateLimitService service = new RateLimitService(jdbc, "");
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> service.check("login-account", "hashed-account-key", 10, 900));
+
+        assertEquals(503, exception.getStatusCode().value());
+    }
+
+
+    @Test void rateLimitMetricsUseOnlyBoundedScopeAndOutcomeLabels() {
+        NamedParameterJdbcTemplate jdbc = mock(NamedParameterJdbcTemplate.class);
+        when(jdbc.queryForObject(anyString(), any(Map.class), eq(Integer.class))).thenReturn(1);
+        SimpleMeterRegistry metrics = new SimpleMeterRegistry();
+        RateLimitService service = new RateLimitService(jdbc, "", metrics);
+
+        service.check("untrusted-scope", "member@example.test", 5, 900);
+
+        assertEquals(1.0, metrics.get("security.rate_limit.decisions")
+                .tag("scope", "other").tag("outcome", "allowed").counter().count());
+        assertTrue(metrics.getMeters().stream().noneMatch(meter -> meter.getId().getTags().stream()
+                .anyMatch(tag -> tag.getValue().contains("member@example.test"))));
+    }
+
     @Test void retryAfterHeaderIsReturnedForThrottledRequests() {
         RateLimitExceededException exception=new RateLimitExceededException(42);
         assertEquals("42",exception.getHeaders().getFirst("Retry-After"));

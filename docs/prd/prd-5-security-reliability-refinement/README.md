@@ -26,3 +26,8 @@ Owner approval was recorded on 2026-11-30. Implementation follows the approved P
 ## Automated regression testing
 
 Project-wide test coverage and commands are maintained in [`docs/testing/AUTOMATION_TEST_STRATEGY.md`](../../testing/AUTOMATION_TEST_STRATEGY.md). Run the corresponding scope from `scripts/test/` before acceptance.
+
+
+## Current verification status
+
+The implementation now includes automated PostgreSQL/Testcontainers coverage for shared rate-limit concurrency, fake SMTP delivery outcomes, password-reset recovery, and campaign consent concurrency. Run `zsh scripts/test/prd-5.zsh` on macOS with Java 21 and Docker Desktop. The checklist remains open until that full command passes; a fake SMTP test is not a live provider deliverability test.

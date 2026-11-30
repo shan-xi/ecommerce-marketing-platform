@@ -596,7 +596,7 @@ Stores hashed rate-limit keys, fixed-window start epoch, count, and expiration. 
 
 ### `password_reset_email_jobs`
 
-Durable outbox records reference a member user, encrypted reset-token delivery payload, status (`PENDING`, `PROCESSING`, `SENT`, `FAILED`), attempt count, retry time, sanitized error type, and lifecycle timestamps. The payload is AES-GCM protected and cleared on terminal status. SMTP delivery occurs asynchronously; the request endpoint returns a generic response. The worker verifies that the token remains active before sending.
+Durable outbox records reference a member user, encrypted reset-token delivery payload, status (`PENDING`, `PROCESSING`, `SENT`, `FAILED`, `UNKNOWN`), attempt count, retry time, sanitized error type, and lifecycle timestamps. The payload is AES-GCM protected and cleared on terminal status. SMTP delivery occurs asynchronously; the request endpoint returns a generic response. The worker verifies that the token remains active before sending. Known transient failures may retry up to five total attempts; known permanent failures become `FAILED`. A timeout/ambiguous provider result, or a `PROCESSING` job found during restart recovery, becomes `UNKNOWN` and is never automatically resent. A member can request a fresh reset link instead.
 
 ### `campaign_email_deliveries.consent_checkpoint_at`
 
@@ -604,4 +604,4 @@ Records the final consent checkpoint timestamp. The checkpoint locks the member'
 
 ### Migration
 
-PRD-5 adds these structures/fields in Flyway `V6__security_reliability_refinement.sql`. Verify migration checksum and apply only to databases where V6 has not already been applied.
+PRD-5 initially adds these structures/fields in Flyway `V6__security_reliability_refinement.sql`. `V7__password_reset_email_ambiguous_outcome.sql` extends the password-reset job status constraint to include `UNKNOWN`. Apply migrations through Flyway; do not edit an already-applied migration or manually change its checksum.

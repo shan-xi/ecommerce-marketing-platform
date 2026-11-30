@@ -1,26 +1,26 @@
 # Implementation Plan — Security & Reliability Refinement
 
-**Status:** OWNER-APPROVED — implementation delivered; verification pending  
+**Status:** OWNER-APPROVED — implementation and automated coverage expanded; backend execution pending  
 **Scope:** Targeted remediation of code-review findings.
 
 ## Phase 0 — Approved technical decisions
 - Rate limiting is database-backed PostgreSQL with expiring, hashed bucket keys and scheduled cleanup. Storage failure is fail-closed (HTTP 503).
 - Login limits: 30/IP and 10/normalized-account per 15 minutes. Registration: 10/IP and 5/email per hour. Reset request: 5/IP and 3/email per hour. Reset confirmation: 10/IP and 5/token per hour.
 - Client IP trusts forwarded headers only when the immediate remote address matches configured `TRUSTED_PROXY_CIDRS`; the chain is parsed from the trusted side; the proxy must sanitize/append the client address.
-- Password-reset email is a durable outbox. Reset-token material is AES-GCM encrypted in the database; configure a high-entropy `PASSWORD_RESET_EMAIL_ENCRYPTION_KEY` (32+ characters) for production. Retries are bounded to five attempts with exponential delay; the same reset token/link is reused.
+- Password-reset email is a durable outbox. Reset-token material is AES-GCM encrypted in the database; configure a high-entropy `PASSWORD_RESET_EMAIL_ENCRYPTION_KEY` (32+ characters) for production. Known transient SMTP rejections are retried with exponential delay up to five total attempts; the same reset token/link is reused only when non-acceptance is known. Permanent failures become `FAILED`; ambiguous provider outcomes and interrupted `PROCESSING` jobs become terminal `UNKNOWN` and are never automatically resent.
 - Consent checkpoint serializes against preference withdrawal via the preference-row lock. A withdrawal committed before the checkpoint suppresses send; after checkpoint the provider submission is defined as in-flight and may complete. SMTP remains outside the database lock/transaction.
 - Production marketing email gates and PRD-4 delivery reconciliation behavior remain unchanged.
 
-**Implementation status:** code and supporting tests/docs have been added; full backend verification remains pending due environment dependency/runtime limitations.
+**Implementation status:** expanded automated coverage and the ambiguous-outcome safety correction have been added. Full backend execution remains pending until Java/Maven dependencies and Docker/Testcontainers are available.
 
 | Phase | Status |
 |---|---|
 | Phase 0 — Decisions | Approved and documented |
-| Phase 1 — Login rate limiting | Implemented; backend tests pending |
-| Phase 2 — Registration/reset throttling | Implemented; backend tests pending |
-| Phase 3 — Async reset email | Implemented; outbox lifecycle integration regression tests added; runtime verification pending |
-| Phase 4 — Consent checkpoint | Implemented; concurrency tests pending |
-| Phase 5 — Verification/docs | Partial; frontend tests pass, build/backend verification blocked by unavailable dependencies |
+| Phase 1 — Login rate limiting | Implemented; unit and shared-store concurrency tests added; execution pending |
+| Phase 2 — Registration/reset throttling | Implemented; normalized-key and fail-closed tests added; execution pending |
+| Phase 3 — Async reset email | Implemented; fake SMTP success/retry/permanent/ambiguous/recovery tests added; execution pending |
+| Phase 4 — Consent checkpoint | Implemented; concurrent withdrawal/checkpoint and skip-state tests added; execution pending |
+| Phase 5 — Verification/docs | Expanded automation and docs delivered; backend/Testcontainers execution remains blocked in this build environment |
 
 
 ## Phase 0 — Decisions & technical baseline (completed)
@@ -97,6 +97,6 @@
 - Preserve cookie security, CSRF, CORS, refresh rotation/reuse detection and token invalidation.
 - Reset request response remains generic; do not expose account eligibility.
 - Marketing consent remains affirmative opt-in; production marketing sends remain gated by PRD-4.
-- No automatic resend of accepted or ambiguous campaign-email submissions.
+- No automatic resend of accepted or ambiguous campaign-email submissions. Password-reset SMTP ambiguity follows the same conservative rule: mark `UNKNOWN` and require a fresh user request rather than automatically resend.
 - No secrets or raw tokens in repository, ZIP, logs, metrics, or public API.
 - Avoid DB locks across SMTP calls unless the approved design demonstrates necessity and safe behavior.

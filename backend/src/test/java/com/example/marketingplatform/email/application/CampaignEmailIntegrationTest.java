@@ -13,6 +13,8 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -150,6 +152,102 @@ class CampaignEmailIntegrationTest extends AbstractPostgresIntegrationTest {
         assertTrue(email.finalConsentCheckpoint(secondDelivery,memberId).allowed());
         email.updatePreference(userId,new CampaignEmailService.PreferenceWrite(false,null));
         assertNotNull(jdbc.queryForObject("SELECT consent_checkpoint_at FROM campaign_email_deliveries WHERE id=:id",Map.of("id",secondDelivery),Timestamp.class));
+    }
+
+
+    @Test
+    void withdrawnConsentIsPersistedAsSkippedWithSanitizedReason() {
+        UUID campaign=createCampaign(); createCoupon(campaign);
+        email.saveSettings(campaign,new CampaignEmailService.EmailSettingsWrite(true,"Subject","","Headline","Body","View"),UUID.fromString("10000000-0000-4000-8000-000000000001"));
+        phase7.saveMessage(campaign,new Phase7Service.MessageWrite("Inbox","Inbox body"));
+        UUID userId=UUID.fromString("10000000-0000-4000-8000-000000000002");
+        UUID memberId=UUID.fromString("20000000-0000-4000-8000-000000000001");
+        email.updatePreference(userId,new CampaignEmailService.PreferenceWrite(false,null));
+        phase7.publish(campaign);
+        UUID delivery=jdbc.queryForObject("SELECT id FROM campaign_email_deliveries WHERE campaign_id=:campaign AND member_id=:member",Map.of("campaign",campaign,"member",memberId),UUID.class);
+        jdbc.update("UPDATE campaign_email_deliveries SET status='PROCESSING' WHERE id=:id",Map.of("id",delivery));
+
+        email.process(new CampaignEmailService.DeliveryTask(delivery,campaign,memberId,1));
+
+        var row=jdbc.queryForMap(
+                "SELECT status,skip_reason,sanitized_error,eligible FROM campaign_email_deliveries WHERE id=:id",
+                Map.of("id", delivery));
+        assertEquals("SKIPPED",row.get("status"));
+        assertEquals("UNSUBSCRIBED_OR_WITHDRAWN",row.get("skip_reason"));
+        assertNull(row.get("sanitized_error"));
+        assertEquals(false,row.get("eligible"));
+    }
+
+    @Test
+    void concurrentWithdrawalAndFinalCheckpointSerializeOnPreferenceRow() throws Exception {
+        UUID userId=UUID.fromString("10000000-0000-4000-8000-000000000002");
+        UUID memberId=UUID.fromString("20000000-0000-4000-8000-000000000001");
+        for(int iteration=0;iteration<5;iteration++) {
+            UUID campaign=createCampaign(); createCoupon(campaign);
+            email.saveSettings(campaign,new CampaignEmailService.EmailSettingsWrite(true,"Subject","","Headline","Body","View"),UUID.fromString("10000000-0000-4000-8000-000000000001"));
+            phase7.saveMessage(campaign,new Phase7Service.MessageWrite("Inbox","Inbox body"));
+            email.updatePreference(userId,new CampaignEmailService.PreferenceWrite(true,"marketing-email-v1"));
+            phase7.publish(campaign);
+            UUID delivery=jdbc.queryForObject("SELECT id FROM campaign_email_deliveries WHERE campaign_id=:campaign AND member_id=:member",Map.of("campaign",campaign,"member",memberId),UUID.class);
+            jdbc.update("UPDATE campaign_email_deliveries SET status='PROCESSING' WHERE id=:id",Map.of("id",delivery));
+
+            CountDownLatch ready=new CountDownLatch(2);
+            CountDownLatch start=new CountDownLatch(1);
+            try(var executor=Executors.newFixedThreadPool(2)) {
+                var withdrawal=executor.submit(()->{
+                    ready.countDown(); start.await();
+                    email.updatePreference(userId,new CampaignEmailService.PreferenceWrite(false,null));
+                    return true;
+                });
+                var checkpoint=executor.submit(()->{
+                    ready.countDown(); start.await();
+                    return email.finalConsentCheckpoint(delivery,memberId);
+                });
+                ready.await(); start.countDown();
+                withdrawal.get();
+                CampaignEmailService.ConsentCheckpoint result=checkpoint.get();
+                boolean recorded=jdbc.queryForObject(
+                        "SELECT consent_checkpoint_at IS NOT NULL FROM campaign_email_deliveries WHERE id=:id",
+                        Map.of("id", delivery), Boolean.class);
+                boolean eligible=jdbc.queryForObject(
+                        "SELECT eligible FROM campaign_email_deliveries WHERE id=:id",
+                        Map.of("id", delivery), Boolean.class);
+                assertEquals(result.allowed(),recorded,"checkpoint result must match the committed audit timestamp");
+                assertEquals(result.allowed(),eligible,"checkpoint result must match delivery eligibility");
+                assertFalse(email.getPreference(userId).subscribed());
+            }
+        }
+    }
+
+    @Test
+    void interruptedCampaignEmailSubmissionBecomesUnknownAndIsNotRequeued() {
+        UUID campaign=createCampaign(); createCoupon(campaign);
+        email.saveSettings(campaign,new CampaignEmailService.EmailSettingsWrite(true,"Subject","","Headline","Body","View"),UUID.fromString("10000000-0000-4000-8000-000000000001"));
+        phase7.saveMessage(campaign,new Phase7Service.MessageWrite("Inbox","Inbox body"));
+        phase7.publish(campaign);
+        jdbc.update("UPDATE campaign_email_deliveries SET status='PROCESSING' WHERE campaign_id=:campaign",Map.of("campaign",campaign));
+
+        email.recoverInterrupted();
+        email.recoverInterrupted();
+
+        assertEquals(2,jdbc.queryForObject("SELECT count(*) FROM campaign_email_deliveries WHERE campaign_id=:campaign AND status='UNKNOWN'",Map.of("campaign",campaign),Integer.class));
+        assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM campaign_email_deliveries WHERE campaign_id=:campaign AND status='PENDING'",Map.of("campaign",campaign),Integer.class));
+    }
+
+
+    @Test
+    void acceptedCampaignEmailDeliveriesRemainTerminalAcrossWorkerRecovery() {
+        UUID campaign=createCampaign(); createCoupon(campaign);
+        email.saveSettings(campaign,new CampaignEmailService.EmailSettingsWrite(true,"Subject","","Headline","Body","View"),UUID.fromString("10000000-0000-4000-8000-000000000001"));
+        phase7.saveMessage(campaign,new Phase7Service.MessageWrite("Inbox","Inbox body"));
+        phase7.publish(campaign);
+        jdbc.update("UPDATE campaign_email_deliveries SET status='ACCEPTED',provider_accepted_at=now() WHERE campaign_id=:campaign",Map.of("campaign",campaign));
+
+        email.recoverInterrupted();
+        email.recoverInterrupted();
+
+        assertEquals(2,jdbc.queryForObject("SELECT count(*) FROM campaign_email_deliveries WHERE campaign_id=:campaign AND status='ACCEPTED'",Map.of("campaign",campaign),Integer.class));
+        assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM campaign_email_deliveries WHERE campaign_id=:campaign AND status='PENDING'",Map.of("campaign",campaign),Integer.class));
     }
 
     @Test

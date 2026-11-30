@@ -25,7 +25,7 @@ The product evolved through the numbered initiatives:
 2. [PRD-2 — UI Refactor](../prd/prd-2-ui-refactor/README.md): distinct Admin Portal and Member Storefront experiences.
 3. [PRD-3 — Member Management](../prd/prd-3-memebr-management/README.md): member registration, password recovery, profile, and Admin account management.
 4. [PRD-4 — Campaign Email Push](../prd/prd-4-email-push/README.md): optional campaign marketing email with consent and independent delivery.
-5. [PRD-5 — Security & Reliability Refinement](../prd/prd-5-security-reliability-refinement/README.md): targeted rate limiting, asynchronous password-reset email, and campaign-email consent/send coordination. Backend verification remains pending in the implementation report.
+5. [PRD-5 — Security & Reliability Refinement](../prd/prd-5-security-reliability-refinement/README.md): targeted rate limiting, asynchronous password-reset email, and campaign-email consent/send coordination. Expanded automated coverage is included; backend/Testcontainers execution remains pending in the implementation report.
 6. [PRD-6 — Project Refactoring](../prd/prd-6-project-refactor/README.md): integrated local Docker runtime, Nginx routing, documentation, and isolated runtime smoke automation; owner-approved and accepted.
 
 See the [Product Roadmap](PRODUCT_ROADMAP.md) for initiative status.

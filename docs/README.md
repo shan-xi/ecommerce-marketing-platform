@@ -53,7 +53,7 @@ Phase
 
 ## PRD-5 implementation status
 
-[PRD-5 — Security & Reliability Refinement](prd/prd-5-security-reliability-refinement/README.md) is owner-approved. Targeted rate limiting, asynchronous password-reset delivery, and campaign-email consent checkpoint code have been delivered. Backend and integration verification remain pending; see the implementation report.
+[PRD-5 — Security & Reliability Refinement](prd/prd-5-security-reliability-refinement/README.md) is owner-approved. Targeted rate limiting, asynchronous password-reset delivery, and campaign-email consent checkpoint code have been delivered. Expanded automated coverage is included; backend/Testcontainers execution remains pending. See the implementation report.
 
 ## New initiative structure
 

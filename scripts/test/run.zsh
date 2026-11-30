@@ -7,7 +7,7 @@ SCOPE="all"; RUN_API=false; RUN_DESTRUCTIVE_API=false; RUN_FIXTURE_API=false
 RESULT_DIR="${TEST_RESULTS_DIR:-$ROOT_DIR/test-results/automation}"
 mkdir -p "$RESULT_DIR"; chmod 700 "$RESULT_DIR" 2>/dev/null || true
 REPORT="$RESULT_DIR/summary.txt"; : > "$REPORT"
-PASS=0; FAIL=0; BLOCKED=0; SKIP=0; RESULTS=()
+PASS=0; FAIL=0; BLOCKED=0; SKIP=0; STEP_INDEX=0; RESULTS=()
 usage() { cat <<'USAGE'
 Usage: zsh scripts/test/run.zsh [--scope all|prd2|prd3|prd4|prd5] [options]
 Options:
@@ -35,7 +35,11 @@ while [[ $# -gt 0 ]]; do
 done
 if [[ "$SCOPE" != all && "$SCOPE" != prd2 && "$SCOPE" != prd3 && "$SCOPE" != prd4 && "$SCOPE" != prd5 ]]; then print -u2 "Unsupported scope: $SCOPE"; exit 2; fi
 run_step() {
-  local name="$1"; shift; local log="$RESULT_DIR/${name//[^A-Za-z0-9._-]/_}.log"
+  local name="$1"; shift
+  (( STEP_INDEX += 1 ))
+  local slug="${name//[^A-Za-z0-9._-]/_}"
+  slug="${slug[1,48]}"
+  local log="$RESULT_DIR/$(printf %02d "$STEP_INDEX")-${slug}.log"
   print "\n===== $name ====="
   if "$@" 2>&1 | tee "$log"; then RESULTS+=("PASS | $name | $log"); (( PASS += 1 ));
   else local rc=$?; RESULTS+=("FAIL | $name | exit=$rc | $log"); (( FAIL += 1 )); print -u2 "FAILED: $name (exit $rc)"; fi
@@ -57,7 +61,7 @@ case "$SCOPE" in
   prd2) run_frontend_tests; run_frontend_build; run_backend_focused "AuthFlowIntegrationTest,AuthSecurityIntegrationTest,RefreshRotationIntegrationTest,AudienceSegmentApiIntegrationTest,CampaignRepositoryIntegrationTest,CouponServiceValidationTest,CampaignAnalyticsIntegrationTest" ;;
   prd3) run_frontend_tests; run_step "PRD-3 frontend member-related tests" node --test frontend/scripts/phase3-member.test.mjs frontend/scripts/member-management.test.mjs; run_backend_focused "MemberRegistrationIntegrationTest,MemberProfileIntegrationTest,AuthFlowIntegrationTest,AuthSecurityIntegrationTest,RefreshRotationIntegrationTest" ;;
   prd4) run_frontend_tests; run_step "PRD-4 frontend email/push tests" node --test frontend/scripts/prd4-email-push.test.mjs frontend/scripts/phase9-analytics.test.mjs; run_backend_focused "CampaignEmailIntegrationTest,Phase7PublicationDeliveryIntegrationTest,CampaignExperienceIntegrationTest,CampaignAnalyticsIntegrationTest" ;;
-  prd5) run_frontend_tests; run_backend_focused "AuthSecurityIntegrationTest,MemberRegistrationIntegrationTest,RateLimitServiceTest,CampaignEmailIntegrationTest,DatabaseSchemaIntegrationTest,PasswordResetEmailOutboxIntegrationTest"; run_backend_tests; run_security_scan ;;
+  prd5) run_frontend_tests; run_frontend_build; run_backend_focused "AuthSecurityIntegrationTest,AuthFlowIntegrationTest,RefreshRotationIntegrationTest,MemberRegistrationIntegrationTest,RateLimitServiceTest,RateLimitConcurrencyIntegrationTest,CampaignEmailIntegrationTest,DatabaseSchemaIntegrationTest,PasswordResetEmailOutboxIntegrationTest,PasswordResetEmailOutboxDeliveryIntegrationTest"; run_backend_tests; run_security_scan ;;
 esac
 if $RUN_API; then
   if [[ "$SCOPE" == all || "$SCOPE" == prd2 ]]; then run_api_suite scripts/api-tests/suites/phase3-auth-verification.zsh; run_api_suite scripts/api-tests/suites/phase4-audience-verification.zsh; run_api_suite scripts/api-tests/suites/phase5-campaign-verification.zsh; fi

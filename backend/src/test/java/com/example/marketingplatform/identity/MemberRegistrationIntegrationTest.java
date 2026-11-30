@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest
+@SpringBootTest(properties = "MAIL_FROM=")
 @AutoConfigureMockMvc
 class MemberRegistrationIntegrationTest extends AbstractPostgresIntegrationTest {
     @Autowired MockMvc mvc;
@@ -47,6 +47,26 @@ class MemberRegistrationIntegrationTest extends AbstractPostgresIntegrationTest 
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("EMAIL_ALREADY_REGISTERED"));
     }
 
+
+    @Test
+    void registrationRateLimitUsesTheSameNormalizedEmailKey() throws Exception {
+        Csrf csrf=csrf();
+        String email="normalized-register-limit-"+UUID.randomUUID()+"@example.test";
+        for(int attempt=0;attempt<6;attempt++) {
+            final int ipSuffix=90+attempt;
+            String submitted=attempt%2==0?email.toUpperCase(java.util.Locale.ROOT):" "+email+" ";
+            var request=mvc.perform(post("/api/v1/auth/register").cookie(csrf.cookie()).header("X-CSRF-TOKEN",csrf.value())
+                    .with(builder->{builder.setRemoteAddr("198.51.100."+ipSuffix);return builder;})
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"displayName\":\"Rate Limit Member\",\"email\":\""+submitted+"\",\"password\":\"ExamplePass123\"}"));
+            if(attempt==0) request.andExpect(status().isCreated());
+            else if(attempt<5) request.andExpect(status().isConflict());
+            else request.andExpect(status().isTooManyRequests())
+                    .andExpect(header().exists("Retry-After"))
+                    .andExpect(jsonPath("$.code").value("RATE_LIMITED"));
+        }
+    }
+
     @Test
     void passwordResetRequestDoesNotRevealWhetherAnAccountExists() throws Exception {
         Csrf csrf=csrf();
@@ -57,6 +77,44 @@ class MemberRegistrationIntegrationTest extends AbstractPostgresIntegrationTest 
                         .contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"unknown-"+UUID.randomUUID()+"@example.test\"}"))
                 .andExpect(status().isAccepted()).andReturn();
         assertThat(known.getResponse().getContentAsString()).isEqualTo(unknown.getResponse().getContentAsString());
+    }
+
+
+    @Test
+    void passwordResetRateLimitUsesTheSameNormalizedEmailKey() throws Exception {
+        Csrf csrf=csrf();
+        String email="normalized-reset-limit-"+UUID.randomUUID()+"@example.test";
+        for(int attempt=0;attempt<4;attempt++) {
+            final int ipSuffix=30+attempt;
+            String submitted=attempt%2==0?email.toUpperCase(java.util.Locale.ROOT):"  "+email+"  ";
+            var request=mvc.perform(post("/api/v1/auth/password-reset/request")
+                            .cookie(csrf.cookie()).header("X-CSRF-TOKEN",csrf.value())
+                            .with(builder -> { builder.setRemoteAddr("198.51.100."+ipSuffix); return builder; })
+                            .contentType(MediaType.APPLICATION_JSON).content("{\"email\":\""+submitted+"\"}"));
+            if(attempt<3) request.andExpect(status().isAccepted());
+            else request.andExpect(status().isTooManyRequests())
+                    .andExpect(header().exists("Retry-After"))
+                    .andExpect(jsonPath("$.code").value("RATE_LIMITED"));
+        }
+    }
+
+    @Test
+    void invalidPasswordResetConfirmAttemptsStillConsumeTheTokenRateLimit() throws Exception {
+        Csrf csrf=csrf();
+        String token="unknown-reset-token-"+UUID.randomUUID();
+        for(int attempt=0;attempt<6;attempt++) {
+            final int ipSuffix=60+attempt;
+            var request=mvc.perform(post("/api/v1/auth/password-reset/confirm")
+                    .cookie(csrf.cookie()).header("X-CSRF-TOKEN",csrf.value())
+                    .with(builder -> { builder.setRemoteAddr("198.51.100."+ipSuffix); return builder; })
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"token\":\""+token+"\",\"newPassword\":\"ChangedPassword456\"}"));
+            if(attempt<5) request.andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("PASSWORD_RESET_INVALID"));
+            else request.andExpect(status().isTooManyRequests())
+                    .andExpect(header().exists("Retry-After"))
+                    .andExpect(jsonPath("$.code").value("RATE_LIMITED"));
+        }
     }
 
     @Test
@@ -81,6 +139,30 @@ class MemberRegistrationIntegrationTest extends AbstractPostgresIntegrationTest 
         mvc.perform(post("/api/v1/auth/password-reset/confirm").cookie(csrf.cookie()).header("X-CSRF-TOKEN",csrf.value())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"token\":\""+rawToken+"\",\"newPassword\":\"AnotherPassword789\"}"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("PASSWORD_RESET_INVALID"));
+    }
+
+
+    @Test
+    void passwordResetRejectsExpiredTokenWithoutChangingPassword() throws Exception {
+        UUID userId=UUID.randomUUID(), memberId=UUID.randomUUID(), tokenId=UUID.randomUUID();
+        String email="expired-reset-"+userId+"@example.test", rawToken="expired-reset-token-"+UUID.randomUUID();
+        String originalHash=passwordEncoder.encode("OriginalPassword123");
+        jdbc.update("INSERT INTO users(id,email,password_hash,role,status,created_at,updated_at) VALUES(?,?,?,'MEMBER','ACTIVE',now(),now())",
+                userId,email,originalHash);
+        jdbc.update("INSERT INTO members(id,user_id,display_name,registered_at,membership_tier,created_at,updated_at) VALUES(?,?,?,now(),'STANDARD',now(),now())",
+                memberId,userId,"Expired Reset Member");
+        jdbc.update("INSERT INTO password_reset_tokens(id,user_id,token_hash,created_at,expires_at) VALUES(?,?,?,?,now()-interval '1 second')",
+                tokenId,userId,sha256(rawToken),java.sql.Timestamp.from(java.time.Instant.now().minusSeconds(60)));
+        Csrf csrf=csrf();
+
+        mvc.perform(post("/api/v1/auth/password-reset/confirm").cookie(csrf.cookie()).header("X-CSRF-TOKEN",csrf.value())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"token\":\""+rawToken+"\",\"newPassword\":\"ChangedPassword456\"}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("PASSWORD_RESET_INVALID"));
+
+        String storedHash=jdbc.queryForObject("SELECT password_hash FROM users WHERE id=?",String.class,userId);
+        assertThat(passwordEncoder.matches("OriginalPassword123",storedHash)).isTrue();
+        assertThat(jdbc.queryForObject("SELECT consumed_at IS NULL FROM password_reset_tokens WHERE id=?",Boolean.class,tokenId)).isTrue();
     }
 
     @Test

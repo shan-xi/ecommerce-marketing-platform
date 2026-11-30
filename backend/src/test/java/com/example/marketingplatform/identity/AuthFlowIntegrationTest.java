@@ -28,6 +28,30 @@ class AuthFlowIntegrationTest extends AbstractPostgresIntegrationTest {
     @Autowired
     PasswordEncoder passwordEncoder;
 
+
+    @Test
+    void loginAccountRateLimitIsSharedAcrossCaseVariantsAndReturnsGeneric429() throws Exception {
+        UUID userId=UUID.randomUUID();
+        String email="login-limit-"+userId+"@example.test";
+        jdbc.update("INSERT INTO users(id,email,password_hash,role,status,created_at,updated_at) VALUES(?,?,?,'MEMBER','ACTIVE',now(),now())",
+                userId,email,passwordEncoder.encode("CorrectPassword123"));
+        Csrf csrf=csrf();
+
+        for(int attempt=0;attempt<11;attempt++) {
+            final int ipSuffix=40+attempt;
+            String submitted=attempt%2==0?email.toUpperCase(java.util.Locale.ROOT):" "+email+" ";
+            var request=mvc.perform(post("/api/v1/auth/login").cookie(csrf.cookie()).header("X-CSRF-TOKEN",csrf.value())
+                    .with(builder->{builder.setRemoteAddr("198.51.100."+ipSuffix);return builder;})
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"email\":\""+submitted+"\",\"password\":\"WrongPassword123\"}"));
+            if(attempt<10) request.andExpect(status().isUnauthorized());
+            else request.andExpect(status().isTooManyRequests())
+                    .andExpect(header().exists("Retry-After"))
+                    .andExpect(jsonPath("$.code").value("RATE_LIMITED"))
+                    .andExpect(jsonPath("$.detail").value("Too many requests. Please try again later."));
+        }
+    }
+
     @Test
     void loginRefreshAndLogoutUseHttpOnlyCookiesAndLogoutDoesNotRequireAccessCookie() throws Exception {
         UUID userId = UUID.randomUUID();

@@ -2,9 +2,14 @@ package com.example.marketingplatform.security.ratelimit;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.ObjectProvider;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
@@ -17,14 +22,32 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 public class RateLimitService {
+    private static final Set<String> METRIC_SCOPES = Set.of(
+            "login-ip", "login-account", "register-ip", "register-email",
+            "reset-request-ip", "reset-request-email", "reset-confirm-ip", "reset-confirm-token");
     private final NamedParameterJdbcTemplate jdbc;
     private final List<String> trustedProxies;
-    public RateLimitService(NamedParameterJdbcTemplate jdbc, @Value("${app.security.trusted-proxies:}") String trusted) {
-        this.jdbc=jdbc;
-        this.trustedProxies=List.of(trusted.split(",")).stream().map(String::trim).filter(s->!s.isBlank()).toList();
+    private final MeterRegistry metrics;
+
+    @Autowired
+    public RateLimitService(NamedParameterJdbcTemplate jdbc,
+                            @Value("${app.security.trusted-proxies:}") String trusted,
+                            ObjectProvider<MeterRegistry> metricsProvider) {
+        this(jdbc, trusted, metricsProvider.getIfAvailable());
+    }
+
+    public RateLimitService(NamedParameterJdbcTemplate jdbc, String trusted) {
+        this(jdbc, trusted, (MeterRegistry) null);
+    }
+
+    RateLimitService(NamedParameterJdbcTemplate jdbc, String trusted, MeterRegistry metrics) {
+        this.jdbc = jdbc;
+        this.metrics = metrics;
+        this.trustedProxies = List.of(trusted.split(",")).stream().map(String::trim).filter(s -> !s.isBlank()).toList();
     }
 
     public String clientIp(HttpServletRequest request) {
@@ -46,6 +69,7 @@ public class RateLimitService {
         return remote==null||remote.isBlank()?"unknown":remote;
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void check(String scope, String subject, int limit, int windowSeconds) {
         if(limit<1||windowSeconds<1) throw new IllegalArgumentException("Rate limit configuration must be positive.");
         Instant now=Instant.now(); long epoch=now.getEpochSecond(); long windowStart=epoch-(epoch%windowSeconds);
@@ -61,15 +85,28 @@ public class RateLimitService {
                 RETURNING count
                 """,Map.of("key",key,"window",windowStart,"expires",java.sql.Timestamp.from(Instant.ofEpochSecond(windowStart+windowSeconds+60))),Integer.class);
             if(count!=null && count>limit) {
+                recordDecision(scope, "throttled");
                 long retry=Math.max(1,windowStart+windowSeconds-epoch);
                 throw new RateLimitExceededException(retry);
             }
+            recordDecision(scope, "allowed");
         } catch(RateLimitExceededException ex) { throw ex; }
         catch(DataAccessException ex) {
             // Fail closed: authentication and account-recovery controls must not silently disable during storage outages.
+            recordDecision(scope, "backend_unavailable");
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"Security rate-limit service unavailable.");
         }
     }
+    private void recordDecision(String scope, String outcome) {
+        if (metrics == null) return;
+        String boundedScope = METRIC_SCOPES.contains(scope) ? scope : "other";
+        try {
+            metrics.counter("security.rate_limit.decisions", "scope", boundedScope, "outcome", outcome).increment();
+        } catch (RuntimeException ignored) {
+            // Observability must never change the rate-limit decision or endpoint response.
+        }
+    }
+
     @Scheduled(fixedDelayString="${app.security.rate-limit.cleanup-ms:600000}")
     public void cleanupExpiredBuckets() { jdbc.update("DELETE FROM security_rate_limit_buckets WHERE expires_at < :now",Map.of("now",java.sql.Timestamp.from(Instant.now()))); }
     public static String hash(String value) {

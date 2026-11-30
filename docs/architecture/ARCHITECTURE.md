@@ -2,7 +2,7 @@
 
 **Status:** Current architecture — implemented application capabilities and PRD-6 integrated local Docker runtime  
 **Applies to:** PRD-1 through PRD-6, including member management, optional campaign email, security/reliability refinements, and the integrated local runtime.  
-**Verification note:** PRD-6 is owner-approved and accepted. PRD-5 implementation is present in the source tree, but its backend verification remains pending in the initiative implementation report. Earlier MVP and member-management environment-dependent follow-ups remain documented in their historical acceptance records.
+**Verification note:** PRD-6 is owner-approved and accepted. PRD-5 implementation and expanded automated coverage are present; backend/Testcontainers execution remains pending in the initiative implementation report. Earlier MVP and member-management environment-dependent follow-ups remain documented in their historical acceptance records.
 
 ## 1. Goals
 
@@ -136,11 +136,11 @@ separate snapshot job/state machine is a future scale-driven option, not part of
 ### 4.2 Member registration, password reset, and account status
 
 1. A guest submits registration with display name, email, and password. The backend trims/lowercases email, validates the password, and transactionally creates an ACTIVE `MEMBER` identity plus a `STANDARD` profile; the client cannot choose role/status/IDs.
-2. Password-reset requests always return the same generic response. For an eligible ACTIVE MEMBER, the backend stores a hashed one-time token and enqueues a durable password-reset email job; the token payload is encrypted for asynchronous delivery and cleared on terminal job status. SMTP configuration is required for actual email delivery.
+2. Password-reset requests always return the same generic response. For an eligible ACTIVE MEMBER, the backend stores a hashed one-time token and enqueues a durable password-reset email job; the token payload is encrypted for asynchronous delivery and cleared on terminal job status. Known transient SMTP rejections have bounded retries; ambiguous submission outcomes and interrupted `PROCESSING` jobs become `UNKNOWN` and are not automatically resent. SMTP configuration is required for actual email delivery.
 3. Reset confirmation validates the token hash and expiry, updates the password, consumes/revokes reset tokens, increments `token_version`, and revokes refresh sessions.
 4. Admin member-management APIs list/search/filter/detail only MEMBER accounts. Disabling increments `token_version` and revokes refresh sessions; access-token checks reject disabled or stale-version tokens. Re-enabling does not restore old sessions.
 
-PRD-5 adds database-backed fixed-window rate limits for login, registration, and password-reset endpoints. Rate-limit storage failure is fail-closed; forwarded client IP information is trusted only from configured proxy ranges. PRD-5 backend verification remains pending, as recorded in its implementation report.
+PRD-5 adds database-backed fixed-window rate limits for login, registration, and password-reset endpoints. Rate-limit storage failure is fail-closed; forwarded client IP information is trusted only from configured proxy ranges. PRD-5 implementation and expanded automated coverage are recorded in its implementation report; execution of the new PostgreSQL/Testcontainers suite remains an environment-dependent verification gate.
 
 ### 4.3 Coupon claim
 
