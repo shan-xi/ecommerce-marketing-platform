@@ -62,3 +62,31 @@ Residual risk: the reset-request API response is generic and SMTP is asynchronou
 ## Scope guard
 
 No MFA, CAPTCHA, role changes, auth architecture rewrite, campaign-email provider behavior changes, or unrelated product changes were added. PRD-4 production sending gates remain intact.
+
+## Automation test4 follow-up fixes (2026-11-30)
+
+- Fixed the security-log scanner false positive on local API test `.headers` and `.cookies` session artifacts. These are excluded from scanning because they intentionally contain credentials and are stored in the API test scratch directory with restrictive permissions; application logs and test reports remain scanned.
+- Fixed PostgreSQL `TIMESTAMP WITH TIME ZONE` parameter binding in password-reset outbox retry scheduling. The `next_attempt_at` value now uses UTC `OffsetDateTime` rather than `java.sql.Timestamp` paired with `Types.TIMESTAMP_WITH_TIMEZONE`, which caused scheduled outbox updates to emit `Cannot cast an instance of java.sql.Timestamp to type Types.TIMESTAMP_WITH_TIMEZONE` during tests.
+- Verification in the current environment: Frontend Node tests 62/62 passed; security scanner logic simulation passed with 0 findings. Maven integration verification could not be rerun because the environment lacks Zsh and Maven wrapper download was blocked by DNS/network access. Re-run `zsh scripts/test/prd-5.zsh` locally to confirm full verification.
+
+
+## Test5 follow-up — Outbox completion timestamp SQL typing (2026-11-30)
+
+- Fixed PostgreSQL timestamp type inference in the password-reset outbox `finish()` update. The `completed_at` CASE expression now explicitly casts the bound timestamp to `TIMESTAMPTZ` and the null branch to `NULL::TIMESTAMPTZ`, avoiding PostgreSQL's inference of an untyped CASE result.
+- Added PostgreSQL integration coverage for SENT, FAILED, and retry-to-PENDING lifecycle updates: terminal states populate `completed_at` and clear encrypted payload; retry state leaves completion null, schedules `next_attempt_at`, and retains payload.
+- Extended the automation security/log scan to flag the known class of password-reset outbox SQL grammar/type errors in captured runtime logs.
+- Verification status: source and test changes reviewed; automated execution is pending in an environment with Java/Maven dependencies and Docker/Testcontainers available. Do not mark PRD-5 fully verified until `zsh scripts/test/prd-5.zsh` completes successfully.
+
+
+## Test5 execution follow-up — test assertion correction (2026-11-30)
+
+- The supplied PRD-5 run reached Maven test execution and reported 96 tests with 3 failures, all in `PasswordResetEmailOutboxIntegrationTest`. The application update itself completed; the tests incorrectly asserted that `JdbcTemplate.queryForMap()` returns `OffsetDateTime` for PostgreSQL `TIMESTAMPTZ` columns. The PostgreSQL JDBC driver exposes these values as `java.sql.Timestamp` in this query path.
+- Corrected assertions to expect `Timestamp` and check that completion timestamps are populated and retry scheduling is within the expected time window. No production SQL or service behavior was changed for this failure.
+- This correction is based on the provided test output. The backend suite has not been rerun in this environment; rerun `zsh scripts/test/prd-5.zsh` to verify.
+
+
+## Test5 follow-up — retry timestamp expectation correction (2026-11-30)
+
+- The subsequent PRD-5 test run reported one failure in `retryStatusKeepsCompletionNullAndSetsRetryTimestamp`: the assertion expected the retry timestamp to be before the current time, but the implementation correctly schedules the retry 60 seconds in the future.
+- Updated the integration test to capture the time immediately before `finish()` and assert the scheduled retry is within a tolerant 58–62 second future window. This validates the intended retry delay and avoids comparing the value against a later current-time instant incorrectly.
+- No production behavior or SQL was changed for this test-only correction.

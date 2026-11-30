@@ -68,3 +68,7 @@ The existing Gmail SMTP configuration was introduced for password-reset emails. 
 ## Approval and implementation boundary
 
 The owner has approved the product design and implemented changes after Email Push testing passed. The implementation report records code changes and verification evidence/limits. The following remain mandatory before production marketing sends: jurisdiction-specific legal/compliance review; approved sender identity/contact details; retention schedule; production email provider and sending limits; and operational capacity/load validation. Those release gates do not reverse the design approval, but they must be satisfied before production enablement.
+
+## Automated regression testing
+
+Project-wide test coverage and commands are maintained in [`docs/testing/AUTOMATION_TEST_STRATEGY.md`](../../testing/AUTOMATION_TEST_STRATEGY.md). Run the corresponding scope from `scripts/test/` before acceptance.

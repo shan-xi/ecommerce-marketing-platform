@@ -18,7 +18,7 @@
 | Phase 0 — Decisions | Approved and documented |
 | Phase 1 — Login rate limiting | Implemented; backend tests pending |
 | Phase 2 — Registration/reset throttling | Implemented; backend tests pending |
-| Phase 3 — Async reset email | Implemented; SMTP/integration tests pending |
+| Phase 3 — Async reset email | Implemented; outbox lifecycle integration regression tests added; runtime verification pending |
 | Phase 4 — Consent checkpoint | Implemented; concurrency tests pending |
 | Phase 5 — Verification/docs | Partial; frontend tests pass, build/backend verification blocked by unavailable dependencies |
 

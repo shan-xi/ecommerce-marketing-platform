@@ -22,3 +22,7 @@ This initiative addresses focused security and reliability findings without chan
 
 ## Approval boundary
 Owner approval was recorded on 2026-11-30. Implementation follows the approved Phase 0–5 plan. PRD-1 through PRD-4 scope and accepted behavior are preserved; only targeted security/reliability code and supporting documentation are changed.
+
+## Automated regression testing
+
+Project-wide test coverage and commands are maintained in [`docs/testing/AUTOMATION_TEST_STRATEGY.md`](../../testing/AUTOMATION_TEST_STRATEGY.md). Run the corresponding scope from `scripts/test/` before acceptance.

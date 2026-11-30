@@ -24,3 +24,7 @@ The numbered folders show the project's product evolution in chronological order
 New initiatives should use the next available numeric prefix: `prd-6-<initiative-name>`, `prd-7-<initiative-name>`, and so on. Keep completed initiative folders in place so the sequence remains a stable project history.
 
 > The existing `memebr` spelling in `prd-3-memebr-management` is retained to match the initiative's established directory name and internal documentation; do not create a second alias folder.
+
+## Project-wide automated testing
+
+The current PRD 2–5 test orchestration and coverage matrix is documented in [`docs/testing/AUTOMATION_TEST_STRATEGY.md`](../testing/AUTOMATION_TEST_STRATEGY.md). Entrypoints live in `scripts/test/`; the existing HTTP suites remain under `scripts/api-tests/`.

@@ -31,6 +31,8 @@
 - [x] Terminal job payload is cleared.
 - [ ] Reset confirmation invalidates refresh sessions and old tokens.
 - [ ] Fake SMTP tests cover success, transient failure, permanent failure, timeout/ambiguous result and restart recovery.
+- [ ] Outbox lifecycle integration tests verify SENT/FAILED terminal timestamps and payload cleanup, plus PENDING retry timestamp value and payload retention (latest retry-delay assertion correction applied; awaiting rerun).
+- [ ] Runtime log scanner fails on password-reset outbox SQL grammar/type errors (including `completed_at` timestamp CASE inference).
 
 ## D. Campaign marketing-email consent coordination
 - [x] Consent is checked at final submission checkpoint.

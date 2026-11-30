@@ -34,3 +34,7 @@ This initiative adds self-service email registration for MEMBER accounts and mem
 - Typecheck, production build, backend Maven/integration tests, browser QA, and live Gmail delivery have not been verified in this documentation pass. See `development/IMPLEMENTATION_REPORT.md` and `ACCEPTANCE_CRITERIA.md`.
 
 The initiative is therefore **implemented, with runtime/acceptance evidence still pending**; owner approval of the PRD is not represented as proof that all operational checks passed.
+
+## Automated regression testing
+
+Project-wide test coverage and commands are maintained in [`docs/testing/AUTOMATION_TEST_STRATEGY.md`](../../testing/AUTOMATION_TEST_STRATEGY.md). Run the corresponding scope from `scripts/test/` before acceptance.

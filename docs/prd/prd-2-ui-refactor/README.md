@@ -70,3 +70,7 @@ The member coupon wallet received a compact ticket-style UI refinement. See `COU
 ### Phase 3 UI Refactor Refinement — Approval (2026-11-29)
 
 User approved the refinement package ZIP. Approved scope: Member UX refinement; ecommerce-style homepage; MEMBER login landing/root routing; compact Coupon Wallet cards; Admin logout to `/admin/login` and Member logout to `/`. Automated-test history and remaining QA limitations are recorded in the reports/checklists; approval does not imply unrun checks passed.
+
+## Automated regression testing
+
+Project-wide test coverage and commands are maintained in [`docs/testing/AUTOMATION_TEST_STRATEGY.md`](../../testing/AUTOMATION_TEST_STRATEGY.md). Run the corresponding scope from `scripts/test/` before acceptance.

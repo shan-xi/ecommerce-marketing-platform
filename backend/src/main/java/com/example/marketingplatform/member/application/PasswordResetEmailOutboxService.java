@@ -19,6 +19,8 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.Base64;
@@ -65,9 +67,9 @@ public class PasswordResetEmailOutboxService {
     @Transactional public Job claim(){return jdbc.query("WITH picked AS (SELECT id FROM password_reset_email_jobs WHERE status='PENDING' AND (next_attempt_at IS NULL OR next_attempt_at<=:now) ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED) UPDATE password_reset_email_jobs j SET status='PROCESSING',attempt_count=j.attempt_count+1,updated_at=:now FROM picked WHERE j.id=picked.id RETURNING j.id,j.user_id,j.token_ciphertext,j.attempt_count",Map.of("now",Timestamp.from(Instant.now())),(r,n)->new Job(r.getObject(1,UUID.class),r.getObject(2,UUID.class),r.getString(3),r.getInt(4))).stream().findFirst().orElse(null);}
     @Transactional public void finish(UUID id,String status,long delay,String error){
         Instant now=Instant.now(); org.springframework.jdbc.core.namedparam.MapSqlParameterSource p=new org.springframework.jdbc.core.namedparam.MapSqlParameterSource()
-           .addValue("status",status).addValue("next",delay==0?null:Timestamp.from(now.plusSeconds(delay)),java.sql.Types.TIMESTAMP_WITH_TIMEZONE).addValue("error",error==null?"":error)
+           .addValue("status",status).addValue("next",delay==0?null:OffsetDateTime.ofInstant(now.plusSeconds(delay),ZoneOffset.UTC),java.sql.Types.TIMESTAMP_WITH_TIMEZONE).addValue("error",error==null?"":error)
           .addValue("now",Timestamp.from(now)).addValue("id",id);
-        jdbc.update("UPDATE password_reset_email_jobs SET status=:status,next_attempt_at=:next,last_error_type=:error,updated_at=:now,completed_at=CASE WHEN :status IN ('SENT','FAILED') THEN :now ELSE NULL END,token_ciphertext=CASE WHEN :status IN ('SENT','FAILED') THEN '' ELSE token_ciphertext END WHERE id=:id",p);
+        jdbc.update("UPDATE password_reset_email_jobs SET status=:status,next_attempt_at=:next,last_error_type=:error,updated_at=:now,completed_at=CASE WHEN :status IN ('SENT','FAILED') THEN CAST(:now AS TIMESTAMPTZ) ELSE NULL::TIMESTAMPTZ END,token_ciphertext=CASE WHEN :status IN ('SENT','FAILED') THEN '' ELSE token_ciphertext END WHERE id=:id",p);
     }
     private static String sha256(String value){try{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));}catch(Exception e){throw new IllegalStateException(e);}}
     private String encrypt(String plain){try{byte[] iv=new byte[12];RANDOM.nextBytes(iv);Cipher c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.ENCRYPT_MODE,key,new GCMParameterSpec(128,iv));byte[] enc=c.doFinal(plain.getBytes(StandardCharsets.UTF_8));return Base64.getEncoder().encodeToString(iv)+":"+Base64.getEncoder().encodeToString(enc);}catch(Exception e){throw new IllegalStateException("Could not protect reset-token delivery payload.",e);}}
